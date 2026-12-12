@@ -1,0 +1,80 @@
+import { CommandApp } from "./apps/command.mjs";
+import { DmScreenApp } from "./apps/dm-screen.mjs";
+import { advance } from "./clock.mjs";
+import { MODULE, PATH, registerSettings, t } from "./config.mjs";
+import { DATA, loadData } from "./data.mjs";
+import * as encounter from "./rules/encounter.mjs";
+import { syncTokenLights } from "./rules/lights.mjs";
+import { check } from "./rules/wandering.mjs";
+
+let command;
+let screen;
+let dataReady;
+
+const refresh = foundry.utils.debounce(() => {
+  if (command?.rendered) command.render();
+}, 150);
+
+function openCommand() {
+  if (!game.user.isGM) return ui.notifications.warn(t("GmOnly"));
+  command ??= new CommandApp();
+  return command.render({ force: true });
+}
+
+function openScreen() {
+  screen ??= new DmScreenApp();
+  return screen.render({ force: true });
+}
+
+Hooks.once("init", () => {
+  registerSettings({ refresh });
+  dataReady = loadData();
+
+  foundry.applications.handlebars.loadTemplates({
+    chips: `${PATH}/templates/command/chips.hbs`
+  });
+
+  game.keybindings.register(MODULE, "command", {
+    name: "TCS1E.Keys.Command",
+    editable: [{ key: "KeyC", modifiers: ["Shift"] }],
+    restricted: true,
+    onDown: () => { openCommand(); return true; }
+  });
+  game.keybindings.register(MODULE, "screen", {
+    name: "TCS1E.Keys.Screen",
+    editable: [{ key: "KeyS", modifiers: ["Shift"] }],
+    onDown: () => { openScreen(); return true; }
+  });
+  game.keybindings.register(MODULE, "turn", {
+    name: "TCS1E.Keys.Turn",
+    editable: [{ key: "KeyT", modifiers: ["Shift"] }],
+    restricted: true,
+    onDown: () => { advance(1); return true; }
+  });
+});
+
+Hooks.on("getSceneControlButtons", controls => {
+  const tokens = controls.tokens;
+  if (!tokens) return;
+  if (game.user.isGM) {
+    tokens.tools.tcs1eCommand = {
+      name: "tcs1eCommand", title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook",
+      button: true, order: 90, onChange: () => openCommand()
+    };
+  }
+  tokens.tools.tcs1eScreen = {
+    name: "tcs1eScreen", title: "TCS1E.Screen.Title", icon: "fa-solid fa-book-open",
+    button: true, order: 91, onChange: () => openScreen()
+  };
+});
+
+Hooks.once("ready", async () => {
+  await dataReady;
+  game.modules.get(MODULE).api = { openCommand, openScreen, advance, check, encounter, data: DATA };
+
+  // Keep the dashboard current when the things it shows change
+  for (const hook of ["updateActor", "createItem", "updateItem", "deleteItem", "updateWorldTime", "updateToken"]) {
+    Hooks.on(hook, refresh);
+  }
+  Hooks.on("canvasReady", () => syncTokenLights());
+});

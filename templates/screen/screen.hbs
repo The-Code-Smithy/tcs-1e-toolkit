@@ -1,0 +1,88 @@
+<div class="tcs1e-screen-layout">
+  <div class="tcs1e-screen-top">
+    <input type="search" name="filter" value="{{filter}}" placeholder="{{localize "TCS1E.Screen.Filter"}}">
+  </div>
+
+  <div class="tcs1e-screen-body">
+    {{#if widgets.reaction}}
+    <section class="tcs1e-widget">
+      <h4><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Reaction.Title"}}</h4>
+      <div class="tcs1e-row tcs1e-inline">
+        <select name="speaker">
+          <option value="">{{localize "TCS1E.Reaction.NoSpeaker"}}</option>
+          {{#each members}}<option value="{{id}}">{{name}} (Cha {{abilities.cha}}, {{cha.reaction}}%)</option>{{/each}}
+        </select>
+        <label>{{localize "TCS1E.Reaction.Situational"}} <input type="number" name="reactionMod" value="0"></label>
+        <button type="button" data-action="reaction"><i class="fa-solid fa-dice-d20"></i> {{localize "TCS1E.Screen.RollD100"}}</button>
+      </div>
+    </section>
+    {{/if}}
+
+    {{#if widgets.morale}}
+    <section class="tcs1e-widget">
+      <h4><i class="fa-solid fa-flag"></i> {{localize "TCS1E.Morale.Title"}}</h4>
+      <div class="tcs1e-row tcs1e-inline">
+        <label>{{localize "TCS1E.Morale.Hd"}} <input type="number" name="moraleHd" value="1" min="0"></label>
+        <button type="button" data-action="moraleFromToken" data-tooltip="TCS1E.Morale.FromTokenTip"><i class="fa-solid fa-crosshairs"></i></button>
+        <label>{{localize "TCS1E.Morale.Adjust"}} <input type="number" name="moraleAdjust" value="0"></label>
+      </div>
+      <div class="tcs1e-morale-grid">
+        {{#each moraleRows}}
+        <label class="tone-{{tone}}"><span>{{label}} <small>{{#if (gt value 0)}}+{{/if}}{{value}}%</small></span><input type="number" name="morale.{{key}}" value="0" min="0"></label>
+        {{/each}}
+      </div>
+      <button type="button" data-action="morale"><i class="fa-solid fa-dice-d20"></i> {{localize "TCS1E.Screen.RollD100"}}</button>
+      <p class="tcs1e-hint">{{localize "TCS1E.Morale.Hint"}}</p>
+    </section>
+    {{/if}}
+
+    {{#if widgets.surprise}}
+    <section class="tcs1e-widget">
+      <h4><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h4>
+      <div class="tcs1e-row tcs1e-inline">
+        <label>{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" name="partySurprised" value="2" min="0" max="6"></label>
+        <label>{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" name="monstersSurprised" value="2" min="0" max="6"></label>
+        <label class="tcs1e-toggle"><input type="checkbox" name="monstersAlert"> {{localize "TCS1E.Surprise.MonstersAlert"}}</label>
+        <button type="button" data-action="surprise"><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Surprise.Roll"}}</button>
+      </div>
+    </section>
+    {{/if}}
+
+    {{#if widgets.turning}}
+    <section class="tcs1e-widget">
+      <h4><i class="fa-solid fa-sun"></i> {{localize "TCS1E.Turning.Title"}}</h4>
+      <div class="tcs1e-row tcs1e-inline">
+        <label>{{localize "TCS1E.Turning.Level"}} <input type="number" name="turnLevel" value="1" min="1"></label>
+        <select name="undeadType">{{#each undeadTypes}}<option value="{{type}}">{{label}}</option>{{/each}}</select>
+        <label class="tcs1e-toggle"><input type="checkbox" name="paladin"> {{localize "TCS1E.Turning.Paladin"}}</label>
+        <label class="tcs1e-toggle"><input type="checkbox" name="evil"> {{localize "TCS1E.Turning.Evil"}}</label>
+        <button type="button" data-action="turning"><i class="fa-solid fa-dice-d20"></i> {{localize "TCS1E.Turning.Roll"}}</button>
+      </div>
+    </section>
+    {{/if}}
+
+    <div class="tcs1e-tables">
+      {{#each tables}}
+      <section class="tcs1e-ref" data-text="{{text}}">
+        <h4>{{title}}</h4>
+        <table>
+          <thead><tr>{{#each columns}}<th>{{label}}</th>{{/each}}</tr></thead>
+          <tbody>
+            {{#each rows}}<tr class="tone-{{tone}}">{{#each cells}}<td>{{this}}</td>{{/each}}</tr>{{/each}}
+          </tbody>
+        </table>
+        {{#each notes}}<p class="tcs1e-hint">{{this}}</p>{{/each}}
+        <footer>{{source}}</footer>
+      </section>
+      {{else}}
+      <p class="tcs1e-empty">{{localize "TCS1E.Screen.NoMatch"}}</p>
+      {{/each}}
+    </div>
+  </div>
+
+  <nav class="tcs1e-tabs">
+    {{#each tabs}}
+    <a class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="{{icon}}"></i><span>{{label}}</span></a>
+    {{/each}}
+  </nav>
+</div>

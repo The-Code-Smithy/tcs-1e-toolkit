@@ -1,0 +1,73 @@
+{
+  "_note": "Tunable values the module reads at runtime. Rule values cite OSRIC; token light values are display choices.",
+  "turnSeconds": 600,
+  "rest": { "every": 6, "_source": "OSRIC, Searching the Dungeon: 1 turn in every 6" },
+  "wandering": {
+    "chance": 1,
+    "die": 6,
+    "every": 3,
+    "_source": "OSRIC, Searching the Dungeon: every 3rd turn, 1 in 6"
+  },
+  "lights": {
+    "torch": {
+      "label": "Torch",
+      "icon": "fa-solid fa-fire",
+      "turns": 6,
+      "radius": 40,
+      "item": "torch",
+      "_source": "OSRIC, Light and Vision"
+    },
+    "lantern": {
+      "label": "Lantern, hooded",
+      "icon": "fa-solid fa-lightbulb",
+      "turns": 24,
+      "radius": 30,
+      "item": "lantern",
+      "fuel": "oil",
+      "_source": "OSRIC, Light and Vision: 1 pint per 4 hours"
+    },
+    "bullseye": {
+      "label": "Lantern, bullseye",
+      "icon": "fa-solid fa-lightbulb",
+      "turns": 24,
+      "radius": 80,
+      "angle": 15,
+      "item": "bullseye",
+      "fuel": "oil",
+      "_source": "OSRIC, Light and Vision: 80 ft, 10 ft wide beam"
+    },
+    "candle": {
+      "label": "Candle",
+      "icon": "fa-solid fa-candle-holder",
+      "turns": 3,
+      "radius": 20,
+      "item": "candle",
+      "_source": "OSRIC, Light and Vision: 30 minutes"
+    },
+    "spell": {
+      "label": "Light spell",
+      "icon": "fa-solid fa-wand-sparkles",
+      "turns": 6,
+      "radius": 20,
+      "askTurns": true,
+      "_source": "Duration and radius depend on the spell; the GM enters turns"
+    }
+  },
+  "compendium": {
+    "rollTables": ["osric-compendium.rolltables-gm", "osric-compendium.rolltables"],
+    "wandering": "Monster Level {monster} (Dungeon Level {dungeon})",
+    "wanderingDeepest": 16,
+    "direction": "Encounter Direction - Indoors/Dungeon",
+    "dressing": {
+      "air": "Dungeon Dressing - Air Currents",
+      "odour": "Dungeon Dressing - Odours",
+      "noise": "Dungeon Dressing - Noises",
+      "general": "Dungeon Dressing - General",
+      "furnishing": "Dungeon Dressing - Furnishings",
+      "container": "Dungeon Dressing - Container Contents",
+      "personal": "Dungeon Dressing - Personal and Miscellaneous",
+      "religious": "Dungeon Dressing - Religious"
+    },
+    "fullRoom": ["air", "odour", "noise", "general", "furnishing"]
+  }
+}

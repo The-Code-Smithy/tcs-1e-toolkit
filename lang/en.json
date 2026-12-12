@@ -1,0 +1,201 @@
+{
+  "TCS1E": {
+    "GmOnly": "Only the GM can open the command dashboard.",
+    "Keys": {
+      "Command": "Open the command dashboard",
+      "Screen": "Open the DM screen",
+      "Turn": "Advance one dungeon turn"
+    },
+    "Settings": {
+      "tokenLight": { "name": "Set token light", "hint": "When a party member lights or puts out a torch, lantern or candle, change their token's light to match. Their previous light comes back when it goes out." },
+      "consumeItems": { "name": "Use up inventory", "hint": "Lighting a torch or candle, refilling a lantern and eating take one item from the character's inventory." },
+      "secretRolls": { "name": "Roll in secret", "hint": "Dashboard rolls go to the GM only. Turning undead is always shown to everyone." },
+      "longRestHours": { "name": "Hours that count as rest", "hint": "Advancing this many hours at once resets the turns-without-rest counter." }
+    },
+    "Command": { "Title": "1e Command" },
+    "Screen": {
+      "Title": "DM Screen",
+      "Filter": "Filter all tables...",
+      "NoMatch": "No tables match.",
+      "RollD100": "Roll d100"
+    },
+    "Party": { "Empty": "No party yet. Characters owned by players appear here." },
+    "Clock": {
+      "Turn": "Turn",
+      "TurnButton": "Turn",
+      "Hour": "One hour (6 turns)",
+      "DayTip": "One day (144 turns)",
+      "Undo": "Undo the last advance",
+      "Day": "Day {n}",
+      "TurnLog": "Turn {turn}.",
+      "TurnsLog": "{turns} turns pass (turn {turn}).",
+      "Rested": "The party rests.",
+      "Undone": "Last advance undone."
+    },
+    "Rest": {
+      "Title": "Rest & Rations",
+      "Since": "{n} turns since rest",
+      "RestTurn": "Rest 1 turn",
+      "Rule": "Rest 1 turn in every {n}, 1 after each fight, 2 after a chase.",
+      "Overdue": "The party has gone {n} turns without rest."
+    },
+    "Rations": {
+      "Days": "days of food for the party",
+      "Carried": "{n} rations carried",
+      "Without": "No rations",
+      "Eat": "Eat (1 ration each)"
+    },
+    "Wandering": {
+      "Title": "Wandering Monsters",
+      "Source": "Table",
+      "Matrix": "OSRIC dungeon tables",
+      "DungeonLevel": "Dungeon level",
+      "NeedOsric": "Needs the OSRIC Compendium module for its roll tables.",
+      "In": "in",
+      "Every": "every",
+      "Turns": "turns",
+      "Auto": "Check as turns pass",
+      "Next": "next in {n}",
+      "CheckNow": "Check now",
+      "ForceTip": "Roll an encounter without checking",
+      "Check": "Wandering Monster Check",
+      "Encounter": "Wandering monster!",
+      "Quiet": "Rolled {roll} (needs {chance} or less on d{die}): nothing comes.",
+      "QuietLog": "Turn {turn}: quiet.",
+      "MonsterLevel": "Monster level {level} (d12: {roll})",
+      "MonsterLevelShort": "a level {level} monster",
+      "NoTable": "Couldn't find the table \"{name}\"."
+    },
+    "Reaction": {
+      "Title": "Encounter Reaction",
+      "NoSpeaker": "No speaker",
+      "Speaker": "{name} speaks: Cha {cha}, reaction",
+      "Situational": "Situation +/-",
+      "Roll": "Roll reaction",
+      "Detail": "{who}: d% {roll}, Cha {cha}, situation {mod} = <strong>{total}</strong>"
+    },
+    "Morale": {
+      "Title": "Morale Check",
+      "Monsters": "Monsters",
+      "Hd": "Hit Dice",
+      "Adjust": "Morale adj. %",
+      "FromTokenTip": "Take Hit Dice from the selected or targeted token",
+      "NoToken": "Select or target a token with Hit Dice first.",
+      "Hint": "Enter how many times each one applies. Morale is 50% + 5% per HD; the check passes at or under it.",
+      "Detail": "{label}: morale {score}%, d% {roll}, modifiers {mod} = <strong>{total}</strong>",
+      "Holds": "Holds",
+      "FailedBy": "failed by {n}"
+    },
+    "Surprise": {
+      "Title": "Surprise",
+      "Party": "Party",
+      "Monsters": "Monsters",
+      "PartyOn": "Party surprised on 1-",
+      "MonstersOn": "Monsters surprised on 1-",
+      "MonstersAlert": "Monsters alerted",
+      "Alert": "alert, no roll",
+      "Roll": "Roll surprise",
+      "Segments": "surprised {n} segment(s)",
+      "NotSurprised": "not surprised",
+      "PartyActs": "The party gets {n} free segment(s).",
+      "MonstersAct": "The monsters get {n} free segment(s).",
+      "Even": "No one has the drop on anyone.",
+      "Hint": "Rangers count as surprised only on a 1; Dexterity shortens or lengthens each character's surprise."
+    },
+    "Movement": {
+      "Title": "Movement",
+      "PerTurn": "ft per turn exploring",
+      "Slowest": "slowest: {name}",
+      "Explore": "Explore",
+      "Familiar": "Familiar",
+      "Combat": "Combat"
+    },
+    "Lights": {
+      "Title": "Torches & Lanterns",
+      "Burning": "light(s) burning",
+      "FirstOut": "first out: {name}'s {label}, {n} turn(s)",
+      "Dark": "dark",
+      "Toggle": "Put out / relight",
+      "Refuel": "Refill with oil",
+      "Remove": "Remove",
+      "Rule": "Torch 40 ft for 6 turns; lantern 30 ft (bullseye 80 ft beam), 24 turns per pint of oil; candle 20 ft for 3 turns.",
+      "NoneCarried": "(None in inventory.)",
+      "NoFuel": "(No oil in inventory.)",
+      "WentOut": "{name} goes out.",
+      "SpellTitle": "Light spell",
+      "SpellTurns": "Lasts how many turns?"
+    },
+    "Checks": {
+      "Title": "Checks",
+      "Concealed": "Concealed door",
+      "TakesTurn": "Search takes 1 turn",
+      "HearNoise": "Hear noise",
+      "OpenDoor": "Force door",
+      "FindSecret": "Find secret door",
+      "FindConcealed": "Find concealed door",
+      "Track": "Track",
+      "Outdoors": "Outdoors",
+      "Success": "success",
+      "Failure": "failure",
+      "FromSkill": "(thief skill)",
+      "Extraordinary": "Could also force a door held by minor magic.",
+      "PickSomeone": "Pick at least one character first.",
+      "Hint": "Hear noise 10% (15% elf, gnome, half-orc, halfling; thieves use their skill). Doors by Strength. Secret doors 1 in 6 (2 in 6 elf, half-elf) per 10 x 10 ft."
+    },
+    "Encumbrance": {
+      "Title": "Encumbrance",
+      "Hint": "Bands and weights come from ARS.",
+      "unencumbered": "Unencumbered",
+      "light": "Light",
+      "moderate": "Moderate",
+      "heavy": "Heavy",
+      "severe": "Severe",
+      "max": "Max"
+    },
+    "Random": {
+      "Title": "Random PC",
+      "Pick": "Pick random PC",
+      "PickedAt": "picked at {time}",
+      "From": "From {n} picked."
+    },
+    "Dressing": {
+      "Title": "Dungeon Dressing",
+      "FullRoom": "Full room",
+      "Read": "Read to players",
+      "ReadTitle": "You see...",
+      "NoTables": "No dungeon dressing tables found. Is the OSRIC Compendium enabled?",
+      "air": "Air",
+      "odour": "Smell",
+      "noise": "Sound",
+      "general": "General",
+      "furnishing": "Furnishing",
+      "container": "Container",
+      "personal": "Personal",
+      "religious": "Religious"
+    },
+    "Notes": {
+      "Title": "Special Notes",
+      "GmNotes": "GM notes..."
+    },
+    "Turning": {
+      "Title": "Turn Undead",
+      "Level": "Cleric level",
+      "Paladin": "Paladin (-2 levels)",
+      "Evil": "Evil (command)",
+      "Roll": "Turn",
+      "Detail": "Level {level} vs. type {type} ({example})",
+      "Impossible": "Can't affect this undead.",
+      "Turned": "Turned",
+      "Destroyed": "Destroyed",
+      "Commanded": "Commanded",
+      "Failed": "Fails (no more tries this encounter)",
+      "Affects": "Affects {n}.",
+      "Duration": "For {n}."
+    },
+    "Log": {
+      "Title": "Log",
+      "Clear": "Clear",
+      "Empty": "Nothing yet."
+    }
+  }
+}

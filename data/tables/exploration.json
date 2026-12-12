@@ -1,0 +1,104 @@
+{
+  "dungeonActions": {
+    "title": "Dungeon Turn Actions",
+    "category": "exploration",
+    "source": "OSRIC, Searching the Dungeon: Order of Play",
+    "columns": [
+      { "key": "label", "label": "Action" },
+      { "key": "time", "label": "Time" },
+      { "key": "chance", "label": "Chance" }
+    ],
+    "rows": [
+      { "label": "Wandering monster check", "time": "Every 3rd turn", "chance": "1 in 6 (or per level key)" },
+      { "label": "Move cautiously / map", "time": "1 turn", "chance": "Full move rate in feet per turn" },
+      { "label": "Move through familiar areas", "time": "1 turn", "chance": "5x the per-turn rate, no mapping" },
+      { "label": "Flee", "time": "Rounds", "chance": "10x the per-turn rate; double rest afterward" },
+      { "label": "Listen at a door", "time": "1 round", "chance": "10% (15% elf, gnome, half-orc, halfling); thieves use their skill; 3 tries, then rest a turn" },
+      { "label": "Force a stuck door", "time": "1 round", "chance": "By Strength (2 in 6 typical); a failure spoils surprise" },
+      { "label": "Pick a lock", "time": "1 round to 1 turn", "chance": "Thief skill" },
+      { "label": "Chop down a door", "time": "1 turn or more", "chance": "Automatic; noisy, no surprise" },
+      { "label": "Search for traps", "time": "1-4 rounds per object", "chance": "Dwarf, gnome, thief or assassin" },
+      { "label": "Examine and map a room", "time": "1 turn per 20 x 20 ft", "chance": "-" },
+      { "label": "Search for secret doors", "time": "1 turn per 10 x 10 ft", "chance": "1 in 6 (2 in 6 elf / half-elf)" },
+      { "label": "Disarm a trap", "time": "1-4 rounds (complex: 1 turn)", "chance": "Thief skill" },
+      { "label": "Untriggered trap", "time": "-", "chance": "Goes off 50% of the time" },
+      { "label": "Spiked door slips", "time": "-", "chance": "About 20-30% (GM)" }
+    ]
+  },
+  "rest": {
+    "title": "Rest and Fatigue",
+    "category": "exploration",
+    "source": "OSRIC, Searching the Dungeon: Rest periods",
+    "columns": [
+      { "key": "label", "label": "When" },
+      { "key": "value", "label": "Rest Needed" }
+    ],
+    "rows": [
+      { "label": "Exploring", "value": "1 turn in every 6" },
+      { "label": "After each combat", "value": "1 turn" },
+      { "label": "After evading or a pursuit", "value": "2 turns" },
+      { "label": "Skipping rest", "value": "Party is fatigued: GM applies slower movement, combat penalties, lower NPC morale; worse over time", "tone": "bad" }
+    ],
+    "notes": ["While resting the party can't move or do anything strenuous; mapping and similar passive tasks are fine."]
+  },
+  "movement": {
+    "title": "Movement",
+    "category": "exploration",
+    "source": "OSRIC, Movement; Searching the Dungeon",
+    "columns": [
+      { "key": "label", "label": "Mode" },
+      { "key": "value", "label": "Rate" }
+    ],
+    "rows": [
+      { "label": "Combat", "value": "Move rate in feet per round" },
+      { "label": "Cautious exploring (mapping)", "value": "Move rate in feet per turn" },
+      { "label": "Familiar areas", "value": "5x the per-turn rate" },
+      { "label": "Running", "value": "2x the combat rate (only to charge or flee)" },
+      { "label": "Overland per day", "value": "Move rate / 5 in miles (120 ft = 24 miles)" }
+    ],
+    "notes": ["The party moves at the speed of its slowest member."]
+  },
+  "encumbrance": {
+    "title": "Encumbrance",
+    "category": "exploration",
+    "source": "OSRIC, Encumbrance And Base Movement Rate",
+    "columns": [
+      { "key": "label", "label": "Weight Carried" },
+      { "key": "move", "label": "Max. Move" },
+      { "key": "surprise", "label": "Surprise" }
+    ],
+    "rows": [
+      { "label": "Up to 35 lb", "max": 35, "move": "120 ft", "surprise": "+1 (armour lighter than chain only)", "tone": "good" },
+      { "label": "36-70 lb", "max": 70, "move": "90 ft", "surprise": "Normal bonuses" },
+      { "label": "71-105 lb", "max": 105, "move": "60 ft", "surprise": "No bonuses (penalties apply)", "tone": "bad" },
+      { "label": "106-150 lb", "max": 150, "move": "30 ft", "surprise": "No bonuses, -1 more", "tone": "bad" },
+      { "label": "Over 150 lb", "max": 99999, "move": "None", "surprise": "-", "tone": "worst" }
+    ],
+    "notes": [
+      "Subtract the Strength weight allowance from the weight carried before reading this table.",
+      "Small races with a 90 ft base: take 30 ft off every rate (minimum 30 ft); surprise effects stay the same.",
+      "Armour also sets its own maximum move."
+    ]
+  },
+  "lightSources": {
+    "title": "Light Sources",
+    "category": "exploration",
+    "source": "OSRIC, Light and Vision",
+    "columns": [
+      { "key": "label", "label": "Source" },
+      { "key": "radius", "label": "Light" },
+      { "key": "duration", "label": "Duration" }
+    ],
+    "rows": [
+      { "key": "torch", "label": "Torch", "radius": "40 ft", "duration": "6 turns (1 hour)" },
+      { "key": "lantern", "label": "Lantern, hooded", "radius": "30 ft radius", "duration": "4 hours per pint of oil" },
+      { "key": "bullseye", "label": "Lantern, bullseye", "radius": "80 ft beam, 10 ft wide", "duration": "4 hours per pint of oil" },
+      { "key": "candle", "label": "Candle", "radius": "20 ft", "duration": "30 minutes" },
+      { "key": "magicWeapon", "label": "Magic weapon", "radius": "10-20 ft (dagger 10, long sword 20)", "duration": "Unlimited" }
+    ],
+    "notes": [
+      "Infravision (60 ft unless noted) doesn't work inside any light. It shows no colour and is poor for searching.",
+      "Light can be seen from far beyond its radius. The GM may adjust surprise when the party's light is visible."
+    ]
+  }
+}

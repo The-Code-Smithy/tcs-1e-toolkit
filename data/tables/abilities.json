@@ -1,0 +1,164 @@
+{
+  "strength": {
+    "title": "Strength",
+    "category": "abilities",
+    "source": "OSRIC, Ability Scores: Strength",
+    "columns": [
+      { "key": "label", "label": "Str" },
+      { "key": "hit", "label": "To Hit", "signed": true },
+      { "key": "damage", "label": "Damage", "signed": true },
+      { "key": "weight", "label": "Weight Allow. (lb)", "signed": true },
+      { "key": "doors", "label": "Force Door (d6)" },
+      { "key": "bars", "label": "Bend Bars %" }
+    ],
+    "rows": [
+      { "label": "3", "min": 3, "max": 3, "hit": -3, "damage": -1, "weight": -35, "doors": "1", "doorChance": 1, "bars": 0, "tone": "bad" },
+      { "label": "4-5", "min": 4, "max": 5, "hit": -2, "damage": -1, "weight": -25, "doors": "1", "doorChance": 1, "bars": 0, "tone": "bad" },
+      { "label": "6-7", "min": 6, "max": 7, "hit": -1, "damage": 0, "weight": -15, "doors": "1", "doorChance": 1, "bars": 0, "tone": "bad" },
+      { "label": "8-9", "min": 8, "max": 9, "hit": 0, "damage": 0, "weight": 0, "doors": "1-2", "doorChance": 2, "bars": 1 },
+      { "label": "10-11", "min": 10, "max": 11, "hit": 0, "damage": 0, "weight": 0, "doors": "1-2", "doorChance": 2, "bars": 2 },
+      { "label": "12-13", "min": 12, "max": 13, "hit": 0, "damage": 0, "weight": 10, "doors": "1-2", "doorChance": 2, "bars": 4 },
+      { "label": "14-15", "min": 14, "max": 15, "hit": 0, "damage": 0, "weight": 20, "doors": "1-2", "doorChance": 2, "bars": 7 },
+      { "label": "16", "min": 16, "max": 16, "hit": 0, "damage": 1, "weight": 35, "doors": "1-3", "doorChance": 3, "bars": 10, "tone": "good" },
+      { "label": "17", "min": 17, "max": 17, "hit": 1, "damage": 1, "weight": 50, "doors": "1-3", "doorChance": 3, "bars": 13, "tone": "good" },
+      { "label": "18", "min": 18, "max": 18, "hit": 1, "damage": 2, "weight": 75, "doors": "1-3", "doorChance": 3, "bars": 16, "tone": "good" },
+      { "label": "18/01-50", "min": 18.01, "max": 18.5, "hit": 1, "damage": 3, "weight": 100, "doors": "1-3", "doorChance": 3, "bars": 20, "tone": "good" },
+      { "label": "18/51-75", "min": 18.51, "max": 18.75, "hit": 2, "damage": 3, "weight": 125, "doors": "1-4", "doorChance": 4, "bars": 25, "tone": "good" },
+      { "label": "18/76-90", "min": 18.76, "max": 18.9, "hit": 2, "damage": 4, "weight": 150, "doors": "1-4", "doorChance": 4, "bars": 30, "tone": "good" },
+      { "label": "18/91-99", "min": 18.91, "max": 18.99, "hit": 2, "damage": 5, "weight": 200, "doors": "1-4 (1 in 6 vs. minor magic)", "doorChance": 4, "extraordinary": 1, "bars": 35, "tone": "good" },
+      { "label": "18/00, 19", "min": 19, "max": 25, "hit": 3, "damage": 6, "weight": 300, "doors": "1-5 (1 in 6 vs. minor magic)", "doorChance": 5, "extraordinary": 1, "bars": 40, "tone": "good" }
+    ],
+    "notes": [
+      "Only fighters, paladins and rangers roll percentile strength on an 18.",
+      "Weight allowance is subtracted from carried weight before checking encumbrance.",
+      "\"Minor magic\": a door held by something small, like a minor spell, rather than a lock."
+    ]
+  },
+  "dexterity": {
+    "title": "Dexterity",
+    "category": "abilities",
+    "source": "OSRIC, Ability Scores: Dexterity",
+    "columns": [
+      { "key": "label", "label": "Dex" },
+      { "key": "surprise", "label": "Surprise", "signed": true },
+      { "key": "missile", "label": "Missile To Hit", "signed": true },
+      { "key": "ac", "label": "AC Adj.", "signed": true }
+    ],
+    "rows": [
+      { "label": "3", "min": 3, "max": 3, "surprise": -3, "missile": -3, "ac": 4, "tone": "bad" },
+      { "label": "4", "min": 4, "max": 4, "surprise": -2, "missile": -2, "ac": 3, "tone": "bad" },
+      { "label": "5", "min": 5, "max": 5, "surprise": -1, "missile": -1, "ac": 2, "tone": "bad" },
+      { "label": "6", "min": 6, "max": 6, "surprise": 0, "missile": 0, "ac": 1, "tone": "bad" },
+      { "label": "7-14", "min": 7, "max": 14, "surprise": 0, "missile": 0, "ac": 0 },
+      { "label": "15", "min": 15, "max": 15, "surprise": 0, "missile": 0, "ac": -1, "tone": "good" },
+      { "label": "16", "min": 16, "max": 16, "surprise": 1, "missile": 1, "ac": -2, "tone": "good" },
+      { "label": "17", "min": 17, "max": 17, "surprise": 2, "missile": 2, "ac": -3, "tone": "good" },
+      { "label": "18-19", "min": 18, "max": 25, "surprise": 3, "missile": 3, "ac": -4, "tone": "good" }
+    ],
+    "notes": [
+      "The surprise bonus removes that many segments of surprise from the character; a penalty adds them. It cannot make an unsurprised character surprised.",
+      "With a missile weapon in hand, the missile bonus also applies to initiative."
+    ]
+  },
+  "constitution": {
+    "title": "Constitution",
+    "category": "abilities",
+    "source": "OSRIC, Ability Scores: Constitution",
+    "columns": [
+      { "key": "label", "label": "Con" },
+      { "key": "hp", "label": "HP / Die" },
+      { "key": "resurrection", "label": "Resurrection %" },
+      { "key": "shock", "label": "System Shock %" }
+    ],
+    "rows": [
+      { "label": "3", "min": 3, "max": 3, "hp": "-2", "resurrection": 40, "shock": 35, "tone": "bad" },
+      { "label": "4", "min": 4, "max": 4, "hp": "-1", "resurrection": 45, "shock": 40, "tone": "bad" },
+      { "label": "5", "min": 5, "max": 5, "hp": "-1", "resurrection": 50, "shock": 45, "tone": "bad" },
+      { "label": "6", "min": 6, "max": 6, "hp": "-1", "resurrection": 55, "shock": 50, "tone": "bad" },
+      { "label": "7", "min": 7, "max": 7, "hp": "0", "resurrection": 60, "shock": 55 },
+      { "label": "8", "min": 8, "max": 8, "hp": "0", "resurrection": 65, "shock": 60 },
+      { "label": "9", "min": 9, "max": 9, "hp": "0", "resurrection": 70, "shock": 65 },
+      { "label": "10", "min": 10, "max": 10, "hp": "0", "resurrection": 75, "shock": 70 },
+      { "label": "11", "min": 11, "max": 11, "hp": "0", "resurrection": 80, "shock": 75 },
+      { "label": "12", "min": 12, "max": 12, "hp": "0", "resurrection": 85, "shock": 80 },
+      { "label": "13", "min": 13, "max": 13, "hp": "0", "resurrection": 90, "shock": 85 },
+      { "label": "14", "min": 14, "max": 14, "hp": "0", "resurrection": 92, "shock": 88 },
+      { "label": "15", "min": 15, "max": 15, "hp": "+1", "resurrection": 94, "shock": 91, "tone": "good" },
+      { "label": "16", "min": 16, "max": 16, "hp": "+2", "resurrection": 96, "shock": 95, "tone": "good" },
+      { "label": "17", "min": 17, "max": 17, "hp": "+2 (+3 F/P/R)", "resurrection": 98, "shock": 97, "tone": "good" },
+      { "label": "18", "min": 18, "max": 18, "hp": "+2 (+4 F/P/R)", "resurrection": 100, "shock": 99, "tone": "good" },
+      { "label": "19", "min": 19, "max": 25, "hp": "+2 (+5 F/P/R)", "resurrection": 100, "shock": 99, "tone": "good" }
+    ],
+    "notes": ["F/P/R: fighters, paladins and rangers."]
+  },
+  "intelligence": {
+    "title": "Intelligence",
+    "category": "abilities",
+    "source": "OSRIC, Ability Scores: Intelligence",
+    "columns": [
+      { "key": "label", "label": "Int" },
+      { "key": "languages", "label": "Max. Extra Languages" }
+    ],
+    "rows": [
+      { "label": "3-7", "min": 3, "max": 7, "languages": 0 },
+      { "label": "8-9", "min": 8, "max": 9, "languages": 1 },
+      { "label": "10-11", "min": 10, "max": 11, "languages": 2 },
+      { "label": "12-13", "min": 12, "max": 13, "languages": 3 },
+      { "label": "14-15", "min": 14, "max": 15, "languages": 4 },
+      { "label": "16", "min": 16, "max": 16, "languages": 5 },
+      { "label": "17", "min": 17, "max": 17, "languages": 6 },
+      { "label": "18", "min": 18, "max": 18, "languages": 7 },
+      { "label": "19", "min": 19, "max": 25, "languages": 8 }
+    ],
+    "notes": ["Int 19 grants immunity to 1st-level illusion spells; each point above adds one spell level."]
+  },
+  "wisdom": {
+    "title": "Wisdom",
+    "category": "abilities",
+    "source": "OSRIC, Ability Scores: Wisdom",
+    "columns": [
+      { "key": "label", "label": "Wis" },
+      { "key": "mental", "label": "Mental Save Adj.", "signed": true }
+    ],
+    "rows": [
+      { "label": "3", "min": 3, "max": 3, "mental": -3, "tone": "bad" },
+      { "label": "4", "min": 4, "max": 4, "mental": -2, "tone": "bad" },
+      { "label": "5-7", "min": 5, "max": 7, "mental": -1, "tone": "bad" },
+      { "label": "8-14", "min": 8, "max": 14, "mental": 0 },
+      { "label": "15", "min": 15, "max": 15, "mental": 1, "tone": "good" },
+      { "label": "16", "min": 16, "max": 16, "mental": 2, "tone": "good" },
+      { "label": "17", "min": 17, "max": 17, "mental": 3, "tone": "good" },
+      { "label": "18", "min": 18, "max": 18, "mental": 4, "tone": "good" },
+      { "label": "19", "min": 19, "max": 25, "mental": 5, "tone": "good" }
+    ]
+  },
+  "charisma": {
+    "title": "Charisma",
+    "category": "abilities",
+    "source": "OSRIC, Ability Scores: Charisma",
+    "columns": [
+      { "key": "label", "label": "Cha" },
+      { "key": "henchmen", "label": "Max. Henchmen" },
+      { "key": "loyalty", "label": "Loyalty %", "signed": true },
+      { "key": "reaction", "label": "Reaction %", "signed": true }
+    ],
+    "rows": [
+      { "label": "3", "min": 3, "max": 3, "henchmen": 1, "loyalty": -30, "reaction": -25, "tone": "bad" },
+      { "label": "4", "min": 4, "max": 4, "henchmen": 1, "loyalty": -25, "reaction": -20, "tone": "bad" },
+      { "label": "5", "min": 5, "max": 5, "henchmen": 2, "loyalty": -20, "reaction": -15, "tone": "bad" },
+      { "label": "6", "min": 6, "max": 6, "henchmen": 2, "loyalty": -15, "reaction": -10, "tone": "bad" },
+      { "label": "7", "min": 7, "max": 7, "henchmen": 3, "loyalty": -10, "reaction": -5, "tone": "bad" },
+      { "label": "8", "min": 8, "max": 8, "henchmen": 3, "loyalty": -5, "reaction": 0 },
+      { "label": "9-11", "min": 9, "max": 11, "henchmen": 4, "loyalty": 0, "reaction": 0 },
+      { "label": "12", "min": 12, "max": 12, "henchmen": 5, "loyalty": 0, "reaction": 0 },
+      { "label": "13", "min": 13, "max": 13, "henchmen": 5, "loyalty": 0, "reaction": 5, "tone": "good" },
+      { "label": "14", "min": 14, "max": 14, "henchmen": 6, "loyalty": 5, "reaction": 10, "tone": "good" },
+      { "label": "15", "min": 15, "max": 15, "henchmen": 7, "loyalty": 15, "reaction": 15, "tone": "good" },
+      { "label": "16", "min": 16, "max": 16, "henchmen": 8, "loyalty": 20, "reaction": 25, "tone": "good" },
+      { "label": "17", "min": 17, "max": 17, "henchmen": 10, "loyalty": 30, "reaction": 30, "tone": "good" },
+      { "label": "18", "min": 18, "max": 18, "henchmen": 15, "loyalty": 40, "reaction": 35, "tone": "good" },
+      { "label": "19", "min": 19, "max": 25, "henchmen": 20, "loyalty": 50, "reaction": 40, "tone": "good" }
+    ],
+    "notes": ["The reaction bonus is added to the d% encounter reaction roll. Loyalty also adjusts henchman morale."]
+  }
+}

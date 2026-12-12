@@ -1,0 +1,228 @@
+<div class="tcs1e-layout">
+  {{!-- Top bar: clock and time controls --}}
+  <header class="tcs1e-bar">
+    <div class="tcs1e-clock">
+      <i class="fa-solid fa-sun"></i>
+      <div><strong>{{clock.time}}</strong><small>{{clock.day}}</small></div>
+      <div class="tcs1e-turn"><small>{{localize "TCS1E.Clock.Turn"}}</small><strong>{{state.turn}}</strong></div>
+    </div>
+    <button type="button" data-action="undo" {{disabled (not canUndo)}} data-tooltip="TCS1E.Clock.Undo"><i class="fa-solid fa-backward-step"></i></button>
+    <button type="button" class="tcs1e-primary" data-action="advance" data-turns="1"><i class="fa-solid fa-play"></i> {{localize "TCS1E.Clock.TurnButton"}}</button>
+    <button type="button" data-action="advance" data-turns="6" data-tooltip="TCS1E.Clock.Hour">+1H</button>
+    <button type="button" data-action="advance" data-turns="144" data-tooltip="TCS1E.Clock.DayTip">+1D</button>
+    <span class="tcs1e-spacer"></span>
+    <button type="button" data-action="openScreen"><i class="fa-solid fa-book-open"></i> {{localize "TCS1E.Screen.Title"}}</button>
+  </header>
+
+  {{!-- Party strip --}}
+  <section class="tcs1e-party">
+    {{#each members}}
+    <figure class="tcs1e-member" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}">
+      <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
+        <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
+      </div>
+      <figcaption>{{shortName}}</figcaption>
+      <div class="tcs1e-hp"><span style="width:{{hpPct}}%"></span><em>{{hp.value}} / {{hp.max}}</em></div>
+      <small><i class="fa-solid fa-shield"></i> {{ac}}</small>
+    </figure>
+    {{else}}
+    <p class="tcs1e-empty">{{localize "TCS1E.Party.Empty"}}</p>
+    {{/each}}
+  </section>
+
+  <div class="tcs1e-body">
+    <div class="tcs1e-grid tcs1e-scroll">
+
+      {{!-- Rest & rations --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-campground"></i> {{localize "TCS1E.Rest.Title"}}</h3>
+        <div class="tcs1e-pips">{{#each rest.pips}}<span class="{{#if on}}on{{/if}} {{#if over}}over{{/if}}"></span>{{/each}}</div>
+        <p class="{{#if rest.overdue}}tcs1e-warn{{/if}}">{{localize "TCS1E.Rest.Since" n=rest.since}}</p>
+        <button type="button" data-action="rest"><i class="fa-solid fa-mug-hot"></i> {{localize "TCS1E.Rest.RestTurn"}}</button>
+        <p class="tcs1e-hint">{{localize "TCS1E.Rest.Rule" n=rest.every}}</p>
+        <div class="tcs1e-big"><strong>{{rations.days}}</strong><span>{{localize "TCS1E.Rations.Days"}}<small>{{localize "TCS1E.Rations.Carried" n=rations.total}}</small></span></div>
+        {{#if rations.hungry.length}}<p class="tcs1e-warn">{{localize "TCS1E.Rations.Without"}}: {{#each rations.hungry}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+        <button type="button" data-action="eat"><i class="fa-solid fa-drumstick-bite"></i> {{localize "TCS1E.Rations.Eat"}}</button>
+      </section>
+
+      {{!-- Wandering monsters --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-dragon"></i> {{localize "TCS1E.Wandering.Title"}}</h3>
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.Source"}}
+          <select data-field="wandering.tableUuid">
+            <option value="" {{#unless wandering.tableUuid}}selected{{/unless}}>{{localize "TCS1E.Wandering.Matrix"}}</option>
+            {{#each wandering.tables}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+          </select>
+        </label>
+        {{#unless wandering.tableUuid}}
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.DungeonLevel"}} <input type="number" min="1" max="20" data-field="dungeonLevel" value="{{wandering.dungeonLevel}}"></label>
+        {{#unless wandering.osric}}<p class="tcs1e-warn">{{localize "TCS1E.Wandering.NeedOsric"}}</p>{{/unless}}
+        {{/unless}}
+        <div class="tcs1e-row tcs1e-inline">
+          <input type="number" min="0" data-field="wandering.chance" value="{{wandering.chance}}">
+          <span>{{localize "TCS1E.Wandering.In"}}</span>
+          <input type="number" min="2" data-field="wandering.die" value="{{wandering.die}}">
+          <span>{{localize "TCS1E.Wandering.Every"}}</span>
+          <input type="number" min="0" data-field="wandering.every" value="{{wandering.every}}">
+          <span>{{localize "TCS1E.Wandering.Turns"}}</span>
+        </div>
+        <label class="tcs1e-toggle"><input type="checkbox" data-field="wandering.auto" {{checked wandering.auto}}> {{localize "TCS1E.Wandering.Auto"}}{{#if wandering.nextCheck}} · {{localize "TCS1E.Wandering.Next" n=wandering.nextCheck}}{{/if}}</label>
+        <div class="tcs1e-buttons">
+          <button type="button" data-action="wanderingCheck"><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Wandering.CheckNow"}}</button>
+          <button type="button" data-action="wanderingEncounter" data-tooltip="TCS1E.Wandering.ForceTip"><i class="fa-solid fa-dragon"></i></button>
+        </div>
+      </section>
+
+      {{!-- Encounter reaction --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-masks-theater"></i> {{localize "TCS1E.Reaction.Title"}}</h3>
+        <div class="tcs1e-chips">{{> chips chips=reaction.chips}}</div>
+        <p>{{#if reaction.speaker}}{{localize "TCS1E.Reaction.Speaker" name=reaction.speaker.shortName cha=reaction.speaker.abilities.cha}} <strong>{{reaction.speaker.cha.reaction}}%</strong>{{/if}}</p>
+        <label class="tcs1e-row">{{localize "TCS1E.Reaction.Situational"}} <input type="number" data-field="ui.reactionMod" value="{{state.ui.reactionMod}}"></label>
+        <button type="button" class="tcs1e-primary" data-action="reaction"><i class="fa-solid fa-comments"></i> {{localize "TCS1E.Reaction.Roll"}}</button>
+      </section>
+
+      {{!-- Surprise --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h3>
+        <label class="tcs1e-row">{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" min="0" max="6" data-field="ui.partySurprised" value="{{state.ui.partySurprised}}"></label>
+        <label class="tcs1e-row">{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" min="0" max="6" data-field="ui.monstersSurprised" value="{{state.ui.monstersSurprised}}"></label>
+        <label class="tcs1e-toggle"><input type="checkbox" data-field="ui.monstersAlert" {{checked state.ui.monstersAlert}}> {{localize "TCS1E.Surprise.MonstersAlert"}}</label>
+        <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Roll"}}</button>
+        <p class="tcs1e-hint">{{localize "TCS1E.Surprise.Hint"}}</p>
+      </section>
+
+      {{!-- Movement --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-person-walking"></i> {{localize "TCS1E.Movement.Title"}}</h3>
+        <div class="tcs1e-big"><strong>{{movement.party}}</strong><span>{{localize "TCS1E.Movement.PerTurn"}}{{#if movement.slowest}}<small>{{localize "TCS1E.Movement.Slowest" name=movement.slowest.shortName}}</small>{{/if}}</span></div>
+        <table class="tcs1e-table">
+          <thead><tr><th></th><th>{{localize "TCS1E.Movement.Explore"}}</th><th>{{localize "TCS1E.Movement.Familiar"}}</th><th>{{localize "TCS1E.Movement.Combat"}}</th></tr></thead>
+          <tbody>
+            {{#each movement.rows}}
+            <tr class="{{#if slowest}}tcs1e-hl{{/if}}"><td>{{shortName}}</td><td>{{moveFeet}} ft/t</td><td>{{familiar}} ft/t</td><td>{{moveFeet}} ft/rd</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </section>
+
+      {{!-- Lights --}}
+      <section class="tcs1e-panel tcs1e-tall">
+        <h3><i class="fa-solid fa-fire"></i> {{localize "TCS1E.Lights.Title"}}</h3>
+        <div class="tcs1e-big"><strong>{{lights.litCount}}</strong><span>{{localize "TCS1E.Lights.Burning"}}{{#if lights.firstOut}}<small>{{localize "TCS1E.Lights.FirstOut" name=lights.firstOut.name label=lights.firstOut.label n=lights.firstOut.turns}}</small>{{/if}}</span></div>
+        {{#each lights.members}}
+        <div class="tcs1e-light-row">
+          <img src="{{img}}" alt="">
+          <div class="tcs1e-light-body">
+            <div class="tcs1e-light-head">
+              <span class="{{#if dark}}tcs1e-dim{{/if}}">{{shortName}}{{#if dark}}: {{localize "TCS1E.Lights.Dark"}}{{/if}}</span>
+              <small><i class="fa-solid fa-fire"></i> {{torches}} <i class="fa-solid fa-droplet"></i> {{oil}}</small>
+            </div>
+            {{#each lights}}
+            <div class="tcs1e-light {{#unless lit}}tcs1e-dim{{/unless}}">
+              <i class="{{icon}}"></i> <span>{{label}}</span>
+              <span class="tcs1e-meter {{#if low}}low{{/if}}"><span style="width:{{pct}}%"></span></span>
+              <small>{{turnsLeft}}t</small>
+              <a data-action="toggleLight" data-light="{{id}}" data-tooltip="TCS1E.Lights.Toggle"><i class="fa-solid {{#if lit}}fa-eye-slash{{else}}fa-eye{{/if}}"></i></a>
+              {{#if fuel}}<a data-action="refuel" data-light="{{id}}" data-tooltip="TCS1E.Lights.Refuel"><i class="fa-solid fa-droplet"></i></a>{{/if}}
+              <a data-action="removeLight" data-light="{{id}}" data-tooltip="TCS1E.Lights.Remove"><i class="fa-solid fa-xmark"></i></a>
+            </div>
+            {{/each}}
+            <div class="tcs1e-light-add">
+              {{#each @root.lightKinds}}
+              <a data-action="light" data-actor="{{../id}}" data-kind="{{key}}" data-tooltip="{{label}}"><i class="{{icon}}"></i></a>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+        {{/each}}
+        <p class="tcs1e-hint">{{localize "TCS1E.Lights.Rule"}}</p>
+      </section>
+
+      {{!-- Checks --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-list-check"></i> {{localize "TCS1E.Checks.Title"}}</h3>
+        <div class="tcs1e-chips">{{> chips chips=checks.chips}}</div>
+        <div class="tcs1e-row tcs1e-inline">
+          <label class="tcs1e-toggle"><input type="checkbox" data-field="concealed" {{checked state.concealed}}> {{localize "TCS1E.Checks.Concealed"}}</label>
+          <label class="tcs1e-toggle"><input type="checkbox" data-field="searchTakesTurn" {{checked state.searchTakesTurn}}> {{localize "TCS1E.Checks.TakesTurn"}}</label>
+        </div>
+        <button type="button" class="tcs1e-primary" data-action="hearNoise" {{disabled (not checks.any)}}><i class="fa-solid fa-ear-listen"></i> {{localize "TCS1E.Checks.HearNoise"}}</button>
+        <button type="button" class="tcs1e-primary" data-action="openDoor" {{disabled (not checks.any)}}><i class="fa-solid fa-door-open"></i> {{localize "TCS1E.Checks.OpenDoor"}}</button>
+        <button type="button" class="tcs1e-primary" data-action="findSecret" {{disabled (not checks.any)}}><i class="fa-solid fa-magnifying-glass"></i> {{localize "TCS1E.Checks.FindSecret"}}</button>
+        {{#if checks.hasTracker}}
+        <div class="tcs1e-row tcs1e-inline">
+          <button type="button" data-action="track"><i class="fa-solid fa-paw"></i> {{localize "TCS1E.Checks.Track"}}</button>
+          <label class="tcs1e-toggle"><input type="checkbox" data-field="ui.trackOutdoors" {{checked state.ui.trackOutdoors}}> {{localize "TCS1E.Checks.Outdoors"}}</label>
+        </div>
+        {{/if}}
+        <p class="tcs1e-hint">{{localize "TCS1E.Checks.Hint"}}</p>
+      </section>
+
+      {{!-- Encumbrance --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-weight-hanging"></i> {{localize "TCS1E.Encumbrance.Title"}}</h3>
+        <table class="tcs1e-table">
+          <tbody>
+            {{#each encumbrance}}
+            <tr>
+              <td>{{shortName}}</td>
+              <td><span class="tcs1e-meter tone-{{tone}}"><span style="width:{{pct}}%"></span></span></td>
+              <td class="tone-{{tone}}">{{band}}</td>
+              <td class="tcs1e-num">{{carried}} lb</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        <p class="tcs1e-hint">{{localize "TCS1E.Encumbrance.Hint"}}</p>
+      </section>
+
+      {{!-- Random PC --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Random.Title"}}</h3>
+        <div class="tcs1e-chips">{{> chips chips=random.chips}}</div>
+        {{#if random.picked}}
+        <div class="tcs1e-picked"><img src="{{random.picked.img}}" alt=""><div><strong>{{random.picked.name}}</strong><small>{{localize "TCS1E.Random.PickedAt" time=random.pickedAt}}</small></div></div>
+        {{/if}}
+        <button type="button" class="tcs1e-primary" data-action="randomPc"><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Random.Pick"}}</button>
+      </section>
+
+      {{!-- Dungeon dressing --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "TCS1E.Dressing.Title"}}</h3>
+        {{#if dressing.osric}}
+        <div class="tcs1e-pills">
+          {{#each dressing.keys}}<button type="button" data-action="dress" data-key="{{key}}">{{label}}</button>{{/each}}
+          <button type="button" class="tcs1e-primary" data-action="fullRoom"><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Dressing.FullRoom"}}</button>
+        </div>
+        <ul class="tcs1e-dressing">
+          {{#each dressing.current}}<li><b>{{label}}</b> {{text}}</li>{{/each}}
+        </ul>
+        {{#if dressing.current.length}}<a data-action="readDressing"><i class="fa-solid fa-bullhorn"></i> {{localize "TCS1E.Dressing.Read"}}</a>{{/if}}
+        {{else}}
+        <p class="tcs1e-warn">{{localize "TCS1E.Wandering.NeedOsric"}}</p>
+        {{/if}}
+      </section>
+
+      {{!-- Special notes --}}
+      <section class="tcs1e-panel tcs1e-wide">
+        <h3><i class="fa-solid fa-scroll"></i> {{localize "TCS1E.Notes.Title"}}</h3>
+        <div class="tcs1e-chips">{{> chips chips=notes.chips}}</div>
+        {{#each notes.members}}
+        <div class="tcs1e-note"><strong>{{shortName}}</strong> <small>{{raceName}} {{classLabel}}</small>
+          <ul>{{#each notes}}<li>{{this}}</li>{{/each}}</ul>
+        </div>
+        {{/each}}
+        <textarea data-field="notes" placeholder="{{localize "TCS1E.Notes.GmNotes"}}">{{state.notes}}</textarea>
+      </section>
+    </div>
+
+    {{!-- Log --}}
+    <aside class="tcs1e-log">
+      <h3><i class="fa-solid fa-book"></i> {{localize "TCS1E.Log.Title"}} <a data-action="clearLog">{{localize "TCS1E.Log.Clear"}}</a></h3>
+      <ol class="tcs1e-log-list">
+        {{#each log}}<li class="kind-{{kind}}"><time>{{time}}</time> {{text}}</li>{{else}}<li class="tcs1e-hint">{{localize "TCS1E.Log.Empty"}}</li>{{/each}}
+      </ol>
+    </aside>
+  </div>
+</div>

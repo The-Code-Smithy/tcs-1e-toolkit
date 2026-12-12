@@ -1,0 +1,50 @@
+{
+  "_note": "DM Screen layout. Each tab lists tables as file.tableId (from data/tables) and optional roll widgets.",
+  "tabs": [
+    {
+      "id": "combat",
+      "label": "Combat",
+      "icon": "fa-solid fa-swords",
+      "tables": ["combat.roundSequence", "combat.situational", "combat.concealmentCover", "combat.attacksPerRound", "combat.twoWeapon"]
+    },
+    {
+      "id": "reactions",
+      "label": "Reactions",
+      "icon": "fa-solid fa-masks-theater",
+      "widgets": ["reaction", "morale"],
+      "tables": ["encounters.reaction", "encounters.moraleModifiers", "encounters.moraleFailure", "encounters.morale"]
+    },
+    {
+      "id": "surprise",
+      "label": "Surprise",
+      "icon": "fa-solid fa-bolt",
+      "widgets": ["surprise"],
+      "tables": ["encounters.surprise"]
+    },
+    {
+      "id": "abilities",
+      "label": "Abilities",
+      "icon": "fa-solid fa-dumbbell",
+      "tables": ["abilities.strength", "abilities.dexterity", "abilities.constitution", "abilities.charisma", "abilities.wisdom", "abilities.intelligence"]
+    },
+    {
+      "id": "undead",
+      "label": "Undead",
+      "icon": "fa-solid fa-skull",
+      "widgets": ["turning"],
+      "tables": ["undead.turning"]
+    },
+    {
+      "id": "exploration",
+      "label": "Exploration",
+      "icon": "fa-solid fa-dungeon",
+      "tables": ["exploration.dungeonActions", "exploration.rest", "exploration.movement", "encounters.dungeonMatrix"]
+    },
+    {
+      "id": "gear",
+      "label": "Gear",
+      "icon": "fa-solid fa-sack",
+      "tables": ["exploration.lightSources", "exploration.encumbrance"]
+    }
+  ]
+}

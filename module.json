@@ -1,0 +1,48 @@
+{
+  "id": "tcs-1e-toolkit",
+  "title": "TCS 1e Toolkit",
+  "description": "A GM command dashboard and DM screen for running first edition (OSRIC) games on the ARS system: dungeon turns, light, rest, rations, wandering monsters, reactions, surprise, morale and quick rules lookups.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "The Code Smithy"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "ars",
+        "type": "system",
+        "compatibility": {}
+      }
+    ],
+    "recommends": [
+      {
+        "id": "osric-compendium",
+        "type": "module",
+        "reason": "Wandering monster and dungeon dressing rolls draw from its roll tables."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/toolkit.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/The-Code-Smithy/tcs-1e-toolkit",
+  "manifest": "https://github.com/The-Code-Smithy/tcs-1e-toolkit/releases/latest/download/module.json",
+  "download": "https://github.com/The-Code-Smithy/tcs-1e-toolkit/releases/download/v0.1.0/module.zip",
+  "bugs": "https://github.com/The-Code-Smithy/tcs-1e-toolkit/issues"
+}

@@ -1,0 +1,58 @@
+/* Dashboard state, stored in one hidden world setting. Only a GM writes it. */
+import { getSetting, setSetting } from "./config.mjs";
+import { DATA } from "./data.mjs";
+
+const LOG_LIMIT = 60;
+
+function defaults() {
+  const { wandering } = DATA.config;
+  return {
+    turn: 0,
+    sinceRest: 0,
+    dungeonLevel: 1,
+    wandering: {
+      source: "matrix", tableUuid: "", chance: wandering.chance, die: wandering.die,
+      every: wandering.every, auto: true
+    },
+    lights: [],
+    party: [],
+    picks: { reaction: null, checks: [], random: [], notes: [] },
+    concealed: false,
+    searchTakesTurn: true,
+    ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false },
+    notes: "",
+    dressing: [],
+    randomPc: null,
+    log: [],
+    undo: null
+  };
+}
+
+export function getState() {
+  return foundry.utils.mergeObject(defaults(), getSetting("state") ?? {}, { inplace: false });
+}
+
+let queue = Promise.resolve();
+
+/**
+ * Change the state. Calls run one after another, so quick clicks don't overwrite each other.
+ * @param {(state: object) => void|Promise<void>} change  Edits the state in place.
+ */
+export function updateState(change) {
+  queue = queue.then(async () => {
+    if (!game.user.isGM) return;
+    const state = getState();
+    await change(state);
+    await setSetting("state", state);
+  }).catch(err => console.error("TCS 1e Toolkit | state update failed", err));
+  return queue;
+}
+
+/** Add a line to the dashboard log (inside an updateState change). */
+export function addLog(state, text, { kind = "info", worldTime = game.time.worldTime } = {}) {
+  state.log.unshift({ id: foundry.utils.randomID(), text, kind, worldTime });
+  state.log.length = Math.min(state.log.length, LOG_LIMIT);
+}
+
+/** Add a log line on its own. */
+export const log = (text, options) => updateState(state => addLog(state, text, options));

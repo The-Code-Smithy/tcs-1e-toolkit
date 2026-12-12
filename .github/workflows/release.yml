@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check
+        run: node tools/check.mjs
+
+      - name: Set version and download link from the tag
+        run: |
+          jq --arg version "${GITHUB_REF_NAME#v}" \
+             --arg download "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/module.zip" \
+             '.version = $version | .download = $download' module.json > module.tmp
+          mv module.tmp module.json
+
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -r module.zip module.json README.md LICENSE LEGAL.md LICENSE-OSRIC.txt scripts lang styles templates data
+          gh release create "$GITHUB_REF_NAME" module.json module.zip --title "$GITHUB_REF_NAME" --generate-notes

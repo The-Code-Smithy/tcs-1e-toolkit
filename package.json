@@ -1,0 +1,13 @@
+{
+  "name": "tcs-1e-toolkit",
+  "private": true,
+  "type": "module",
+  "description": "Development tools for the TCS 1e Toolkit Foundry module.",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "extract": "node tools/extract-osric.mjs"
+  },
+  "devDependencies": {
+    "classic-level": "^3.0.0"
+  }
+}

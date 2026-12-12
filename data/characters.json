@@ -1,0 +1,173 @@
+{
+  "_source": "OSRIC, Chapter 1: race and class descriptions; Searching the Dungeon. Text paraphrased.",
+  "races": {
+    "human": {
+      "match": [
+        "human"
+      ],
+      "hearNoise": 10,
+      "secretDoor": 1,
+      "notes": []
+    },
+    "dwarf": {
+      "match": [
+        "dwarf",
+        "dwarven",
+        "dwarfish"
+      ],
+      "hearNoise": 10,
+      "secretDoor": 1,
+      "infravision": 60,
+      "notes": [
+        "Infravision 60 ft.",
+        "Within 10 ft, if looking: slopes 75%, new construction 75%, shifting walls or rooms 66%, stonework traps 50%, depth underground 50%.",
+        "+1 save vs. magic and poison per 3.5 points of Con.",
+        "+1 to hit goblins, half-orcs, hobgoblins, orcs. Giants, ogres, ogre mages, titans and trolls are -4 to hit a dwarf."
+      ]
+    },
+    "elf": {
+      "match": [
+        "elf",
+        "elven",
+        "elfin"
+      ],
+      "exclude": [
+        "half-elf",
+        "half elf",
+        "halfelf"
+      ],
+      "hearNoise": 15,
+      "secretDoor": 2,
+      "concealedDoor": 3,
+      "passiveSecretDoor": 1,
+      "surprisesOthers": 4,
+      "infravision": 60,
+      "notes": [
+        "Infravision 60 ft.",
+        "Secret doors: 1 in 6 just passing within 10 ft, 2 in 6 searching; concealed doors 3 in 6.",
+        "Surprises others on 1-4 if alone in non-metal armour, scouting 90 ft ahead, or with an all elf/halfling party (1-2 if a door must be opened).",
+        "90% resistant to sleep and charm. +1 to hit with bows, long swords and short swords."
+      ]
+    },
+    "halfElf": {
+      "match": [
+        "half-elf",
+        "half elf",
+        "halfelf"
+      ],
+      "hearNoise": 10,
+      "secretDoor": 2,
+      "concealedDoor": 3,
+      "infravision": 60,
+      "notes": [
+        "Infravision 60 ft.",
+        "Secret doors 2 in 6 searching; concealed doors 3 in 6 searching, 1 in 6 just passing within 10 ft.",
+        "30% resistant to sleep and charm."
+      ]
+    },
+    "gnome": {
+      "match": [
+        "gnome",
+        "gnomish"
+      ],
+      "hearNoise": 15,
+      "secretDoor": 1,
+      "infravision": 60,
+      "notes": [
+        "Infravision 60 ft.",
+        "Within 10 ft, if looking: slopes 80%, unsafe walls, ceilings or floors 70%, depth underground 60%, direction of north 50%.",
+        "+1 save vs. magic and poison per 3.5 points of Con. +1 to hit kobolds and goblins.",
+        "Bugbears, giants, gnolls, ogres, ogre mages, titans and trolls are -4 to hit a gnome."
+      ]
+    },
+    "halfling": {
+      "match": [
+        "halfling",
+        "hobbit"
+      ],
+      "hearNoise": 15,
+      "secretDoor": 1,
+      "surprisesOthers": 4,
+      "infravision": 60,
+      "notes": [
+        "Infravision 60 ft.",
+        "Surprises others on 1-4 if alone in non-metal armour, scouting 90 ft ahead, or with an all elf/halfling party (1-2 if a door must be opened).",
+        "+3 to hit with bow or sling. +1 save vs. magic and poison per 3.5 points of Con."
+      ]
+    },
+    "halfOrc": {
+      "match": [
+        "half-orc",
+        "half orc",
+        "halforc"
+      ],
+      "hearNoise": 15,
+      "secretDoor": 1,
+      "infravision": 60,
+      "notes": [
+        "Infravision 60 ft."
+      ]
+    }
+  },
+  "classes": {
+    "ranger": {
+      "match": [
+        "ranger"
+      ],
+      "surprisedOn": 1,
+      "surprisesOthers": 3,
+      "tracking": {
+        "outdoors": 90,
+        "dungeon": 65
+      },
+      "notes": [
+        "Surprised only on a 1; surprises others on 1-3.",
+        "Tracking: 90% outdoors, 65% in towns or dungeons, adjusted by the GM for trail age, terrain and weather."
+      ]
+    },
+    "thief": {
+      "match": [
+        "thief"
+      ],
+      "skills": true,
+      "notes": [
+        "Thief skills: find and remove traps, open locks, hear noise, move quietly, hide in shadows, climb, pick pockets. Backstab +4 to hit with multiplied damage."
+      ]
+    },
+    "assassin": {
+      "match": [
+        "assassin"
+      ],
+      "skills": true,
+      "notes": [
+        "Thief skills as a thief two levels lower (1st level skills until 4th level). Backstab +4 to hit with multiplied damage."
+      ]
+    },
+    "cleric": {
+      "match": [
+        "cleric"
+      ],
+      "turnsUndead": true,
+      "notes": [
+        "Turns undead (holy symbol in hand)."
+      ]
+    },
+    "paladin": {
+      "match": [
+        "paladin"
+      ],
+      "turnsUndead": true,
+      "notes": [
+        "Detects evil within 60 ft at will (concentrating). Lays on hands once a day for 2 hp per level. Cures disease by touch. From 3rd level, turns undead as a cleric two levels lower."
+      ]
+    },
+    "druid": {
+      "match": [
+        "druid"
+      ],
+      "notes": [
+        "From 3rd level: identifies plants, animals and pure water, and passes through natural undergrowth without trace or slowing."
+      ]
+    }
+  }
+}

@@ -1,0 +1,135 @@
+/* Reactions, morale, surprise and turning undead. Each rolls, posts a card, logs, and returns the result. */
+import { postCard, roll } from "../chat.mjs";
+import { t } from "../config.mjs";
+import { rowFor, table } from "../data.mjs";
+import { describe } from "../party.mjs";
+import { addLog, updateState } from "../state.mjs";
+
+const signed = n => (n > 0 ? `+${n}` : `${n}`);
+const logLine = (text, kind) => updateState(state => addLog(state, text, { kind }));
+
+/**
+ * Encounter reaction: d% + Charisma reaction bonus + situational modifier.
+ * @param {object} args
+ * @param {string} [args.actorId]  Who speaks for the party
+ * @param {number} [args.modifier]
+ */
+export async function reaction({ actorId, modifier = 0 } = {}) {
+  const actor = game.actors.get(actorId);
+  const cha = actor ? describe(actor).cha?.reaction ?? 0 : 0;
+  const die = await roll("1d100");
+  const total = die.total + cha + modifier;
+  const band = rowFor("encounters.reaction", total);
+  const who = actor?.name ?? t("Reaction.NoSpeaker");
+  const body = `<p>${t("Reaction.Detail", { who, roll: die.total, cha: signed(cha), mod: signed(modifier), total })}</p>
+    <p class="tcs1e-result tone-${band?.tone ?? "none"}">${band?.result ?? "?"}</p>`;
+  await postCard({ title: t("Reaction.Title"), body, rolls: [die], icon: "fa-solid fa-masks-theater" });
+  await logLine(`${t("Reaction.Title")} (${who}): ${total}, ${band?.result ?? "?"}`);
+  return { total, band };
+}
+
+/** Hit dice from an ARS NPC, e.g. "8+1" -> 8. */
+export function hitDiceOf(actor) {
+  const hd = Number.parseInt(actor?.system?.hitdice ?? actor?.system?.hd ?? "");
+  return Number.isFinite(hd) ? hd : null;
+}
+
+/**
+ * OSRIC morale: passes on d% + modifiers at or under 50% + 5% per HD (+ GM adjustment).
+ * @param {object} args
+ * @param {number} args.hd
+ * @param {number} [args.adjust]           GM's cowardly/heroic adjustment to the morale score
+ * @param {Record<string, number>} [args.counts]  How many times each modifier applies, by key
+ * @param {string} [args.label]            Who is checking
+ */
+export async function morale({ hd = 1, adjust = 0, counts = {}, label = "" } = {}) {
+  const score = 50 + 5 * hd + adjust;
+  const rows = table("encounters.moraleModifiers").rows;
+  const mod = rows.reduce((sum, row) => sum + row.value * (Number(counts[row.key]) || 0), 0);
+  const die = await roll("1d100");
+  const total = die.total + mod;
+  const passed = total <= score;
+  const failure = passed ? null : rowFor("encounters.moraleFailure", total - score);
+  const result = passed ? t("Morale.Holds") : failure?.result ?? "?";
+  const body = `<p>${t("Morale.Detail", { label: label || t("Morale.Monsters"), score, roll: die.total, mod: signed(mod), total })}</p>
+    <p class="tcs1e-result tone-${passed ? "good" : failure?.tone ?? "bad"}">${result}${passed ? "" : ` (${t("Morale.FailedBy", { n: total - score })})`}</p>`;
+  await postCard({ title: t("Morale.Title"), body, rolls: [die], icon: "fa-solid fa-flag" });
+  await logLine(`${t("Morale.Title")}${label ? ` (${label})` : ""}: ${total} vs ${score}, ${result}`, passed ? "info" : "warn");
+  return { score, total, passed, failure };
+}
+
+/** Segments of surprise: a roll at or under the chance surprises for that many segments. */
+const segmentsFor = (die, chance) => (die <= chance ? die : 0);
+
+/**
+ * Surprise: one d6 per side; Dexterity adjusts each party member's segments.
+ * @param {object} args
+ * @param {object[]} args.members        From describe()
+ * @param {number} [args.partyChance]    Party is surprised on this or less (default 2)
+ * @param {number} [args.monsterChance]  Monsters are surprised on this or less (default 2)
+ * @param {boolean} [args.monstersAlert] Monsters were warned and don't roll
+ */
+export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false }) {
+  const [partyDie, monsterDie] = await Promise.all([roll("1d6"), roll("1d6")]);
+  const monsterSeg = monstersAlert ? 0 : segmentsFor(monsterDie.total, monsterChance);
+  const people = members.map(member => {
+    const chance = Math.min(partyChance, member.surprisedOn);
+    const base = segmentsFor(partyDie.total, chance);
+    const dex = member.dex?.surprise ?? 0;
+    // Dexterity can shorten surprise, or lengthen it, but never create it
+    const segments = base > 0 ? Math.max(0, base - dex) : 0;
+    return { name: member.shortName, segments, dex };
+  });
+  const partySeg = Math.max(0, ...people.map(p => p.segments));
+  const segText = n => (n ? t("Surprise.Segments", { n }) : t("Surprise.NotSurprised"));
+  const lines = people.map(p => `<li>${p.name}: ${segText(p.segments)}${p.dex ? ` (Dex ${signed(p.dex)})` : ""}</li>`).join("");
+  const edge = monsterSeg > partySeg
+    ? t("Surprise.PartyActs", { n: monsterSeg - partySeg })
+    : partySeg > monsterSeg ? t("Surprise.MonstersAct", { n: partySeg - monsterSeg }) : t("Surprise.Even");
+  const body = `<p>${t("Surprise.Party")}: ${partyDie.total} (1-${partyChance}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (1-${monsterChance}), ${segText(monsterSeg)}`}</p>
+    <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>`;
+  await postCard({ title: t("Surprise.Title"), body, rolls: monstersAlert ? [partyDie] : [partyDie, monsterDie], icon: "fa-solid fa-bolt" });
+  await logLine(`${t("Surprise.Title")}: ${edge}`);
+  return { partyDie, monsterDie, people, monsterSeg, edge };
+}
+
+/**
+ * Turn undead on the OSRIC table.
+ * @param {object} args
+ * @param {number} args.level   Cleric level (paladins: level - 2)
+ * @param {number} args.type    Undead type 1-13
+ * @param {boolean} [args.evil] Evil clerics command on a D result
+ */
+export async function turnUndead({ level, type, evil = false }) {
+  const turning = table("undead.turning");
+  const row = turning.rows.find(r => r.type === type);
+  const column = turning.levelColumns.find(c => level >= c.min && level <= c.max);
+  const need = level < 1 || !row || !column ? "-" : row[column.key];
+  const rolls = [];
+  let outcome;
+  let success = false;
+  if (need === "-") {
+    outcome = t("Turning.Impossible");
+  } else if (need === "T" || need === "D") {
+    success = true;
+    outcome = need === "D" ? (evil ? t("Turning.Commanded") : t("Turning.Destroyed")) : t("Turning.Turned");
+  } else {
+    const d20 = await roll("1d20");
+    rolls.push(d20);
+    success = d20.total >= Number(need);
+    outcome = success ? t("Turning.Turned") : t("Turning.Failed");
+    outcome = `${d20.total} vs ${need}: ${outcome}`;
+  }
+  let extra = "";
+  if (success) {
+    const count = await roll(need === "D" ? "1d6+6" : type === 13 ? "1d2" : "2d6");
+    const rounds = await roll("3d4");
+    rolls.push(count, rounds);
+    extra = `<p>${t("Turning.Affects", { n: count.total })}${need === "D" && !evil ? "" : ` ${t("Turning.Duration", { n: evil && need === "D" ? "24h" : `${rounds.total} rounds` })}`}</p>`;
+  }
+  const body = `<p>${t("Turning.Detail", { level, type, example: row?.example ?? "?" })}</p>
+    <p class="tcs1e-result tone-${success ? "good" : "bad"}">${outcome}</p>${extra}`;
+  await postCard({ title: t("Turning.Title"), body, rolls, icon: "fa-solid fa-skull", secret: false });
+  await logLine(`${t("Turning.Title")} (type ${type}): ${outcome}`);
+  return { success, need };
+}

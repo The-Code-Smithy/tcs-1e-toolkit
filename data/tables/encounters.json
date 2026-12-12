@@ -1,0 +1,137 @@
+{
+  "reaction": {
+    "title": "Encounter Reactions (d%)",
+    "category": "reactions",
+    "source": "Classic first edition d% bands, the same as the DMG's Encounter Reactions table. OSRIC (Ability Scores: Charisma) gives only the rule that totals under 30 usually mean hostility.",
+    "columns": [
+      { "key": "label", "label": "Adjusted d%" },
+      { "key": "result", "label": "Reaction" }
+    ],
+    "rows": [
+      { "label": "05 or less", "min": -999, "max": 5, "result": "Violent: attacks at once", "tone": "worst" },
+      { "label": "06-25", "min": 6, "max": 25, "result": "Hostile: acts against the party at once (or check morale)", "tone": "bad" },
+      { "label": "26-45", "min": 26, "max": 45, "result": "Uncertain, leaning hostile (55% negative)", "tone": "bad" },
+      { "label": "46-55", "min": 46, "max": 55, "result": "Neutral: uninterested or unsure" },
+      { "label": "56-75", "min": 56, "max": 75, "result": "Uncertain, leaning friendly (55% positive)", "tone": "good" },
+      { "label": "76-95", "min": 76, "max": 95, "result": "Friendly: acts on the party's behalf", "tone": "good" },
+      { "label": "96 or more", "min": 96, "max": 999, "result": "Enthusiastic: accepts the party at once", "tone": "best" }
+    ],
+    "notes": [
+      "Add the speaker's Charisma reaction bonus, plus any situational modifier, to the roll.",
+      "Only creatures that can understand the speaker get a reaction roll; some are hostile no matter what."
+    ]
+  },
+  "morale": {
+    "title": "Morale",
+    "category": "reactions",
+    "source": "OSRIC, Morale",
+    "columns": [
+      { "key": "label", "label": "Rule" },
+      { "key": "value", "label": "Value" }
+    ],
+    "rows": [
+      { "label": "Base morale", "value": "50% + 5% per Hit Die" },
+      { "label": "Cowardly / heroic", "value": "GM adjusts (e.g. -30% to +10%)" },
+      { "label": "Check", "value": "d% + modifiers; passes if total is at or under morale" },
+      { "label": "Checks per battle", "value": "At most 2; passing the 2nd means it fights to the death" },
+      { "label": "Henchmen and hirelings", "value": "Check normally; liege's Cha loyalty bonus applies" },
+      { "label": "Fearless", "value": "Trolls, most undead and similar never check" }
+    ]
+  },
+  "moraleModifiers": {
+    "title": "Morale Check Modifiers (added to the roll)",
+    "category": "reactions",
+    "source": "OSRIC, Morale: Common Morale Check Modifiers",
+    "columns": [
+      { "key": "label", "label": "Situation" },
+      { "key": "value", "label": "Modifier", "signed": true, "suffix": "%" }
+    ],
+    "rows": [
+      { "key": "friendLost", "label": "Per friend killed, surrendered or fled", "value": 5, "per": true, "tone": "bad" },
+      { "key": "took25", "label": "Own side has taken 25% casualties", "value": 5, "tone": "bad" },
+      { "key": "inferior", "label": "Outnumbered", "value": 10, "tone": "bad" },
+      { "key": "took50", "label": "Own side has taken 50% casualties", "value": 15, "tone": "bad" },
+      { "key": "greatlyOutnumbered", "label": "Outnumbered 2 to 1 or worse", "value": 20, "tone": "bad" },
+      { "key": "leaderDown", "label": "Own leader out of the fight", "value": 25, "tone": "bad" },
+      { "key": "foeLost", "label": "Per foe killed, surrendered or fled", "value": -5, "per": true, "tone": "good" },
+      { "key": "dealt25", "label": "Own side has inflicted 25% casualties", "value": -5, "tone": "good" },
+      { "key": "superior", "label": "Outnumbers the enemy", "value": -10, "tone": "good" },
+      { "key": "dealt50", "label": "Own side has inflicted 50% casualties", "value": -15, "tone": "good" }
+    ],
+    "notes": ["All modifiers are cumulative. Positive numbers make failure more likely."]
+  },
+  "moraleFailure": {
+    "title": "Morale Failure",
+    "category": "reactions",
+    "source": "OSRIC, Morale: Effects of Morale Check Failure",
+    "columns": [
+      { "key": "label", "label": "Failed by" },
+      { "key": "result", "label": "Result" }
+    ],
+    "rows": [
+      { "label": "1-25%", "min": 1, "max": 25, "result": "Fighting withdrawal", "tone": "bad" },
+      { "label": "26-50%", "min": 26, "max": 50, "result": "Turns and flees", "tone": "bad" },
+      { "label": "51% or more", "min": 51, "max": 999, "result": "Surrenders", "tone": "worst" }
+    ],
+    "notes": [
+      "A creature that is cornered, or knows it can't outrun its foes, surrenders instead of fleeing.",
+      "No quarter: a creature that sees surrender refused or prisoners killed will never surrender."
+    ]
+  },
+  "surprise": {
+    "title": "Surprise (d6 per side)",
+    "category": "reactions",
+    "source": "OSRIC, Combat: Determine Surprise; Ranger; Elves; Halflings; Encumbrance",
+    "columns": [
+      { "key": "label", "label": "Case" },
+      { "key": "value", "label": "Rule" }
+    ],
+    "rows": [
+      { "label": "Standard", "value": "Surprised on 1-2: a 1 is 1 segment, a 2 is 2 segments" },
+      { "label": "Monster surprises on 1-3 (etc.)", "value": "Can earn as many segments as the roll allows" },
+      { "label": "Ranger in the party", "value": "Surprised only on a 1; surprises others on 1-3" },
+      { "label": "Elf / halfling (alone, scouting 90 ft ahead, or all elf/halfling party, non-metal armour)", "value": "Surprises others on 1-4 (1-2 if a door must be opened)" },
+      { "label": "Dexterity surprise bonus", "value": "Removes that many segments from the individual (a penalty adds them)" },
+      { "label": "Up to 35 lb carried", "value": "+1 surprise (armour lighter than chain only)" },
+      { "label": "71-150 lb carried", "value": "No surprise bonuses (penalties still apply); 106-150 lb also -1" },
+      { "label": "Alerted side", "value": "A side that has been warned (noise at a door, etc.) does not roll" },
+      { "label": "Light visible", "value": "GM adjusts the chance if the party's light can be seen" }
+    ]
+  },
+  "dungeonMatrix": {
+    "title": "Wandering Monster Level by Dungeon Level (d12)",
+    "category": "exploration",
+    "source": "OSRIC, Random Dungeon Encounters: Monster Sub-Table Matrix",
+    "columns": [
+      { "key": "label", "label": "Dungeon Level" },
+      { "key": "m1", "label": "1" },
+      { "key": "m2", "label": "2" },
+      { "key": "m3", "label": "3" },
+      { "key": "m4", "label": "4" },
+      { "key": "m5", "label": "5" },
+      { "key": "m6", "label": "6" },
+      { "key": "m7", "label": "7" },
+      { "key": "m8", "label": "8" },
+      { "key": "m9", "label": "9" },
+      { "key": "m10", "label": "10" }
+    ],
+    "rows": [
+      { "label": "1-2", "min": 1, "max": 2, "m1": "1-8", "m2": "9-11", "m3": "12", "m4": "-", "m5": "-", "m6": "-", "m7": "-", "m8": "-", "m9": "-", "m10": "-" },
+      { "label": "3", "min": 3, "max": 3, "m1": "1-5", "m2": "6-8", "m3": "9-10", "m4": "11", "m5": "12", "m6": "-", "m7": "-", "m8": "-", "m9": "-", "m10": "-" },
+      { "label": "4", "min": 4, "max": 4, "m1": "1-4", "m2": "5-7", "m3": "8-9", "m4": "10", "m5": "11", "m6": "12", "m7": "-", "m8": "-", "m9": "-", "m10": "-" },
+      { "label": "5", "min": 5, "max": 5, "m1": "1-3", "m2": "4-5", "m3": "6-7", "m4": "8-9", "m5": "10", "m6": "11", "m7": "12", "m8": "-", "m9": "-", "m10": "-" },
+      { "label": "6", "min": 6, "max": 6, "m1": "1-2", "m2": "3-4", "m3": "5-6", "m4": "7-8", "m5": "9", "m6": "10", "m7": "11", "m8": "12", "m9": "-", "m10": "-" },
+      { "label": "7", "min": 7, "max": 7, "m1": "1", "m2": "2-3", "m3": "4-5", "m4": "6-7", "m5": "8", "m6": "9", "m7": "10", "m8": "11", "m9": "12", "m10": "-" },
+      { "label": "8", "min": 8, "max": 8, "m1": "1", "m2": "2", "m3": "3-4", "m4": "5-6", "m5": "7", "m6": "8", "m7": "9", "m8": "10", "m9": "11", "m10": "12" },
+      { "label": "9", "min": 9, "max": 9, "m1": "1", "m2": "2", "m3": "3", "m4": "4-5", "m5": "6-7", "m6": "8", "m7": "9", "m8": "10", "m9": "11", "m10": "12" },
+      { "label": "10-11", "min": 10, "max": 11, "m1": "1", "m2": "2", "m3": "3", "m4": "4", "m5": "5-6", "m6": "7-8", "m7": "9", "m8": "10", "m9": "11", "m10": "12" },
+      { "label": "12-13", "min": 12, "max": 13, "m1": "1", "m2": "2", "m3": "3", "m4": "4", "m5": "5", "m6": "6-7", "m7": "8-9", "m8": "10", "m9": "11", "m10": "12" },
+      { "label": "14-15", "min": 14, "max": 15, "m1": "1", "m2": "2", "m3": "3", "m4": "4", "m5": "5", "m6": "6", "m7": "7-8", "m8": "9-10", "m9": "11", "m10": "12" },
+      { "label": "16+", "min": 16, "max": 999, "m1": "1", "m2": "2", "m3": "3", "m4": "4", "m5": "5", "m6": "6", "m7": "7", "m8": "8-9", "m9": "10-11", "m10": "12" }
+    ],
+    "notes": [
+      "Roll d12 on the dungeon level's row to find the monster level, then roll d% on that monster level's table.",
+      "The OSRIC compendium already has a table for every monster level and dungeon level pair, with numbers appearing adjusted."
+    ]
+  }
+}

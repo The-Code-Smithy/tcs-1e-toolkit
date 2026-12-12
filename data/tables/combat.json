@@ -1,0 +1,90 @@
+{
+  "situational": {
+    "title": "Situational Modifiers",
+    "category": "combat",
+    "source": "OSRIC, Combat Modifiers",
+    "columns": [
+      { "key": "label", "label": "Situation" },
+      { "key": "hit", "label": "To Hit" },
+      { "key": "defence", "label": "Target Loses" }
+    ],
+    "rows": [
+      { "label": "Prone opponent", "hit": "+4", "defence": "Shield and Dex", "tone": "good" },
+      { "label": "Stunned opponent", "hit": "+4", "defence": "Shield and Dex", "tone": "good" },
+      { "label": "Rear attack", "hit": "+2", "defence": "Shield and Dex", "tone": "good" },
+      { "label": "Unshielded flank", "hit": "-", "defence": "Shield" },
+      { "label": "Invisible opponent (location known)", "hit": "-4", "defence": "Can't be attacked from flank or rear", "tone": "bad" },
+      { "label": "Sleeping opponent (natural sleep)", "hit": "-", "defence": "Can be killed as if by an assassin" }
+    ]
+  },
+  "concealmentCover": {
+    "title": "Concealment and Cover (AC bonus)",
+    "category": "combat",
+    "source": "OSRIC, Combat Modifiers: Concealment, Cover",
+    "columns": [
+      { "key": "label", "label": "Amount" },
+      { "key": "concealment", "label": "Concealed" },
+      { "key": "cover", "label": "Cover" }
+    ],
+    "rows": [
+      { "label": "25%", "concealment": "-1 AC", "cover": "-2 AC" },
+      { "label": "50%", "concealment": "-2 AC", "cover": "-4 AC" },
+      { "label": "75%", "concealment": "-3 AC", "cover": "-7 AC" },
+      { "label": "90%", "concealment": "-4 AC", "cover": "-10 AC" }
+    ],
+    "notes": ["Concealment hides the target (smoke, branches). Cover physically blocks the blow (a wall, an arrow slit)."]
+  },
+  "attacksPerRound": {
+    "title": "Melee Attacks per Round",
+    "category": "combat",
+    "source": "OSRIC, Bonus Attacks",
+    "columns": [
+      { "key": "label", "label": "Class and Level" },
+      { "key": "attacks", "label": "Attacks" }
+    ],
+    "rows": [
+      { "label": "Fighter 1-6", "attacks": "1/1" },
+      { "label": "Fighter 7-12", "attacks": "3/2" },
+      { "label": "Fighter 13+", "attacks": "2/1" },
+      { "label": "Paladin / Ranger 1-7", "attacks": "1/1" },
+      { "label": "Paladin / Ranger 8-14", "attacks": "3/2" },
+      { "label": "Paladin / Ranger 15+", "attacks": "2/1" }
+    ],
+    "notes": [
+      "3/2: the extra attack comes on odd rounds (2, 1, 2, 1...).",
+      "Multiple attacks strike first, unless the foe also has multiple attacks; the second routine comes last."
+    ]
+  },
+  "twoWeapon": {
+    "title": "Two-Weapon Fighting",
+    "category": "combat",
+    "source": "OSRIC, Combat Modifiers: Two-Weapon Fighting",
+    "columns": [
+      { "key": "label", "label": "Hand" },
+      { "key": "value", "label": "To Hit" }
+    ],
+    "rows": [
+      { "label": "Primary", "value": "-2 + Dex missile adj." },
+      { "label": "Off hand (dagger or hand axe only)", "value": "-4 + Dex missile adj." }
+    ],
+    "notes": ["Dexterity can cancel the penalties but never give a net bonus. The off-hand weapon can't parry."]
+  },
+  "roundSequence": {
+    "title": "Combat Round Sequence",
+    "category": "combat",
+    "source": "OSRIC, Combat",
+    "columns": [
+      { "key": "label", "label": "Step" },
+      { "key": "value", "label": "What happens" }
+    ],
+    "rows": [
+      { "label": "1. Surprise", "value": "d6 per side, once per encounter" },
+      { "label": "2. Declare", "value": "Casters name spells; everyone states general actions" },
+      { "label": "3. Initiative", "value": "d6 per side; you act in the segment of the other side's roll; ties are simultaneous" },
+      { "label": "4. Winner acts", "value": "Attacks, moves, starts spells" },
+      { "label": "5. Loser acts", "value": "As above" },
+      { "label": "6. End of round", "value": "Spells with longer casting times may still go off (segments 7-10)" }
+    ],
+    "notes": ["A caster hit before the spell goes off loses it. A missile weapon in hand adds the Dex missile bonus to initiative."]
+  }
+}

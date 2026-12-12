@@ -1,0 +1,82 @@
+# TCS 1e Toolkit
+
+A Foundry VTT module for running first edition games (OSRIC) on the
+[ARS system](https://github.com/adndmike/advanced-roleplay-system). It gives the GM a command
+dashboard for dungeon book-keeping and a DM screen of rules tables.
+
+Requires Foundry 14 and ARS. The [OSRIC Compendium](https://github.com/69bossmustang/osric-compendium)
+is recommended: wandering monster and dungeon dressing rolls draw from its roll tables.
+
+## Command dashboard (GM)
+
+Open it from the token controls (rook icon) or with **Shift+C**.
+
+| Panel | What it does |
+|---|---|
+| Clock | Advance 1 turn (**Shift+T**), 1 hour or 1 day. Moves the world clock. Undo restores the last advance. |
+| Party | Portraits with move, HP and AC from ARS. Click one to open the sheet. |
+| Rest & Rations | Turns since rest (OSRIC: 1 in 6). Rations counted from inventory; Eat takes one from each character. |
+| Wandering Monsters | OSRIC 1 in 6 every 3rd turn, checked as turns pass. Uses the OSRIC dungeon matrix (d12 for monster level, then the compendium table) or any world roll table. Also rolls direction and surprise. |
+| Encounter Reaction | d% + the speaker's Cha reaction bonus + a situational modifier. |
+| Surprise | d6 per side, with Dexterity and rangers applied to each character. |
+| Movement | Party rate per turn (slowest member), familiar-area and combat rates. |
+| Torches & Lanterns | Light and track torches, lanterns, candles and light spells. They burn down as turns pass and set token light. Torches and oil come out of inventory. |
+| Checks | Hear noise (thieves use their ARS skill), force doors (Strength), secret and concealed doors (race), ranger tracking. A search can spend a turn. |
+| Encumbrance | Band and weight from ARS. |
+| Random PC | Picks one of the chosen characters. |
+| Dungeon Dressing | Air, smell, sound and more from the OSRIC tables, with "read to players". |
+| Special Notes | Race and class abilities for each character, plus GM notes. |
+| Log | Everything that happened, with game times. |
+
+Rolls go to the GM only unless the **Roll in secret** setting is off.
+
+## DM screen
+
+Open it from the token controls (book icon) or with **Shift+S**. Tabs: combat, reactions and
+morale, surprise, abilities, undead, exploration, gear. The filter box searches every table.
+The reaction, morale, surprise and turning tabs have roll widgets.
+
+## Rules data
+
+All rules live in `data/` as JSON, so they can be corrected or extended without code changes:
+
+- `data/tables/*.json`: rules tables. Each has `columns`, `rows`, `notes` and a `source`. The DM
+  screen displays them and the dashboard's rolls read them, so there is one copy of each rule.
+- `data/characters.json`: race and class abilities used by checks and notes.
+- `data/config.json`: light sources, wandering defaults, compendium table names.
+- `data/screen.json`: which tables appear on which DM screen tab.
+
+Rules are paraphrased from OSRIC (Open Game Content). See [LEGAL.md](LEGAL.md). The source books
+can be kept locally to cross-check numbers, but never commit them or copy their text.
+
+## Development
+
+```sh
+npm install
+npm run check                  # syntax, JSON, language keys, table ranges
+npm run extract -- "C:/Users/<you>/AppData/Local/FoundryVTT/Data"
+```
+
+`extract` dumps the installed OSRIC Compendium (rules journals and roll tables) to `reference/osric`
+as text and JSON for curating new data. `reference/` is gitignored.
+
+To try changes, link the repo into Foundry's modules folder:
+
+```powershell
+New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\FoundryVTT\Data\modules\tcs-1e-toolkit" -Target "C:\code\tcs-1e-toolkit"
+```
+
+Releases: push a `v*` tag. The workflow checks, builds `module.zip` and publishes a GitHub release.
+
+## Roadmap
+
+- DM screen tabs still to add: weapons, to-hit matrices, saves, item saves, initiative, wounds,
+  magic, thief and assassin tables, travel, monsters.
+- Overland mode: hour and day cadence, wilderness encounters and distance tables.
+- Combat panel tied to the ARS combat tracker.
+- Henchman loyalty and morale.
+
+## Known issues
+
+- Undo restores the dashboard and clock, but not inventory used (torches, oil, rations).
+- Not yet tested in a live world.
