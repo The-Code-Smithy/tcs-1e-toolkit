@@ -4,6 +4,7 @@ import { t } from "../config.mjs";
 import { DATA, rowFor, table } from "../data.mjs";
 import { describe } from "../party.mjs";
 import { addLog, updateState } from "../state.mjs";
+import { encounterDistance } from "./distance.mjs";
 
 const signed = n => (n > 0 ? `+${n}` : `${n}`);
 /** "on 1-3", "on 1", or "never" when a side can't be surprised. */
@@ -132,7 +133,7 @@ const segmentsFor = (die, chance) => (die <= chance ? die : 0);
  * @param {number} [args.partyRoll]      The players rolled their own d6: use it instead of rolling
  * @param {string[]} [args.notes]        Conditions behind the chances, shown on the card
  */
-export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0, notes = [] }) {
+export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0, notes = [], where = null }) {
   const manual = partyRoll >= 1 && partyRoll <= 6;
   const [partyDie, monsterDie] = await Promise.all([manual ? roll(String(partyRoll)) : roll("1d6"), roll("1d6")]);
   const monsterSeg = monstersAlert ? 0 : segmentsFor(monsterDie.total, monsterChance);
@@ -151,9 +152,26 @@ export async function surprise({ members, partyChance = 2, monsterChance = 2, mo
   const edge = monsterSeg > partySeg
     ? t("Surprise.PartyActs", { n: monsterSeg - partySeg })
     : partySeg > monsterSeg ? t("Surprise.MonstersAct", { n: partySeg - monsterSeg }) : t("Surprise.Even");
+  // Distance: DMG, surprise on either side brings the encounter close; outdoors the surprise die comes off it
+  let distanceLine = "";
+  let distanceTrace = [];
+  if (where) {
+    const partyCaught = partyDie.total <= partyChance;
+    const monstersCaught = !monstersAlert && monsterDie.total <= monsterChance;
+    const surpriseDie = Math.max(partyCaught ? partyDie.total : 0, monstersCaught ? monsterDie.total : 0);
+    const distance = await encounterDistance({ ...where, surprised: partyCaught || monstersCaught, surpriseDie });
+    if (distance) {
+      distanceTrace = distance.trace;
+      const place = where.outdoors ? t("Surprise.Where.outdoorsIn", { terrain: where.terrain }) : t("Surprise.Where.indoors");
+      distanceLine = `<p><strong>${t("Wandering.Distance")}</strong> ${distance.short} <span class="tcs1e-hint">(${place})</span></p>`;
+    }
+  }
+  const dice = distanceTrace.length ? `<details class="tcs1e-details"><summary>${t("Wandering.Details")}</summary><ul class="tcs1e-dice">${distanceTrace.map(r => `<li>${r.name}: ${r.formula} → ${r.total}</li>`).join("")}</ul></details>` : "";
   const body = `<p>${t("Surprise.Party")}: ${partyDie.total}${manual ? ` ${t("Surprise.TheirRoll")}` : ""} (${surpriseRange(partyChance)}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (${surpriseRange(monsterChance)}), ${segText(monsterSeg)}`}</p>
     <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>
-    ${notes.length ? `<p class="tcs1e-hint">${notes.join(" · ")}</p>` : ""}`;
+    ${distanceLine}
+    ${notes.length ? `<p class="tcs1e-hint">${notes.join(" · ")}</p>` : ""}
+    ${dice}`;
   await postCard({ title: t("Surprise.Title"), body, rolls: [...(manual ? [] : [partyDie]), ...(monstersAlert ? [] : [monsterDie])], icon: "fa-solid fa-bolt" });
   await logLine(`${t("Surprise.Title")}: ${edge}`);
   return { partyDie, monsterDie, people, monsterSeg, edge };

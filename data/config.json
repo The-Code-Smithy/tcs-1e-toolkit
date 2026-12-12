@@ -128,7 +128,17 @@
     "directionOverland": "Encounter Direction - Overland",
     "distanceIndoors": "Encounter Distance: Indoors/Dungeon (Normal)",
     "distanceIndoorsSurprised": "Encounter Distance: Indoors/Dungeon (Surprised)",
-    "distanceIndoorsNoisy": "Encounter Distance: Indoors/Dungeon (Noisy Party)"
+    "distanceIndoorsNoisy": "Encounter Distance: Indoors/Dungeon (Noisy Party)",
+    "distanceOverland": "Encounter Distance: Overland ({kind})",
+    "distanceTerrain": {
+      "Forest": "Forest",
+      "Jungle": "Forest",
+      "Tundra": "Tundra",
+      "Arctic": "Tundra",
+      "Wetlands": "Wetlands",
+      "_other": "Other Terrain",
+      "_source": "OSRIC/DMG: forest, tundra and marsh shorten encounter distance; jungle is treated as forest and arctic as tundra (the GM's call)"
+    }
   },
   "surprise": {
     "base": 2,

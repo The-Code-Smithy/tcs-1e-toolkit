@@ -120,6 +120,10 @@
         <h3><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h3>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" min="0" max="6" data-field="ui.partySurprised" value="{{state.ui.partySurprised}}"></label>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" min="0" max="6" data-field="ui.monstersSurprised" value="{{state.ui.monstersSurprised}}"></label>
+        <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.Where.tip">{{localize "TCS1E.Surprise.Where.label"}}
+          <select data-field="ui.where">{{#each surprise.whereOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        {{#if surprise.outdoors}}<label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
+          <select data-field="wandering.terrain">{{#each surprise.terrains}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{/if}}
         <div class="tcs1e-conditions">
           <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.lightTip"><input type="checkbox" data-field="ui.light" {{checked surprise.on.light}}> {{localize "TCS1E.Surprise.Cond.light"}}
             {{#if surprise.lightManual}}<a data-action="surpriseAuto" data-key="light" data-tooltip="TCS1E.Surprise.Cond.backToAuto"><i class="fa-solid fa-rotate-left"></i></a>{{else}}<small>{{localize "TCS1E.Surprise.Cond.auto"}}</small>{{/if}}</label>

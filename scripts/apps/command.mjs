@@ -17,6 +17,23 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const ENCUMBRANCE_TONE = { unencumbered: "good", light: "good", moderate: "warn", heavy: "bad", severe: "bad", max: "bad" };
 
+/** Indoors or outdoors for the Surprise panel: chosen, or following the Wandering Monsters "Where". */
+function surpriseWhere(state) {
+  const choice = state.ui.where ?? "auto";
+  const followed = state.wandering.mode === "wilderness" ? "outdoors" : "indoors";
+  const where = choice === "auto" ? followed : choice;
+  const label = place => (place === "outdoors" ? t("Surprise.Where.outdoorsIn", { terrain: state.wandering.terrain }) : t("Surprise.Where.indoors"));
+  return {
+    outdoors: where === "outdoors",
+    whereOptions: [
+      { value: "auto", label: t("Surprise.Where.auto", { now: label(followed) }), selected: choice === "auto" },
+      { value: "indoors", label: t("Surprise.Where.indoors"), selected: choice === "indoors" },
+      { value: "outdoors", label: t("Surprise.Where.outdoors"), selected: choice === "outdoors" }
+    ],
+    terrains: DATA.config.compendium.terrains.map(name => ({ name, selected: name === state.wandering.terrain }))
+  };
+}
+
 export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE}-command`,
@@ -99,7 +116,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         get now() { return t("Surprise.Now", { party: surpriseRange(this.party), monsters: surpriseRange(this.monsters) }); },
         lightManual: typeof state.ui.light === "boolean",
         scoutManual: typeof state.ui.scout === "boolean",
-        rangers: members.filter(m => m.classes.some(cls => cls.key === "ranger")).map(m => m.shortName).join(", ")
+        rangers: members.filter(m => m.classes.some(cls => cls.key === "ranger")).map(m => m.shortName).join(", "),
+        ...surpriseWhere(state)
       },
       wandering: {
         ...wandering,
@@ -257,7 +275,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       monsterChance: chances.monsters,
       monstersAlert: chances.on.alert,
       partyRoll,
-      notes: chances.notes
+      notes: chances.notes,
+      where: { outdoors: surpriseWhere(state).outdoors, terrain: state.wandering.terrain, noisy: chances.on.noisy }
     });
     // A typed roll is used once
     if (partyRoll) await updateState(state => { state.ui.partyRoll = 0; });

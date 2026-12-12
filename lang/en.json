@@ -216,7 +216,15 @@
       },
       "Never": "never",
       "OnRange": "on 1-{n}",
-      "OnOne": "on 1"
+      "OnOne": "on 1",
+      "Where": {
+        "label": "Where",
+        "auto": "Same as Wandering ({now})",
+        "indoors": "Indoors",
+        "outdoors": "Outdoors",
+        "outdoorsIn": "outdoors, {terrain}",
+        "tip": "Decides the encounter distance on the card. Indoors: close range if either side is surprised. Outdoors: 6d4\" by terrain, less the surprise die. The chance of surprise is the same either way."
+      }
     },
     "Movement": {
       "Title": "Movement",

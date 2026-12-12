@@ -3,7 +3,8 @@ import { postCard, roll } from "../chat.mjs";
 import { MODULE, t } from "../config.mjs";
 import { DATA, rowFor, table } from "../data.mjs";
 import { addLog, getState, updateState } from "../state.mjs";
-import { drawDeep, drawDistance, findTable, plain } from "../tables.mjs";
+import { drawDeep, findTable, plain } from "../tables.mjs";
+import { encounterDistance } from "./distance.mjs";
 import { party } from "../party.mjs";
 import { surpriseChances, surpriseRange } from "./encounter.mjs";
 
@@ -96,10 +97,6 @@ async function monsterChip({ uuid, name }) {
     .replace(/data-tooltip="[^"]*"/, `data-tooltip="${t("Wandering.DragTip")}"`);
 }
 
-const shortDistance = text => {
-  const m = plain(text).match(/(\d+)\s*(feet|foot|ft|yards?|yd)/i);
-  return m ? `${m[1]} ${/^y/i.test(m[2]) ? "yd" : "ft"}` : plain(text);
-};
 const shortDirection = text => {
   const p = plain(text);
   const m = p.match(/from (\d+ o'clock)/i) ?? p.match(/to the ([a-z-]+)/i);
@@ -150,31 +147,13 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Surprise.Party")} ${seg(partyDie, chances.party)} · ${t("Surprise.Monsters")} ${seg(monsterDie, chances.monsters)}</li>`];
   if (chances.notes.length) details.push(`<p>${t("Surprise.Title")}: ${t("Surprise.Now", { party: surpriseRange(chances.party), monsters: surpriseRange(chances.monsters) })} (${chances.notes.join("; ")})</p>`);
 
-  // Distance: the table the encounter table points at, else the usual one for the mode
-  const pick = (list, word) => list.find(tbl => tbl.name.includes(word));
-  let distanceTable = (surprised && pick(refs.distance, "(Surprised)"))
-    || (chances.on.noisy && pick(refs.distance, "(Noisy Party)"))
-    || pick(refs.distance, "(Normal)") || refs.distance[0];
-  if (!distanceTable && !overland) {
-    distanceTable = await findTable(surprised ? c.distanceIndoorsSurprised : chances.on.noisy ? c.distanceIndoorsNoisy : c.distanceIndoors);
-  }
-  if (distanceTable) {
-    const distance = await drawDistance(distanceTable);
-    trace.push(...distance.refs.trace);
-    refs.direction.push(...distance.refs.direction);
-    let full = distance.yards !== undefined ? t("Wandering.Yards", { n: distance.yards }) : distance.lines.join(" ");
-    let short = distance.yards !== undefined ? `${distance.yards} yd` : shortDistance(full);
-    const yards = distance.yards ?? Number(plain(full).match(/(\d+)\s*yards/i)?.[1] ?? NaN);
-    if (overland && surpriseDie && Number.isFinite(yards)) {
-      // 1" outdoors is 10 yards
-      const left = Math.max(0, yards - surpriseDie * 10);
-      short = t("Wandering.YardsAfterSurprise", { n: left, was: yards, cut: surpriseDie * 10 });
-      full = `${full} ${short}`;
-    }
-    if (full) {
-      facts.push(`<li><strong>${t("Wandering.Distance")}</strong> ${short}</li>`);
-      details.push(`<p>${t("Wandering.Distance")}: ${full}</p>`);
-    }
+  // Distance: the table the encounter table points at, else the usual one for the place
+  const distance = await encounterDistance({ outdoors: !!overland, terrain: state.wandering.terrain, surprised, surpriseDie, noisy: chances.on.noisy, linked: refs.distance });
+  if (distance) {
+    trace.push(...distance.trace);
+    refs.direction.push(...distance.direction);
+    facts.push(`<li><strong>${t("Wandering.Distance")}</strong> ${distance.short}</li>`);
+    details.push(`<p>${t("Wandering.Distance")}: ${distance.full}</p>`);
   }
 
   const directionTable = refs.direction[0] ?? await findTable(overland ? c.directionOverland : c.direction);
