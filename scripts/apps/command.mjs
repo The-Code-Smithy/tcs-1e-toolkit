@@ -8,7 +8,7 @@ import { PartyEditorApp } from "./party-editor.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
-import { eat, rationView } from "../rules/rations.mjs";
+import { convertToMeals, discardSpoiled, eat, rationView, refill } from "../rules/rations.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
 import { getState, updateState } from "../state.mjs";
 import { osricAvailable } from "../tables.mjs";
@@ -44,7 +44,12 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       advance: CommandApp.#onAdvance,
       undo: () => undo(),
       rest: () => advance(1, { rest: true }),
-      eat: () => eat(party()),
+      eat: () => eat(party(), 1),
+      eatDay: () => eat(party(), DATA.config.provisions.mealsPerDay),
+      refill: () => refill(party()),
+      discardSpoiled: () => discardSpoiled(party()),
+      convertRations: CommandApp.#onConvertRations,
+      rationsConverted: () => updateState(state => { state.rationsInMeals = true; }),
       wanderingCheck: () => check(),
       wanderingEncounter: () => rollEncounter(),
       light: CommandApp.#onLight,
@@ -110,7 +115,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         pips: Array.from({ length: restEvery }, (_, i) => ({ on: i < state.sinceRest, over: state.sinceRest > restEvery })),
         overdue: state.sinceRest > restEvery
       },
-      rations: rationView(members),
+      rations: { ...rationView(members), inMeals: !!state.rationsInMeals },
       surprise: {
         ...surpriseChances({ ui: state.ui, lights: state.lights, members }),
         get now() { return t("Surprise.Now", { party: surpriseRange(this.party), monsters: surpriseRange(this.monsters) }); },
@@ -262,6 +267,14 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const members = party();
     const speaker = getState().picks.reaction ?? members[0]?.id;
     return reaction({ actorId: speaker, modifier: this.#ui("reactionMod") ?? 0 });
+  }
+
+  static async #onConvertRations() {
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: t("Rations.ConvertTitle") },
+      content: `<p>${t("Rations.ConvertAsk", { n: DATA.config.provisions.mealsPerDay })}</p>`
+    });
+    if (ok) await convertToMeals();
   }
 
   static async #onSurprise() {

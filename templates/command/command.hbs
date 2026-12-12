@@ -50,9 +50,24 @@
         <p class="{{#if rest.overdue}}tcs1e-warn{{/if}}">{{localize "TCS1E.Rest.Since" n=rest.since}}</p>
         <button type="button" data-action="rest"><i class="fa-solid fa-mug-hot"></i> {{localize "TCS1E.Rest.RestTurn"}}</button>
         <p class="tcs1e-hint">{{localize "TCS1E.Rest.Rule" n=rest.every}}</p>
-        <div class="tcs1e-big"><strong>{{rations.days}}</strong><span>{{localize "TCS1E.Rations.Days"}}<small>{{localize "TCS1E.Rations.Carried" n=rations.total}}</small></span></div>
+        {{#unless rations.inMeals}}<div class="tcs1e-convert tcs1e-warn">{{localize "TCS1E.Rations.ConvertHint" n=rations.perDay}}
+          <button type="button" data-action="convertRations">{{localize "TCS1E.Rations.Convert" n=rations.perDay}}</button>
+          <a data-action="rationsConverted">{{localize "TCS1E.Rations.AlreadyDone"}}</a></div>{{/unless}}
+        <div class="tcs1e-big"><strong>{{rations.days}}</strong><span>{{localize "TCS1E.Rations.Days"}}<small>{{localize "TCS1E.Rations.Carried" n=rations.meals}}</small></span></div>
+        <div class="tcs1e-big tcs1e-water"><strong>{{rations.waterDays}}</strong><span>{{localize "TCS1E.Rations.WaterDays"}}<small>{{localize "TCS1E.Rations.Pints" n=rations.pints cap=rations.cap}}</small></span></div>
         {{#if rations.hungry.length}}<p class="tcs1e-warn">{{localize "TCS1E.Rations.Without"}}: {{#each rations.hungry}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
-        <button type="button" data-action="eat"><i class="fa-solid fa-drumstick-bite"></i> {{localize "TCS1E.Rations.Eat"}}</button>
+        {{#if rations.dry.length}}<p class="tcs1e-warn">{{localize "TCS1E.Rations.Dry"}}: {{#each rations.dry}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+        {{#if rations.noSkins.length}}<p class="tcs1e-hint">{{localize "TCS1E.Rations.NoSkins"}}: {{#each rations.noSkins}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+        {{#if rations.tainted}}<p class="tcs1e-warn" data-tooltip="TCS1E.Rations.TaintedTip"><i class="fa-solid fa-eye-slash"></i> {{localize "TCS1E.Rations.Tainted"}}: {{rations.tainted}}</p>{{/if}}
+        {{#if rations.spoiled}}<p class="tcs1e-warn"><i class="fa-solid fa-biohazard"></i> {{localize "TCS1E.Rations.Spoiled"}}: {{rations.spoiled}}</p>{{/if}}
+        <div class="tcs1e-food-buttons">
+          <button type="button" data-action="eat" data-tooltip="TCS1E.Rations.EatTip"><i class="fa-solid fa-drumstick-bite"></i> {{localize "TCS1E.Rations.Eat"}}</button>
+          <button type="button" data-action="eatDay" data-tooltip="TCS1E.Rations.EatDayTip"><i class="fa-solid fa-utensils"></i> {{localize "TCS1E.Rations.EatDay" n=rations.perDay}}</button>
+        </div>
+        <div class="tcs1e-food-buttons">
+          <button type="button" data-action="refill" data-tooltip="TCS1E.Rations.RefillTip"><i class="fa-solid fa-droplet"></i> {{localize "TCS1E.Rations.Refill"}}</button>
+          {{#if rations.anySpoiled}}<button type="button" data-action="discardSpoiled"><i class="fa-solid fa-trash"></i> {{localize "TCS1E.Rations.Discard"}}</button>{{/if}}
+        </div>
       </section>
 
       {{!-- Wandering monsters --}}

@@ -224,3 +224,10 @@
   background: rgba(10, 15, 25, 0.85); border-radius: 50%; color: var(--tcs-dim); font-size: 0.8em; }
 .tcs1e-member:hover .tcs1e-remove { display: flex; }
 .tcs1e .tcs1e-remove:hover { color: var(--tcs-bad); }
+
+/* Provisions */
+.tcs1e-water strong { color: #5aa9e6; }
+.tcs1e-food-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.tcs1e .tcs1e-food-buttons button { flex: 1 1 auto; width: auto; white-space: nowrap; }
+.tcs1e-convert { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px dashed var(--tcs-warn); border-radius: 4px; }
+.tcs1e-convert a { color: var(--tcs-dim); font-size: 0.85em; text-align: right; }

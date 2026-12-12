@@ -21,6 +21,7 @@ export function registerSettings({ refresh }) {
   define("tokenLight", { type: Boolean, default: true });
   define("consumeItems", { type: Boolean, default: true });
   define("secretRolls", { type: Boolean, default: true });
+  define("waterByRace", { type: Boolean, default: false, onChange: refresh });
   define("longRestHours", {
     type: Number, default: 1, range: { min: 1, max: 24, step: 1 }
   });

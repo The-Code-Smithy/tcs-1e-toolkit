@@ -1,34 +1,283 @@
-/* Rations: OSRIC rations are one per person per day. */
+/*
+ * Provisions: rations by the meal, water in pints, and rations that go off.
+ *
+ * Each ration item remembers its batches (when they were packed, how many, fresh/tainted/spoiled) in a
+ * module flag, oldest first. A batch keeps for a set number of days, then rolls each day: a fresh batch
+ * can turn tainted, a tainted one spoiled. Tainted food looks fine; only the GM sees it.
+ * Waterskins remember how many pints they hold; they start full and empty as the party drinks.
+ */
+import { MODULE, getSetting, t } from "../config.mjs";
+import { DATA } from "../data.mjs";
 import { addLog, updateState } from "../state.mjs";
-import { inventory } from "./lights.mjs";
 
+const cfg = () => DATA.config.provisions;
+const isRation = item => item.type !== "spell" && new RegExp(cfg().rationPattern, "i").test(item.name);
+const isWaterskin = item => item.type !== "spell" && new RegExp(cfg().waterPattern, "i").test(item.name);
+const qty = item => Number(item.system?.quantity) || 0;
+
+/** Only one GM writes, so two GMs don't roll spoilage twice. */
+const writer = () => game.user.isGM && (!game.users.activeGM || game.users.activeGM.id === game.user.id);
+
+function secondsPerDay() {
+  const days = game.time.calendar?.days ?? {};
+  return (days.hoursPerDay ?? 24) * (days.minutesPerHour ?? 60) * (days.secondsPerMinute ?? 60);
+}
+const dayOf = time => Math.floor(time / secondsPerDay());
+
+/** Which spoilage rule applies: iron rations keep far longer than standard ones. */
+const keepRule = item => (new RegExp(cfg().spoilage.iron.match, "i").test(item.name) ? cfg().spoilage.iron : cfg().spoilage.standard);
+
+/**
+ * The item's batches, matched to its quantity: more than we know of is a new batch packed now;
+ * fewer means some were used or given away (oldest first).
+ */
+function batchesOf(item, now = game.time.worldTime) {
+  const batches = foundry.utils.deepClone(item.getFlag(MODULE, "batches") ?? []).filter(b => b.n > 0);
+  let known = batches.reduce((sum, b) => sum + b.n, 0);
+  const have = qty(item);
+  if (have > known) batches.push({ t: now, n: have - known, state: "fresh", checked: dayOf(now) });
+  while (known > have && batches.length) {
+    const take = Math.min(batches[0].n, known - have);
+    batches[0].n -= take;
+    known -= take;
+    if (!batches[0].n) batches.shift();
+  }
+  return batches;
+}
+
+/** Pints a waterskin item holds when full (from "(3 pint)" in its name, else the default). */
+const pintsEach = item => Number(item.name.match(/(\d+(?:\.\d+)?)\s*pints?/i)?.[1]) || cfg().skinPints;
+
+/** Waterskin capacity and contents. New skins arrive full. */
+function waterOf(item) {
+  const cap = qty(item) * pintsEach(item);
+  const saved = item.getFlag(MODULE, "water");
+  if (!saved) return { cap, pints: cap };
+  // More skins than before: the new ones are full
+  const pints = Math.min(cap, saved.pints + Math.max(0, cap - saved.cap));
+  return { cap, pints };
+}
+
+/** Pints one person drinks per meal (elves and the small races drink less, if that's switched on). */
+function pintsPerMeal(member) {
+  const base = cfg().pintsPerMeal;
+  if (!getSetting("waterByRace")) return base;
+  const factor = cfg().raceWater[member.raceKey] ?? 1;
+  return Math.ceil(base * factor * 2) / 2;
+}
+
+const formatDate = time => {
+  const c = game.time.calendar?.timeToComponents?.(time);
+  const month = c && game.time.calendar.months?.values?.[c.month];
+  return month ? `${c.dayOfMonth + 1} ${game.i18n.localize(month.name)}` : t("Clock.Day", { n: dayOf(time) + 1 });
+};
+
+/** Dashboard view of the party's food and water. */
 export function rationView(members) {
-  const per = members.map(member => ({ ...member, rations: inventory(game.actors.get(member.id), "ration").count }));
-  const total = per.reduce((sum, m) => sum + m.rations, 0);
+  const perDay = cfg().mealsPerDay;
+  const per = members.map(member => {
+    const actor = game.actors.get(member.id);
+    const items = actor?.items ?? [];
+    const batches = items.filter(isRation).flatMap(item => batchesOf(item));
+    const count = state => batches.filter(b => b.state === state).reduce((sum, b) => sum + b.n, 0);
+    const water = items.filter(isWaterskin).map(waterOf).reduce((sum, w) => ({ cap: sum.cap + w.cap, pints: sum.pints + w.pints }), { cap: 0, pints: 0 });
+    return {
+      ...member,
+      meals: count("fresh") + count("tainted"),
+      tainted: count("tainted"),
+      spoiled: count("spoiled"),
+      pints: water.pints,
+      cap: water.cap,
+      needPerDay: pintsPerMeal(member) * perDay,
+      nextToGo: batches.filter(b => b.state === "fresh").map(b => b.t).sort((a, b) => a - b)[0]
+    };
+  });
+  const meals = per.reduce((sum, m) => sum + m.meals, 0);
+  const pints = per.reduce((sum, m) => sum + m.pints, 0);
+  const need = per.reduce((sum, m) => sum + m.needPerDay, 0);
+  const list = rows => rows.map(r => r.text).join(", ");
   return {
     members: per,
-    total,
-    // Days the whole party can eat if rations are shared out
-    days: per.length ? Math.floor(total / per.length) : 0,
-    hungry: per.filter(m => m.rations === 0).map(m => m.shortName)
+    meals,
+    perDay,
+    // Days the whole party can eat and drink if everything is shared out
+    days: per.length ? Math.floor(meals / (per.length * perDay)) : 0,
+    pints,
+    cap: per.reduce((sum, m) => sum + m.cap, 0),
+    waterDays: need ? Math.floor(pints / need) : 0,
+    hungry: per.filter(m => !m.meals).map(m => m.shortName),
+    dry: per.filter(m => m.cap && !m.pints).map(m => m.shortName),
+    noSkins: per.filter(m => !m.cap).map(m => m.shortName),
+    tainted: list(per.filter(m => m.tainted).map(m => ({ text: `${m.shortName} ${m.tainted}` }))),
+    spoiled: list(per.filter(m => m.spoiled).map(m => ({ text: `${m.shortName} ${m.spoiled}` }))),
+    anySpoiled: per.some(m => m.spoiled)
   };
 }
 
-/** Each member eats one ration. */
-export async function eat(members) {
+/** Take one meal from an actor's rations, oldest batch first, skipping food that is plainly spoiled. */
+function takeMeal(actor, changes) {
+  const candidates = actor.items.filter(isRation).flatMap(item => {
+    const batches = changes.get(item.id)?.batches ?? batchesOf(item);
+    return batches.map((batch, index) => ({ item, batches, batch, index }));
+  }).filter(c => c.batch.state !== "spoiled" && c.batch.n > 0).sort((a, b) => a.batch.t - b.batch.t);
+  const pick = candidates[0];
+  if (!pick) return null;
+  pick.batch.n -= 1;
+  const change = changes.get(pick.item.id) ?? { item: pick.item, batches: pick.batches, quantity: qty(pick.item) };
+  change.quantity -= 1;
+  changes.set(pick.item.id, change);
+  return pick.batch.state;
+}
+
+/** Drink from an actor's waterskins. Returns the pints still missing. */
+function drink(actor, pints, changes) {
+  let missing = pints;
+  for (const item of actor.items.filter(isWaterskin)) {
+    if (!missing) break;
+    const water = changes.get(item.id)?.water ?? waterOf(item);
+    const sip = Math.min(water.pints, missing);
+    water.pints -= sip;
+    missing -= sip;
+    changes.set(item.id, { item, water });
+  }
+  return missing;
+}
+
+/**
+ * Each member eats some meals (1, or a whole day's worth) and drinks with each meal.
+ * @param {object[]} members  Party members (describe())
+ * @param {number} [meals]
+ */
+export async function eat(members, meals = 1) {
+  const take = getSetting("consumeItems");
   const ate = [];
-  const missing = [];
+  const short = [];
+  const tainted = [];
+  const thirsty = [];
   for (const member of members) {
-    const { item } = inventory(game.actors.get(member.id), "ration");
-    if (!item) {
-      missing.push(member.shortName);
-      continue;
+    const actor = game.actors.get(member.id);
+    if (!actor) continue;
+    const changes = new Map();
+    let eaten = 0;
+    let bad = 0;
+    let missingWater = 0;
+    for (let i = 0; i < meals; i++) {
+      const state = takeMeal(actor, changes);
+      if (state) eaten += 1;
+      if (state === "tainted") bad += 1;
+      missingWater += drink(actor, pintsPerMeal(member), changes);
     }
-    await item.update({ "system.quantity": Number(item.system.quantity) - 1 });
-    ate.push(member.shortName);
+    if (eaten) ate.push(member.shortName);
+    if (eaten < meals) short.push(eaten ? `${member.shortName} (${eaten}/${meals})` : member.shortName);
+    if (bad) tainted.push(`${member.shortName} (${bad})`);
+    if (missingWater) thirsty.push(`${member.shortName} (${t("Rations.PintsShort", { n: missingWater })})`);
+    if (!take) continue;
+    const updates = [...changes.values()].map(({ item, batches, quantity, water }) => (water
+      ? { _id: item.id, [`flags.${MODULE}.water`]: water }
+      : { _id: item.id, "system.quantity": quantity, [`flags.${MODULE}.batches`]: batches.filter(b => b.n > 0) }));
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
   }
   await updateState(state => {
-    if (ate.length) addLog(state, `Party eats: ${ate.join(", ")}.`);
-    if (missing.length) addLog(state, `No rations: ${missing.join(", ")}.`, { kind: "warn" });
+    const what = meals === 1 ? t("Rations.LogMeal") : t("Rations.LogDay", { n: meals });
+    if (ate.length) addLog(state, `${what}: ${ate.join(", ")}.`);
+    if (short.length) addLog(state, t("Rations.LogShort", { names: short.join(", ") }), { kind: "warn" });
+    if (thirsty.length) addLog(state, t("Rations.LogThirsty", { names: thirsty.join(", ") }), { kind: "warn" });
+    if (tainted.length) addLog(state, t("Rations.LogTainted", { names: tainted.join(", ") }), { kind: "warn" });
   });
+}
+
+/** Fill every party waterskin (at a stream, well or town). */
+export async function refill(members) {
+  const filled = [];
+  for (const member of members) {
+    const actor = game.actors.get(member.id);
+    const updates = (actor?.items.filter(isWaterskin) ?? []).map(item => {
+      const { cap } = waterOf(item);
+      return { _id: item.id, [`flags.${MODULE}.water`]: { cap, pints: cap } };
+    });
+    if (!updates.length) continue;
+    await actor.updateEmbeddedDocuments("Item", updates);
+    filled.push(member.shortName);
+  }
+  if (filled.length) await updateState(state => addLog(state, t("Rations.LogRefill", { names: filled.join(", ") })));
+}
+
+/** Throw away rations that are plainly spoiled. */
+export async function discardSpoiled(members) {
+  const tossed = [];
+  for (const member of members) {
+    const actor = game.actors.get(member.id);
+    let n = 0;
+    const updates = (actor?.items.filter(isRation) ?? []).flatMap(item => {
+      const batches = batchesOf(item);
+      const bad = batches.filter(b => b.state === "spoiled").reduce((sum, b) => sum + b.n, 0);
+      if (!bad) return [];
+      n += bad;
+      return [{ _id: item.id, "system.quantity": qty(item) - bad, [`flags.${MODULE}.batches`]: batches.filter(b => b.state !== "spoiled") }];
+    });
+    if (!updates.length) continue;
+    await actor.updateEmbeddedDocuments("Item", updates);
+    tossed.push(`${member.shortName} ${n}`);
+  }
+  if (tossed.length) await updateState(state => addLog(state, t("Rations.LogDiscard", { names: tossed.join(", ") })));
+}
+
+/**
+ * Rations used to be counted in days; now each one is a meal. Multiply every character's rations once.
+ */
+export async function convertToMeals() {
+  const perDay = cfg().mealsPerDay;
+  for (const actor of game.actors.filter(a => a.type === "character")) {
+    const updates = actor.items.filter(isRation).filter(item => qty(item) > 0).map(item => ({
+      _id: item.id,
+      "system.quantity": qty(item) * perDay,
+      [`flags.${MODULE}.batches`]: batchesOf(item).map(b => ({ ...b, n: b.n * perDay }))
+    }));
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  }
+  await updateState(state => {
+    state.rationsInMeals = true;
+    addLog(state, t("Rations.LogConverted", { n: perDay }));
+  });
+}
+
+/** Keep the batch record in step when a player buys, trades or eats rations on their own. */
+export function onItemChange(item) {
+  if (!writer() || !item.parent || item.parent.type !== "character" || !isRation(item)) return;
+  const batches = batchesOf(item);
+  if (JSON.stringify(batches) !== JSON.stringify(item.getFlag(MODULE, "batches") ?? [])) {
+    item.setFlag(MODULE, "batches", batches);
+  }
+}
+
+/** As the days pass, rations past their keeping time may turn. Rolled once per day per batch. */
+export async function checkSpoilage(members) {
+  if (!writer()) return;
+  const today = dayOf(game.time.worldTime);
+  const turned = [];
+  for (const member of members) {
+    const actor = game.actors.get(member.id);
+    const updates = [];
+    for (const item of actor?.items.filter(isRation) ?? []) {
+      const rule = keepRule(item);
+      const batches = batchesOf(item);
+      let changed = JSON.stringify(batches) !== JSON.stringify(item.getFlag(MODULE, "batches") ?? []);
+      for (const batch of batches) {
+        const from = Math.max(batch.checked ?? 0, dayOf(batch.t) + rule.keepsDays);
+        for (let day = from + 1; day <= today && batch.state !== "spoiled"; day++) {
+          if (Math.ceil(CONFIG.Dice.randomUniform() * 100) > rule.dailyChance) continue;
+          batch.state = batch.state === "fresh" ? "tainted" : "spoiled";
+          turned.push(t(batch.state === "tainted" ? "Rations.LogTurnedTainted" : "Rations.LogTurnedSpoiled",
+            { name: member.shortName, n: batch.n, item: item.name, date: formatDate(batch.t) }));
+        }
+        if (today > (batch.checked ?? 0)) {
+          batch.checked = today;
+          changed = true;
+        }
+      }
+      if (changed) updates.push({ _id: item.id, [`flags.${MODULE}.batches`]: batches });
+    }
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  }
+  if (turned.length) await updateState(state => turned.forEach(text => addLog(state, text, { kind: "warn" })));
 }

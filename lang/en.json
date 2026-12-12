@@ -22,6 +22,10 @@
       "longRestHours": {
         "name": "Hours that count as rest",
         "hint": "Advancing this many hours at once resets the turns-without-rest counter."
+      },
+      "waterByRace": {
+        "name": "Water by race",
+        "hint": "Elves drink a quarter less, and dwarves, gnomes and halflings a third less, than humans."
       }
     },
     "Command": {
@@ -92,9 +96,38 @@
     },
     "Rations": {
       "Days": "days of food for the party",
-      "Carried": "{n} rations carried",
+      "Carried": "{n} meals carried",
+      "WaterDays": "days of water",
+      "Pints": "{n} of {cap} pints in waterskins",
+      "PintsShort": "{n} pt short",
       "Without": "No rations",
-      "Eat": "Eat (1 ration each)"
+      "Dry": "Waterskins empty",
+      "NoSkins": "No waterskins",
+      "Tainted": "Tainted, they don't know",
+      "TaintedTip": "These rations have turned but still look fine. Only you can see this. They are eaten like any other, oldest first.",
+      "Spoiled": "Spoiled",
+      "Eat": "1 meal",
+      "EatDay": "Full day ({n})",
+      "Refill": "Refill water",
+      "Discard": "Toss spoiled",
+      "ConvertHint": "Rations now count as one meal each, {n} a day. Characters' rations are still counted in days.",
+      "Convert": "Convert rations to meals (×{n})",
+      "AlreadyDone": "I already did it",
+      "ConvertTitle": "Convert rations to meals",
+      "ConvertAsk": "Multiply every character's rations by {n}, so each one is a meal? Do this once.",
+      "LogMeal": "Party eats a meal",
+      "LogDay": "Party eats for the day ({n} meals)",
+      "LogShort": "Not enough food: {names}.",
+      "LogThirsty": "Not enough water: {names}.",
+      "LogTainted": "Ate tainted rations: {names}.",
+      "LogRefill": "Waterskins refilled: {names}.",
+      "LogDiscard": "Spoiled rations thrown out: {names}.",
+      "LogConverted": "Rations now count as meals (×{n}).",
+      "LogTurnedTainted": "{name}'s {item} packed {date} ({n}) have turned. They still look fine.",
+      "LogTurnedSpoiled": "{name}'s {item} packed {date} ({n}) have spoiled.",
+      "EatTip": "Everyone eats one ration (oldest first) and drinks from their waterskins.",
+      "EatDayTip": "Everyone eats a day's rations and drinks a day's water.",
+      "RefillTip": "Fill every waterskin: a stream, a well, a town."
     },
     "Wandering": {
       "Title": "Wandering Monsters",

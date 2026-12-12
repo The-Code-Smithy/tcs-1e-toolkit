@@ -174,5 +174,32 @@
       "elf",
       "halfling"
     ]
+  },
+  "provisions": {
+    "_note": "Rations are counted by the meal. Waterskins hold pints; a meal comes with a drink. The numbers are the DM's ruling; the Wilderness Survival Guide was used for ideas only.",
+    "mealsPerDay": 3,
+    "pintsPerMeal": 3,
+    "skinPints": 3,
+    "rationPattern": "\\bration",
+    "waterPattern": "\\bwater ?skin",
+    "raceWater": {
+      "elf": 0.75,
+      "dwarf": 0.67,
+      "gnome": 0.67,
+      "halfling": 0.67,
+      "_note": "Share of a human's water, used when 'Water by race' is on"
+    },
+    "spoilage": {
+      "_note": "A batch keeps keepsDays from when it was packed (or first seen), then rolls each day: dailyChance% to turn tainted, and again to turn spoiled. Tainted food looks fine; spoiled food is plain to see.",
+      "standard": {
+        "keepsDays": 7,
+        "dailyChance": 10
+      },
+      "iron": {
+        "match": "\\biron",
+        "keepsDays": 90,
+        "dailyChance": 5
+      }
+    }
   }
 }

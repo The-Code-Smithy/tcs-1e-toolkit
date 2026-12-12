@@ -5,6 +5,8 @@ import { MODULE, PATH, registerSettings, t } from "./config.mjs";
 import { DATA, loadData } from "./data.mjs";
 import * as encounter from "./rules/encounter.mjs";
 import { syncTokenLights } from "./rules/lights.mjs";
+import { checkSpoilage, onItemChange } from "./rules/rations.mjs";
+import { party } from "./party.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
 let command;
@@ -97,6 +99,13 @@ Hooks.once("ready", async () => {
     Hooks.on(hook, refresh);
   }
   Hooks.on("canvasReady", () => { syncTokenLights(); refresh(); });
+
+  // Rations: keep each item's batches in step, and roll spoilage as the days go by
+  Hooks.on("createItem", onItemChange);
+  Hooks.on("updateItem", onItemChange);
+  const spoilage = foundry.utils.debounce(() => checkSpoilage(party()), 500);
+  Hooks.on("updateWorldTime", spoilage);
+  spoilage();
   // The first canvasReady fires before ready, so sync once now as well
   if (canvas.ready) syncTokenLights();
 });
