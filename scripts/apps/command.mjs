@@ -4,11 +4,15 @@ import { MODULE, PATH, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { acceptActorDrops, removeFromParty } from "../drop.mjs";
 import { party } from "../party.mjs";
+import { choices, inputValue, openSheet } from "./forms.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
-import { convertToMeals, discardSpoiled, eat, rationView, refill } from "../rules/rations.mjs";
+import { convertToMeals, eat } from "../rules/provisions/meals.mjs";
+import { discardSpoiled } from "../rules/provisions/spoilage.mjs";
+import { rationView } from "../rules/provisions/view.mjs";
+import { refill } from "../rules/provisions/water.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
 import { getState, updateState } from "../state.mjs";
 import { osricAvailable } from "../tables.mjs";
@@ -22,16 +26,22 @@ function surpriseWhere(state) {
   const choice = state.ui.where ?? "auto";
   const followed = state.wandering.mode === "wilderness" ? "outdoors" : "indoors";
   const where = choice === "auto" ? followed : choice;
-  const label = place => (place === "outdoors" ? t("Surprise.Where.outdoorsIn", { terrain: state.wandering.terrain }) : t("Surprise.Where.indoors"));
+  const placeLabel = place => (place === "outdoors" ? t("Surprise.Where.outdoorsIn", { terrain: state.wandering.terrain }) : t("Surprise.Where.indoors"));
   return {
     outdoors: where === "outdoors",
-    whereOptions: [
-      { value: "auto", label: t("Surprise.Where.auto", { now: label(followed) }), selected: choice === "auto" },
-      { value: "indoors", label: t("Surprise.Where.indoors"), selected: choice === "indoors" },
-      { value: "outdoors", label: t("Surprise.Where.outdoors"), selected: choice === "outdoors" }
-    ],
-    terrains: DATA.config.compendium.terrains.map(name => ({ name, selected: name === state.wandering.terrain }))
+    whereOptions: choices(["auto", "indoors", "outdoors"],
+      value => (value === "auto" ? t("Surprise.Where.auto", { now: placeLabel(followed) }) : t(`Surprise.Where.${value}`)))
   };
+}
+
+/**
+ * Party members picked for a group of buttons (checks, random pick, notes). An empty pick means
+ * everyone, except for checks, where nobody is picked until the GM chooses.
+ */
+function pickedIds(state, group, members) {
+  const ids = state.picks[group];
+  if (Array.isArray(ids) && ids.length) return ids.filter(id => members.some(m => m.id === id));
+  return group === "checks" ? [] : members.map(m => m.id);
 }
 
 export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -68,7 +78,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       fullRoom: () => dress(DATA.config.compendium.fullRoom),
       readDressing: () => readDressing(getState().dressing),
       editParty: CommandApp.#onEditParty,
-      openSheet: (event, target) => game.actors.get(target.dataset.id)?.sheet.render(true),
+      openSheet,
       clearLog: () => updateState(state => { state.log = []; }),
       openScreen: () => game.modules.get(MODULE).api.openScreen(),
       removeMember: (event, target) => {
@@ -86,15 +96,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const state = getState();
     const members = party();
-    const picked = (group, fallback = members.map(m => m.id)) => {
-      const ids = state.picks[group];
-      return Array.isArray(ids) && ids.length ? ids.filter(id => members.some(m => m.id === id)) : fallback;
-    };
     const chips = (group, ids) => members.map(m => ({ ...m, group, on: ids.includes(m.id) }));
 
-    const checkIds = picked("checks", []);
-    const randomIds = picked("random");
-    const noteIds = picked("notes");
+    const checkIds = pickedIds(state, "checks", members);
+    const randomIds = pickedIds(state, "random", members);
+    const noteIds = pickedIds(state, "notes", members);
     const speaker = members.find(m => m.id === state.picks.reaction) ?? members[0] ?? null;
 
     const slowest = members.filter(m => m.moveFeet > 0).reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
@@ -102,11 +108,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const wandering = state.wandering;
     const nextCheck = wandering.every > 0 ? wandering.every - (state.turn % wandering.every) : null;
     const mode = wanderingMode(wandering);
-    const option = (value, label) => ({ value, label, selected: value === mode });
 
     return {
       clock: clockLabel(),
       state,
+      terrains: choices(DATA.config.compendium.terrains),
       canUndo: !!state.undo,
       members,
       rest: {
@@ -131,26 +137,17 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         osric: osricAvailable(),
         mode,
         [mode]: true,
-        modes: [
-          option("dungeon", t("Wandering.Mode.dungeon")),
-          option("wilderness", t("Wandering.Mode.wilderness")),
-          option("urban", t("Wandering.Mode.urban")),
-          option("table", t("Wandering.Mode.table"))
-        ],
+        modes: choices(["dungeon", "wilderness", "urban", "table"], value => t(`Wandering.Mode.${value}`)),
         rule: t(`Wandering.Rule.${mode}`),
         everyHours: wandering.every >= 6 && wandering.every % 6 === 0 ? wandering.every / 6 : null,
-        terrains: DATA.config.compendium.terrains.map(name => ({ name, selected: name === wandering.terrain })),
-        urbanTimes: ["auto", "day", "night"].map(value => ({
-          value,
-          selected: value === (wandering.urbanTime ?? "auto"),
-          label: value === "auto"
-            ? t("Wandering.Time.auto", { now: t(isNight({ urbanTime: "auto" }) ? "Wandering.Time.night" : "Wandering.Time.day").toLowerCase() })
-            : t(`Wandering.Time.${value}`)
-        })),
+        urbanTime: wandering.urbanTime ?? "auto",
+        urbanTimes: choices(["auto", "day", "night"], value => (value === "auto"
+          ? t("Wandering.Time.auto", { now: t(isNight({ urbanTime: "auto" }) ? "Wandering.Time.night" : "Wandering.Time.day").toLowerCase() })
+          : t(`Wandering.Time.${value}`))),
         // Only world tables are listed here; the OSRIC tables are rolled straight from the compendium
         tables: game.tables.contents
           .sort((a, b) => a.name.localeCompare(b.name))
-          .map(tbl => ({ uuid: tbl.uuid, name: tbl.name, selected: tbl.uuid === wandering.tableUuid }))
+          .map(tbl => ({ value: tbl.uuid, label: tbl.name }))
       },
       movement: {
         party: slowest?.moveFeet ?? 0,
@@ -206,9 +203,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   #onField(event) {
     const input = event.currentTarget;
     const field = input.dataset.field;
-    const value = input.type === "checkbox" ? input.checked
-      : input.type === "number" ? Number(input.value) || 0
-        : input.value;
+    const value = inputValue(input);
     updateState(state => {
       foundry.utils.setProperty(state, field, value);
       // Each place has its own OSRIC check rate; switching resets chance, die and interval to it
@@ -219,9 +214,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Read a dashboard input (they are also saved in state.ui). */
   #ui(name) {
-    const input = this.element.querySelector(`[data-field="ui.${name}"]`);
-    if (!input) return undefined;
-    return input.type === "checkbox" ? input.checked : input.type === "number" ? Number(input.value) || 0 : input.value;
+    return inputValue(this.element.querySelector(`[data-field="ui.${name}"]`));
   }
 
   #members(group) {
@@ -255,10 +248,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         state.picks.reaction = id;
         return;
       }
-      const all = party().map(m => m.id);
-      const current = Array.isArray(state.picks[group]) && state.picks[group].length
-        ? state.picks[group]
-        : group === "checks" ? [] : all;
+      const current = pickedIds(state, group, party());
       state.picks[group] = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
     });
   }
@@ -316,9 +306,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onRandom() {
-    const state = getState();
-    const all = party();
-    const ids = state.picks.random?.length ? state.picks.random : all.map(m => m.id);
-    return randomMember(all.filter(m => ids.includes(m.id)));
+    const members = party();
+    const ids = pickedIds(getState(), "random", members);
+    return randomMember(members.filter(m => ids.includes(m.id)));
   }
 }

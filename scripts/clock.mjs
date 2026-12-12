@@ -1,6 +1,7 @@
 /* Dungeon time: advancing turns moves the world clock and does the book-keeping OSRIC asks for. */
 import { getSetting, t } from "./config.mjs";
 import { DATA } from "./data.mjs";
+import { hhmm } from "./format.mjs";
 import { burn, syncTokenLights } from "./rules/lights.mjs";
 import { check } from "./rules/wandering.mjs";
 import { addLog, getState, updateState } from "./state.mjs";
@@ -56,6 +57,23 @@ export async function undo() {
   await syncTokenLights();
 }
 
+/** Seconds in a calendar day (Calendaria and other calendars may not use 24 hours). */
+export function secondsPerDay() {
+  const days = game.time.calendar?.days ?? {};
+  return (days.hoursPerDay ?? 24) * (days.minutesPerHour ?? 60) * (days.secondsPerMinute ?? 60);
+}
+
+/** Which day a world time falls on, counted from the start of the calendar. */
+export const dayOf = (worldTime = game.time.worldTime) => Math.floor(worldTime / secondsPerDay());
+
+/** "3 Hammer" style date (day and month), or "Day 12" without a calendar. */
+export function shortDate(worldTime) {
+  const calendar = game.time.calendar;
+  const c = calendar?.timeToComponents?.(worldTime);
+  const month = c && calendar.months?.values?.[c.month];
+  return month ? `${c.dayOfMonth + 1} ${game.i18n.localize(month.name)}` : t("Clock.Day", { n: dayOf(worldTime) + 1 });
+}
+
 /** World time as a short clock label and day count. */
 export function clockLabel(worldTime = game.time.worldTime) {
   const calendar = game.time.calendar;
@@ -64,9 +82,8 @@ export function clockLabel(worldTime = game.time.worldTime) {
   if (calendaria?.formatDate && worldTime === game.time.worldTime) {
     try {
       const c = calendar.timeToComponents(worldTime);
-      const time = `${String(c.hour).padStart(2, "0")}:${String(c.minute).padStart(2, "0")}`;
       const day = calendaria.formatDate();
-      if (day) return { time, day };
+      if (day) return { time: hhmm(c.hour, c.minute), day };
     } catch (err) {
       console.warn("TCS 1e Toolkit | Calendaria date failed, using core calendar", err);
     }
@@ -74,13 +91,9 @@ export function clockLabel(worldTime = game.time.worldTime) {
   const c = calendar?.timeToComponents?.(worldTime);
   if (c) {
     const month = calendar.months?.values?.[c.month];
-    const monthName = month ? game.i18n.localize(month.name) : "";
     const year = c.year + (calendar.years?.yearZero ?? 0);
-    const time = `${String(c.hour).padStart(2, "0")}:${String(c.minute).padStart(2, "0")}`;
-    return { time, day: monthName ? `${c.dayOfMonth + 1} ${monthName}, ${year}` : t("Clock.Day", { n: c.day + 1 }) };
+    return { time: hhmm(c.hour, c.minute), day: month ? `${shortDate(worldTime)}, ${year}` : t("Clock.Day", { n: c.day + 1 }) };
   }
   const minutes = Math.floor(worldTime / 60);
-  const hh = String(Math.floor(minutes / 60) % 24).padStart(2, "0");
-  const mm = String(minutes % 60).padStart(2, "0");
-  return { time: `${hh}:${mm}`, day: t("Clock.Day", { n: Math.floor(minutes / 1440) + 1 }) };
+  return { time: hhmm(Math.floor(minutes / 60) % 24, minutes % 60), day: t("Clock.Day", { n: Math.floor(minutes / 1440) + 1 }) };
 }

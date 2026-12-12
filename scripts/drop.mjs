@@ -1,7 +1,7 @@
 /* Drag actors from the sidebar (or a compendium) onto the party strip or the party editor. */
 import { t } from "./config.mjs";
-import { baseParty, masterOf, partyActors, partySource, serves, setMaster } from "./party.mjs";
-import { getState, updateState } from "./state.mjs";
+import { masterOf, partyActors, partyIds, serves, setMaster } from "./party.mjs";
+import { updateState } from "./state.mjs";
 
 /** The world actor in a drop, importing it first if it came from a compendium. */
 async function droppedActor(event) {
@@ -18,7 +18,7 @@ async function droppedActor(event) {
 /** Put a character in the party; the first change starts from whatever the party is now. */
 export async function addToParty(actor) {
   if (actor.type !== "character") return ui.notifications.warn(t("Party.DropOnMaster", { name: actor.name }));
-  const start = partySource() === "chosen" ? getState().party : baseParty().map(a => a.id);
+  const start = partyIds();
   if (start.includes(actor.id)) return;
   await updateState(state => { state.party = [...new Set([...start, actor.id])]; });
   ui.notifications.info(t("Party.Added", { name: actor.name }));
@@ -31,7 +31,7 @@ export async function removeFromParty(actor) {
   if (master && actor.type === "character" && partyActors().some(member => member.id === master.id)) {
     return ui.notifications.warn(t("Party.FollowsMaster", { name: actor.name, master: master.name }));
   }
-  const start = partySource() === "chosen" ? getState().party : baseParty().map(a => a.id);
+  const start = partyIds();
   if (!start.includes(actor.id)) return ui.notifications.warn(t("Party.NotInList", { name: actor.name }));
   await updateState(state => { state.party = start.filter(id => id !== actor.id); });
   ui.notifications.info(t("Party.Removed", { name: actor.name }));

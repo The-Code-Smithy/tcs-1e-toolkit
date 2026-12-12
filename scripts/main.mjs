@@ -5,7 +5,9 @@ import { MODULE, PATH, registerSettings, t } from "./config.mjs";
 import { DATA, loadData } from "./data.mjs";
 import * as encounter from "./rules/encounter.mjs";
 import { syncTokenLights } from "./rules/lights.mjs";
-import { checkSpoilage, onItemChange, packHeaderControl } from "./rules/rations.mjs";
+import { onItemChange } from "./rules/provisions/item-changes.mjs";
+import { packHeaderControl } from "./rules/provisions/packs.mjs";
+import { checkSpoilage } from "./rules/provisions/spoilage.mjs";
 import { party } from "./party.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 

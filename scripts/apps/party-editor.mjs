@@ -1,8 +1,9 @@
 /* Choose the party and link henchmen, animals and familiars to their masters. */
 import { MODULE, PATH, t } from "../config.mjs";
 import { acceptActorDrops } from "../drop.mjs";
-import { baseParty, companionsOf, masterOf, partyActors, partySource, serves, setMaster } from "../party.mjs";
-import { getState, updateState } from "../state.mjs";
+import { baseParty, companionsOf, masterOf, partyActors, partyIds, partySource, serves, setMaster } from "../party.mjs";
+import { updateState } from "../state.mjs";
+import { openSheet } from "./forms.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -15,7 +16,7 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       removeCompanion: PartyEditorApp.#onRemoveCompanion,
       useDefault: PartyEditorApp.#onUseDefault,
-      openSheet: (event, target) => game.actors.get(target.dataset.id)?.sheet.render(true),
+      openSheet,
       done: function () { return this.close(); }
     }
   };
@@ -62,7 +63,7 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         masterId: master?.id ?? "",
         masters: characters
           .filter(other => other.id !== actor.id && !serves(other, actor))
-          .map(other => ({ id: other.id, name: other.name, selected: other.id === master?.id })),
+          .map(other => ({ value: other.id, label: other.name })),
         companions: companions.map(c => ({ id: c.id, name: c.name, img: c.img })),
         search: [actor.name, master?.name, ...companions.map(c => c.name)].filter(Boolean).join(" ").toLowerCase()
       };
@@ -127,8 +128,7 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   async #onToggle(target) {
     const id = target.closest("[data-id]").dataset.id;
     const on = target.checked;
-    // The first change starts from whatever the party is now, not from an empty list
-    const start = partySource() === "chosen" ? getState().party : baseParty().map(actor => actor.id);
+    const start = partyIds();
     await updateState(state => {
       const ids = new Set(start);
       if (on) ids.add(id);

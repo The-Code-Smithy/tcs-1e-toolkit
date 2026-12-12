@@ -1,14 +1,13 @@
 /* Wandering monster checks and encounters: OSRIC dungeon, wilderness and town tables, or any world table. */
-import { postCard, roll } from "../chat.mjs";
+import { diceList, postCard, roll } from "../chat.mjs";
 import { MODULE, t } from "../config.mjs";
 import { DATA, rowFor, table } from "../data.mjs";
-import { addLog, getState, updateState } from "../state.mjs";
+import { pad2 } from "../format.mjs";
+import { getState, log } from "../state.mjs";
 import { drawDeep, findTable, plain } from "../tables.mjs";
 import { encounterDistance } from "./distance.mjs";
 import { party } from "../party.mjs";
-import { surpriseChances, surpriseRange } from "./encounter.mjs";
-
-const pad = n => String(n).padStart(2, "0");
+import { surpriseChances, surpriseOutcome, surpriseRange } from "./encounter.mjs";
 
 const inRange = (range, value) => {
   if (!range || range === "-") return false;
@@ -27,8 +26,8 @@ export async function monsterLevel(dungeonLevel) {
 
 function wanderingTableName(monster, dungeon) {
   const { wandering, wanderingDeepest } = DATA.config.compendium;
-  const level = dungeon >= wanderingDeepest ? `${wanderingDeepest}+` : pad(dungeon);
-  return wandering.replace("{monster}", pad(monster)).replace("{dungeon}", level);
+  const level = dungeon >= wanderingDeepest ? `${wanderingDeepest}+` : pad2(dungeon);
+  return wandering.replace("{monster}", pad2(monster)).replace("{dungeon}", level);
 }
 
 /** Where encounters come from. Older saved states used `source` instead of `mode`. */
@@ -138,11 +137,9 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   const chances = surpriseChances({ ui: state.ui, lights: state.lights, members: party() });
   const [partyDie, monsterDie] = await Promise.all([roll("1d6"), roll("1d6")]);
   shownRolls.push(partyDie, monsterDie);
-  const partyCaught = partyDie.total <= chances.party;
-  const monstersCaught = monsterDie.total <= chances.monsters;
-  // DMG: surprise on either side brings the encounter close; outdoors the surprise die comes off the distance
-  const surprised = partyCaught || monstersCaught;
-  const surpriseDie = Math.max(partyCaught ? partyDie.total : 0, monstersCaught ? monsterDie.total : 0);
+  const { surprised, surpriseDie } = surpriseOutcome({
+    partyDie: partyDie.total, monsterDie: monsterDie.total, partyChance: chances.party, monsterChance: chances.monsters
+  });
   const seg = (die, on) => (die.total <= on ? t("Wandering.SurprisedFor", { n: die.total }) : t("Wandering.NotSurprised"));
   const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Surprise.Party")} ${seg(partyDie, chances.party)} · ${t("Surprise.Monsters")} ${seg(monsterDie, chances.monsters)}</li>`];
   if (chances.notes.length) details.push(`<p>${t("Surprise.Title")}: ${t("Surprise.Now", { party: surpriseRange(chances.party), monsters: surpriseRange(chances.monsters) })} (${chances.notes.join("; ")})</p>`);
@@ -166,7 +163,7 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   }
 
   const chips = (await Promise.all(refs.actors.slice(0, 12).map(monsterChip))).join("");
-  const dice = trace.map(r => `<li>${r.name}: ${r.formula} → ${r.total}</li>`).join("");
+  const dice = diceList(trace);
   const body = `
     ${where.length ? `<p class="tcs1e-where">${where.map(plain).join(" · ")}</p>` : ""}
     <p class="tcs1e-result">${headline}</p>
@@ -184,7 +181,7 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   // Only the check and surprise dice go on the message, so Dice So Nice doesn't throw a dozen hidden table rolls
   await postCard({ title: t("Wandering.Encounter"), body, rolls: shownRolls, icon: "fa-solid fa-dragon", flags });
   const short = headline.length > 100 ? `${headline.slice(0, 97)}…` : headline;
-  await updateState(st => addLog(st, `${t("Wandering.Encounter")} ${short}${place ? ` (${place})` : ""}`, { kind: "danger" }));
+  await log(`${t("Wandering.Encounter")} ${short}${place ? ` (${place})` : ""}`, { kind: "danger" });
 }
 
 /** Roll a card's encounter again with the same settings, and mark the old card as rerolled. */
@@ -212,5 +209,5 @@ export async function check({ announce = true } = {}) {
       rolls: [die], icon: "fa-solid fa-dragon"
     });
   }
-  await updateState(s => addLog(s, t("Wandering.QuietLog", { turn: s.turn })));
+  await log(t("Wandering.QuietLog", { turn: getState().turn }));
 }

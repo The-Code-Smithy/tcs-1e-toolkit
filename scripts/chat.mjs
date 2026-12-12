@@ -32,5 +32,8 @@ export async function postCard({ title, body, rolls = [], secret = getSetting("s
   });
 }
 
+/** The tables and dice behind a card, as list items: "Name: 2d6 → 7". */
+export const diceList = trace => trace.map(r => `<li>${r.name}: ${r.formula} → ${r.total}</li>`).join("");
+
 /** Post text to everyone, e.g. a room description for the players. */
 export const announce = (title, body, icon = "fa-solid fa-scroll") => postCard({ title, body, icon, secret: false });

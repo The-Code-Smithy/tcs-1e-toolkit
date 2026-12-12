@@ -25,8 +25,7 @@
         <label class="tcs1e-party-master">
           {{localize "TCS1E.Party.WorksFor"}}
           <select name="master">
-            <option value="">—</option>
-            {{#each masters}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+            {{selectOptions masters selected=masterId blank="—"}}
           </select>
         </label>
       </div>

@@ -1,24 +1,24 @@
 /* Light sources: who carries what, how long it has left, and the token light that goes with it. */
 import { MODULE, getSetting, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
+import { countOf, itemsMatching, quantity } from "../items.mjs";
 import { addLog, getState, updateState } from "../state.mjs";
 
 const kinds = () => DATA.config.lights;
+const actorName = id => game.actors.get(id)?.name ?? "?";
 
 /** Matching inventory item and how many the actor has. */
 export function inventory(actor, word) {
-  if (!actor || !word) return { item: null, count: 0 };
-  const pattern = new RegExp(`\\b${word}`, "i");
-  const items = actor.items.filter(item => pattern.test(item.name) && item.type !== "spell");
-  const count = items.reduce((sum, item) => sum + (Number(item.system?.quantity) || 0), 0);
-  return { item: items.find(item => Number(item.system?.quantity) > 0) ?? null, count };
+  if (!word) return { item: null, count: 0 };
+  const items = itemsMatching(actor, new RegExp(`\\b${word}`, "i"));
+  return { item: items.find(item => quantity(item) > 0) ?? null, count: countOf(items) };
 }
 
 async function useOne(actor, word) {
   if (!getSetting("consumeItems")) return true;
   const { item } = inventory(actor, word);
   if (!item) return false;
-  await item.update({ "system.quantity": Number(item.system.quantity) - 1 });
+  await item.update({ "system.quantity": quantity(item) - 1 });
   return true;
 }
 
@@ -106,7 +106,7 @@ export async function refuel(lightId) {
     if (!target) return;
     target.turnsLeft = def.turns;
     target.lit = true;
-    addLog(state, `${actor?.name ?? "?"} refills a ${def.label.toLowerCase()}.${used ? "" : ` ${t("Lights.NoFuel")}`}`);
+    addLog(state, `${actorName(light.actorId)} refills a ${def.label.toLowerCase()}.${used ? "" : ` ${t("Lights.NoFuel")}`}`);
   });
   await syncTokenLights();
 }
@@ -122,8 +122,7 @@ export function burn(state, turns) {
     light.turnsLeft = Math.max(0, light.turnsLeft - turns);
     if (light.turnsLeft === 0) {
       light.lit = false;
-      const name = game.actors.get(light.actorId)?.name ?? "?";
-      out.push(`${name}'s ${kinds()[light.kind].label.toLowerCase()}`);
+      out.push(`${actorName(light.actorId)}'s ${kinds()[light.kind].label.toLowerCase()}`);
     }
   }
   // Spent torches, candles and spells go away; lanterns stay to be refilled
@@ -139,7 +138,7 @@ export function lightView(members) {
   return {
     litCount: lit.length,
     firstOut: first ? {
-      name: game.actors.get(first.actorId)?.name ?? "?",
+      name: actorName(first.actorId),
       label: kinds()[first.kind].label,
       turns: first.turnsLeft
     } : null,

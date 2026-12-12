@@ -18,6 +18,25 @@ for (const file of walk("scripts").filter(f => f.endsWith(".mjs"))) {
   }
 }
 
+// Imports: every name imported from our own files is exported there, and is used
+const exportsOf = file => {
+  const src = fs.readFileSync(file, "utf8");
+  return new Set([...src.matchAll(/export\s+(?:async\s+)?(?:const|let|function\*?|class)\s+([A-Za-z_$][\w$]*)/g)].map(m => m[1]));
+};
+for (const file of walk("scripts").filter(f => f.endsWith(".mjs"))) {
+  const src = fs.readFileSync(file, "utf8");
+  for (const [, names, from] of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*"(\.[^"]+)"/g)) {
+    const target = path.join(path.dirname(file), from);
+    if (!fs.existsSync(target)) { fail(`${file}: imports missing file ${from}`); continue; }
+    const exported = exportsOf(target);
+    for (const name of names.split(",").map(n => n.trim()).filter(Boolean)) {
+      if (!exported.has(name)) fail(`${file}: ${from} has no export "${name}"`);
+      const uses = src.match(new RegExp(`(?<![\\w$])(?<![^.]\\.)${name.replace("$", "\\$")}(?![\\w$])`, "g"))?.length ?? 0;
+      if (uses < 2) fail(`${file}: "${name}" is imported but not used`);
+    }
+  }
+}
+
 // JSON parses
 const json = {};
 for (const file of ["module.json", ...walk("lang"), ...walk("data")].filter(f => f.endsWith(".json"))) {

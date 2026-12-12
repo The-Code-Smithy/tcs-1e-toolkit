@@ -1,5 +1,6 @@
 /* What the dashboard needs to know about each party member, read from ARS. */
 import { DATA, rowFor } from "./data.mjs";
+import { pad2 } from "./format.mjs";
 import { getState } from "./state.mjs";
 
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
@@ -83,6 +84,11 @@ export function baseParty() {
   }
 }
 
+/** The party as a list of ids to edit: the first change starts from whatever the party is now, not from nothing. */
+export function partyIds() {
+  return partySource() === "chosen" ? [...getState().party] : baseParty().map(actor => actor.id);
+}
+
 /**
  * Party actors: the GM's chosen list, else the ARS Party Tracker, else player characters
  * on the scene, else every player character. Henchmen (character companions) travel with
@@ -131,19 +137,12 @@ function classesOf(actor) {
   }));
 }
 
-/** Effective strength as one number: 18/50 -> 18.5, 18/00 -> 19. */
-function strengthValue(str) {
+/** Strength as one number (18/50 -> 18.5, 18/00 -> 19) and as written (18/50). */
+function strengthOf(str) {
   const value = num(str?.value);
   const pct = num(str?.percent);
-  if (value === 18 && pct > 0) return pct >= 100 ? 19 : 18 + pct / 100;
-  return value;
-}
-
-function strengthLabel(str) {
-  const value = num(str?.value);
-  const pct = num(str?.percent);
-  if (value === 18 && pct > 0) return pct >= 100 ? "18/00" : `18/${String(pct).padStart(2, "0")}`;
-  return String(value);
+  if (value !== 18 || pct <= 0) return { value, label: String(value) };
+  return pct >= 100 ? { value: 19, label: "18/00" } : { value: 18 + pct / 100, label: `18/${pad2(pct)}` };
 }
 
 /** Chance for an ARS skill item rolled on d%, or null. */
@@ -166,7 +165,8 @@ const hpTone = pct => (pct > 50 ? "good" : pct > 25 ? "warn" : "bad");
 export function describe(actor) {
   const system = actor.system ?? {};
   const abilities = Object.fromEntries(ABILITIES.map(key => [key, num(system.abilities?.[key]?.value)]));
-  abilities.str = strengthValue(system.abilities?.str);
+  const strength = strengthOf(system.abilities?.str);
+  abilities.str = strength.value;
   const raceItem = actor.items.find(item => item.type === "race");
   const raceKey = matchKey(DATA.characters.races, raceItem?.name) ?? "human";
   const race = DATA.characters.races[raceKey];
@@ -210,7 +210,7 @@ export function describe(actor) {
     classes,
     classLabel: classes.map(cls => `${cls.name} ${cls.level}`).join(" / "),
     abilities,
-    strLabel: strengthLabel(system.abilities?.str),
+    strLabel: strength.label,
     str: rowFor("abilities.strength", abilities.str),
     dex: rowFor("abilities.dexterity", abilities.dex),
     cha: rowFor("abilities.charisma", abilities.cha),
@@ -225,3 +225,8 @@ export function describe(actor) {
 }
 
 export const party = () => partyActors().map(describe);
+
+/** Party members paired with their actors, skipping any whose actor has gone. */
+export const membersWithActors = members => members
+  .map(member => ({ member, actor: game.actors.get(member.id) }))
+  .filter(entry => entry.actor);

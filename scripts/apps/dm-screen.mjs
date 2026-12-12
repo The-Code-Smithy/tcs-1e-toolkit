@@ -2,11 +2,11 @@
 import { MODULE, PATH, t } from "../config.mjs";
 import { DATA, table } from "../data.mjs";
 import { party } from "../party.mjs";
+import { signed } from "../format.mjs";
 import { hitDiceOf, morale, reaction, surprise, turnUndead } from "../rules/encounter.mjs";
+import { inputValue } from "./forms.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-
-const signed = n => (typeof n === "number" && n > 0 ? `+${n}` : n);
 
 /** A data table shaped for the template: header labels and display cells. */
 function viewTable(ref) {
@@ -90,9 +90,7 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #value(name) {
-    const input = this.element.querySelector(`[name="${name}"]`);
-    if (!input) return undefined;
-    return input.type === "checkbox" ? input.checked : input.type === "number" ? Number(input.value) || 0 : input.value;
+    return inputValue(this.element.querySelector(`[name="${name}"]`));
   }
 
   static #onTab(event, target) {

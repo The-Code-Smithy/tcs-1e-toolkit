@@ -75,7 +75,7 @@
         <h3><i class="fa-solid fa-dragon"></i> {{localize "TCS1E.Wandering.Title"}}</h3>
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.Where"}}
           <select data-field="wandering.mode">
-            {{#each wandering.modes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            {{selectOptions wandering.modes selected=wandering.mode}}
           </select>
         </label>
         {{#if wandering.dungeon}}
@@ -84,22 +84,21 @@
         {{#if wandering.wilderness}}
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
           <select data-field="wandering.terrain">
-            {{#each wandering.terrains}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+            {{selectOptions terrains selected=wandering.terrain}}
           </select>
         </label>
         {{/if}}
         {{#if wandering.urban}}
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.TimeOfDay"}}
           <select data-field="wandering.urbanTime">
-            {{#each wandering.urbanTimes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            {{selectOptions wandering.urbanTimes selected=wandering.urbanTime}}
           </select>
         </label>
         {{/if}}
         {{#if wandering.table}}
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.WorldTable"}}
           <select data-field="wandering.tableUuid">
-            <option value="">—</option>
-            {{#each wandering.tables}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+            {{selectOptions wandering.tables selected=wandering.tableUuid blank="—"}}
           </select>
         </label>
         {{else}}
@@ -136,9 +135,9 @@
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" min="0" max="6" data-field="ui.partySurprised" value="{{state.ui.partySurprised}}"></label>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" min="0" max="6" data-field="ui.monstersSurprised" value="{{state.ui.monstersSurprised}}"></label>
         <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.Where.tip">{{localize "TCS1E.Surprise.Where.label"}}
-          <select data-field="ui.where">{{#each surprise.whereOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <select data-field="ui.where">{{selectOptions surprise.whereOptions selected=state.ui.where}}</select></label>
         {{#if surprise.outdoors}}<label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
-          <select data-field="wandering.terrain">{{#each surprise.terrains}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{/if}}
+          <select data-field="wandering.terrain">{{selectOptions terrains selected=wandering.terrain}}</select></label>{{/if}}
         <div class="tcs1e-conditions">
           <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.lightTip"><input type="checkbox" data-field="ui.light" {{checked surprise.on.light}}> {{localize "TCS1E.Surprise.Cond.light"}}
             {{#if surprise.lightManual}}<a data-action="surpriseAuto" data-key="light" data-tooltip="TCS1E.Surprise.Cond.backToAuto"><i class="fa-solid fa-rotate-left"></i></a>{{else}}<small>{{localize "TCS1E.Surprise.Cond.auto"}}</small>{{/if}}</label>

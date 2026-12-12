@@ -2,7 +2,7 @@
 import { announce, postCard, roll } from "../chat.mjs";
 import { t } from "../config.mjs";
 import { DATA } from "../data.mjs";
-import { addLog, updateState } from "../state.mjs";
+import { addLog, log, updateState } from "../state.mjs";
 import { draw, plain } from "../tables.mjs";
 
 const pass = ok => `<span class="tcs1e-${ok ? "pass" : "fail"}">${t(ok ? "Checks.Success" : "Checks.Failure")}</span>`;
@@ -18,7 +18,7 @@ async function each(members, title, icon, rollOne) {
     logParts.push(`${member.shortName} ${result.ok ? "✓" : "✗"}`);
   }
   await postCard({ title, body: `<ul>${lines.join("")}</ul>`, rolls, icon });
-  await updateState(state => addLog(state, `${title}: ${logParts.join(", ")}`));
+  await log(`${title}: ${logParts.join(", ")}`);
 }
 
 /** Non-thieves use the race chance; thieves and assassins use their ARS skill. */

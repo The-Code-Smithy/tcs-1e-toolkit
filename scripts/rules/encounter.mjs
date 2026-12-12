@@ -1,15 +1,29 @@
 /* Reactions, morale, surprise and turning undead. Each rolls, posts a card, logs, and returns the result. */
-import { postCard, roll } from "../chat.mjs";
+import { diceList, postCard, roll } from "../chat.mjs";
 import { t } from "../config.mjs";
 import { DATA, rowFor, table } from "../data.mjs";
+import { signed } from "../format.mjs";
 import { describe } from "../party.mjs";
-import { addLog, updateState } from "../state.mjs";
+import { log } from "../state.mjs";
 import { encounterDistance } from "./distance.mjs";
 
-const signed = n => (n > 0 ? `+${n}` : `${n}`);
 /** "on 1-3", "on 1", or "never" when a side can't be surprised. */
 export const surpriseRange = n => (n > 1 ? t("Surprise.OnRange", { n }) : n === 1 ? t("Surprise.OnOne") : t("Surprise.Never"));
-const logLine = (text, kind) => updateState(state => addLog(state, text, { kind }));
+
+/**
+ * Who the surprise dice caught. DMG: surprise on either side brings the encounter close, and
+ * outdoors the higher surprise die that came up comes off the distance.
+ */
+export function surpriseOutcome({ partyDie, monsterDie, partyChance, monsterChance, monstersAlert = false }) {
+  const partyCaught = partyDie <= partyChance;
+  const monstersCaught = !monstersAlert && monsterDie <= monsterChance;
+  return {
+    partyCaught,
+    monstersCaught,
+    surprised: partyCaught || monstersCaught,
+    surpriseDie: Math.max(partyCaught ? partyDie : 0, monstersCaught ? monsterDie : 0)
+  };
+}
 
 /**
  * Encounter reaction: d% + Charisma reaction bonus + situational modifier.
@@ -27,7 +41,7 @@ export async function reaction({ actorId, modifier = 0 } = {}) {
   const body = `<p>${t("Reaction.Detail", { who, roll: die.total, cha: signed(cha), mod: signed(modifier), total })}</p>
     <p class="tcs1e-result tone-${band?.tone ?? "none"}">${band?.result ?? "?"}</p>`;
   await postCard({ title: t("Reaction.Title"), body, rolls: [die], icon: "fa-solid fa-masks-theater" });
-  await logLine(`${t("Reaction.Title")} (${who}): ${total}, ${band?.result ?? "?"}`);
+  await log(`${t("Reaction.Title")} (${who}): ${total}, ${band?.result ?? "?"}`);
   return { total, band };
 }
 
@@ -57,7 +71,7 @@ export async function morale({ hd = 1, adjust = 0, counts = {}, label = "" } = {
   const body = `<p>${t("Morale.Detail", { label: label || t("Morale.Monsters"), score, roll: die.total, mod: signed(mod), total })}</p>
     <p class="tcs1e-result tone-${passed ? "good" : failure?.tone ?? "bad"}">${result}${passed ? "" : ` (${t("Morale.FailedBy", { n: total - score })})`}</p>`;
   await postCard({ title: t("Morale.Title"), body, rolls: [die], icon: "fa-solid fa-flag" });
-  await logLine(`${t("Morale.Title")}${label ? ` (${label})` : ""}: ${total} vs ${score}, ${result}`, passed ? "info" : "warn");
+  await log(`${t("Morale.Title")}${label ? ` (${label})` : ""}: ${total} vs ${score}, ${result}`, { kind: passed ? "info" : "warn" });
   return { score, total, passed, failure };
 }
 
@@ -152,28 +166,25 @@ export async function surprise({ members, partyChance = 2, monsterChance = 2, mo
   const edge = monsterSeg > partySeg
     ? t("Surprise.PartyActs", { n: monsterSeg - partySeg })
     : partySeg > monsterSeg ? t("Surprise.MonstersAct", { n: partySeg - monsterSeg }) : t("Surprise.Even");
-  // Distance: DMG, surprise on either side brings the encounter close; outdoors the surprise die comes off it
   let distanceLine = "";
   let distanceTrace = [];
   if (where) {
-    const partyCaught = partyDie.total <= partyChance;
-    const monstersCaught = !monstersAlert && monsterDie.total <= monsterChance;
-    const surpriseDie = Math.max(partyCaught ? partyDie.total : 0, monstersCaught ? monsterDie.total : 0);
-    const distance = await encounterDistance({ ...where, surprised: partyCaught || monstersCaught, surpriseDie });
+    const { surprised, surpriseDie } = surpriseOutcome({ partyDie: partyDie.total, monsterDie: monsterDie.total, partyChance, monsterChance, monstersAlert });
+    const distance = await encounterDistance({ ...where, surprised, surpriseDie });
     if (distance) {
       distanceTrace = distance.trace;
       const place = where.outdoors ? t("Surprise.Where.outdoorsIn", { terrain: where.terrain }) : t("Surprise.Where.indoors");
       distanceLine = `<p><strong>${t("Wandering.Distance")}</strong> ${distance.short} <span class="tcs1e-hint">(${place})</span></p>`;
     }
   }
-  const dice = distanceTrace.length ? `<details class="tcs1e-details"><summary>${t("Wandering.Details")}</summary><ul class="tcs1e-dice">${distanceTrace.map(r => `<li>${r.name}: ${r.formula} → ${r.total}</li>`).join("")}</ul></details>` : "";
+  const dice = distanceTrace.length ? `<details class="tcs1e-details"><summary>${t("Wandering.Details")}</summary><ul class="tcs1e-dice">${diceList(distanceTrace)}</ul></details>` : "";
   const body = `<p>${t("Surprise.Party")}: ${partyDie.total}${manual ? ` ${t("Surprise.TheirRoll")}` : ""} (${surpriseRange(partyChance)}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (${surpriseRange(monsterChance)}), ${segText(monsterSeg)}`}</p>
     <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>
     ${distanceLine}
     ${notes.length ? `<p class="tcs1e-hint">${notes.join(" · ")}</p>` : ""}
     ${dice}`;
   await postCard({ title: t("Surprise.Title"), body, rolls: [...(manual ? [] : [partyDie]), ...(monstersAlert ? [] : [monsterDie])], icon: "fa-solid fa-bolt" });
-  await logLine(`${t("Surprise.Title")}: ${edge}`);
+  await log(`${t("Surprise.Title")}: ${edge}`);
   return { partyDie, monsterDie, people, monsterSeg, edge };
 }
 
@@ -214,6 +225,6 @@ export async function turnUndead({ level, type, evil = false }) {
   const body = `<p>${t("Turning.Detail", { level, type, example: row?.example ?? "?" })}</p>
     <p class="tcs1e-result tone-${success ? "good" : "bad"}">${outcome}</p>${extra}`;
   await postCard({ title: t("Turning.Title"), body, rolls, icon: "fa-solid fa-skull", secret: false });
-  await logLine(`${t("Turning.Title")} (type ${type}): ${outcome}`);
+  await log(`${t("Turning.Title")} (type ${type}): ${outcome}`);
   return { success, need };
 }
