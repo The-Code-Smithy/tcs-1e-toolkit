@@ -1,6 +1,6 @@
 /* Wandering monster checks and encounters: OSRIC dungeon, wilderness and town tables, or any world table. */
 import { postCard, roll } from "../chat.mjs";
-import { t } from "../config.mjs";
+import { MODULE, t } from "../config.mjs";
 import { DATA, rowFor, table } from "../data.mjs";
 import { addLog, getState, updateState } from "../state.mjs";
 import { drawDeep, drawDistance, findTable, plain } from "../tables.mjs";
@@ -108,8 +108,12 @@ const shortDirection = text => {
  * Who meets what. The card leads with a one-line summary, the monsters as draggable links, and
  * surprise, distance and direction; the rest (sub-tables, full text, dice) is folded under Details.
  */
-export async function rollEncounter({ quietRolls = [] } = {}) {
-  const state = getState();
+export async function rollEncounter({ quietRolls = [], setup } = {}) {
+  const current = getState();
+  // A reroll repeats the original's place, even if the panel has changed since
+  const state = setup
+    ? { ...current, dungeonLevel: setup.dungeonLevel, wandering: { ...current.wandering, ...setup.wandering } }
+    : current;
   const c = DATA.config.compendium;
   const shownRolls = [...quietRolls];
   const where = [];
@@ -173,12 +177,23 @@ export async function rollEncounter({ quietRolls = [] } = {}) {
       <summary>${t("Wandering.Details")}</summary>
       ${details.join("")}
       ${dice ? `<ul class="tcs1e-dice">${dice}<li>${t("Surprise.Party")}: d6 → ${partyDie.total} · ${t("Surprise.Monsters")}: d6 → ${monsterDie.total}</li></ul>` : ""}
-    </details>`;
+    </details>
+    <button type="button" class="tcs1e-reroll" data-tcs1e-reroll><i class="fa-solid fa-rotate"></i> ${t("Wandering.Reroll")}</button>`;
+  const { terrain, urbanTime, tableUuid } = state.wandering;
+  const flags = { [MODULE]: { encounter: { dungeonLevel: state.dungeonLevel, wandering: { mode: wanderingMode(state.wandering), terrain, urbanTime, tableUuid } } } };
 
   // Only the check and surprise dice go on the message, so Dice So Nice doesn't throw a dozen hidden table rolls
-  await postCard({ title: t("Wandering.Encounter"), body, rolls: shownRolls, icon: "fa-solid fa-dragon" });
+  await postCard({ title: t("Wandering.Encounter"), body, rolls: shownRolls, icon: "fa-solid fa-dragon", flags });
   const short = headline.length > 100 ? `${headline.slice(0, 97)}…` : headline;
   await updateState(st => addLog(st, `${t("Wandering.Encounter")} ${short}${place ? ` (${place})` : ""}`, { kind: "danger" }));
+}
+
+/** Roll a card's encounter again with the same settings, and mark the old card as rerolled. */
+export async function rerollEncounter(message) {
+  const setup = message.getFlag(MODULE, "encounter");
+  if (!setup || message.getFlag(MODULE, "rerolled")) return;
+  await message.setFlag(MODULE, "rerolled", true);
+  await rollEncounter({ setup });
 }
 
 /**

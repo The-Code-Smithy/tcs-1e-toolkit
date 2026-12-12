@@ -5,7 +5,7 @@ import { MODULE, PATH, registerSettings, t } from "./config.mjs";
 import { DATA, loadData } from "./data.mjs";
 import * as encounter from "./rules/encounter.mjs";
 import { syncTokenLights } from "./rules/lights.mjs";
-import { check } from "./rules/wandering.mjs";
+import { check, rerollEncounter } from "./rules/wandering.mjs";
 
 let command;
 let screen;
@@ -53,6 +53,23 @@ Hooks.once("init", () => {
     editable: [{ key: "KeyT", modifiers: ["Shift"] }],
     restricted: true,
     onDown: () => { advance(1); return true; }
+  });
+});
+
+// Encounter cards: the Reroll button works for the GM; rerolled cards are dimmed
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html.querySelector("[data-tcs1e-reroll]");
+  if (!button) return;
+  if (message.getFlag(MODULE, "rerolled")) {
+    html.querySelector(".tcs1e-card")?.classList.add("tcs1e-rerolled");
+    button.replaceWith(Object.assign(document.createElement("p"), { className: "tcs1e-hint", textContent: t("Wandering.Rerolled") }));
+    return;
+  }
+  if (!game.user.isGM) return button.remove();
+  button.addEventListener("click", async event => {
+    event.preventDefault();
+    button.disabled = true;
+    await rerollEncounter(message);
   });
 });
 

@@ -234,13 +234,17 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return reaction({ actorId: speaker, modifier: this.#ui("reactionMod") ?? 0 });
   }
 
-  static #onSurprise() {
-    return surprise({
+  static async #onSurprise() {
+    const partyRoll = Number(this.#ui("partyRoll")) || 0;
+    await surprise({
       members: party(),
       partyChance: this.#ui("partySurprised") || 2,
       monsterChance: this.#ui("monstersSurprised") || 2,
-      monstersAlert: !!this.#ui("monstersAlert")
+      monstersAlert: !!this.#ui("monstersAlert"),
+      partyRoll
     });
+    // A typed roll is used once
+    if (partyRoll) await updateState(state => { state.ui.partyRoll = 0; });
   }
 
   static async #onCheck(event, target) {

@@ -19,7 +19,7 @@ function defaults() {
     picks: { reaction: null, checks: [], random: [], notes: [] },
     concealed: false,
     searchTakesTurn: true,
-    ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false },
+    ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0 },
     notes: "",
     dressing: [],
     randomPc: null,

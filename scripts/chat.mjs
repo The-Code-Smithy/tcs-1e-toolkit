@@ -15,8 +15,9 @@ const gmIds = () => game.users.filter(user => user.isGM).map(user => user.id);
  * @param {Roll[]} [card.rolls]       Shown as dice (Dice So Nice etc.)
  * @param {boolean} [card.secret]     GM only; defaults to the secretRolls setting
  * @param {string} [card.icon]        Font Awesome class
+ * @param {object} [card.flags]       Message flags
  */
-export async function postCard({ title, body, rolls = [], secret = getSetting("secretRolls"), icon = "fa-solid fa-dice-d20" }) {
+export async function postCard({ title, body, rolls = [], secret = getSetting("secretRolls"), icon = "fa-solid fa-dice-d20", flags }) {
   const content = `<div class="tcs1e-card">
     <header><i class="${icon}"></i> ${title}</header>
     <div class="tcs1e-card-body">${body}</div>
@@ -26,7 +27,8 @@ export async function postCard({ title, body, rolls = [], secret = getSetting("s
     rolls,
     speaker: { alias: "1e Toolkit" },
     whisper: secret ? gmIds() : [],
-    blind: secret && rolls.length > 0
+    blind: secret && rolls.length > 0,
+    flags
   });
 }
 

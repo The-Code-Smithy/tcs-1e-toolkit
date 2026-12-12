@@ -119,6 +119,7 @@
         <h3><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h3>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" min="0" max="6" data-field="ui.partySurprised" value="{{state.ui.partySurprised}}"></label>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" min="0" max="6" data-field="ui.monstersSurprised" value="{{state.ui.monstersSurprised}}"></label>
+        <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.PartyRollTip">{{localize "TCS1E.Surprise.PartyRoll"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.partyRoll" value="{{#if state.ui.partyRoll}}{{state.ui.partyRoll}}{{/if}}"></label>
         <label class="tcs1e-toggle"><input type="checkbox" data-field="ui.monstersAlert" {{checked state.ui.monstersAlert}}> {{localize "TCS1E.Surprise.MonstersAlert"}}</label>
         <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Roll"}}</button>
         <p class="tcs1e-hint">{{localize "TCS1E.Surprise.Hint"}}</p>

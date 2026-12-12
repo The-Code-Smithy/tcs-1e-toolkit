@@ -166,6 +166,9 @@
 .tcs1e-card .tcs1e-details summary { cursor: pointer; font-size: 0.85em; opacity: 0.8; }
 .tcs1e-card .tcs1e-details { margin-top: 4px; font-size: 0.9em; }
 .tcs1e-card .tcs1e-dice { font-size: 0.85em; opacity: 0.8; }
+.tcs1e-card .tcs1e-reroll { margin-top: 4px; width: 100%; }
+.tcs1e-card.tcs1e-rerolled { opacity: 0.5; }
+.tcs1e-card.tcs1e-rerolled .tcs1e-result { text-decoration: line-through; }
 .tcs1e-card .tone-good, .tcs1e-card .tone-best, .tcs1e-card .tcs1e-pass { color: #2e7d32; }
 .tcs1e-card .tone-bad, .tcs1e-card .tone-worst, .tcs1e-card .tcs1e-fail { color: #b71c1c; }
 

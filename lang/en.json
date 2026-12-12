@@ -139,7 +139,9 @@
       "DragTip": "Drag onto the map to place a token",
       "SurprisedFor": "{n} seg",
       "NotSurprised": "no",
-      "DungeonPlace": "dungeon level {level}"
+      "DungeonPlace": "dungeon level {level}",
+      "Reroll": "Reroll",
+      "Rerolled": "Rerolled."
     },
     "Reaction": {
       "Title": "Encounter Reaction",
@@ -175,7 +177,10 @@
       "PartyActs": "The party gets {n} free segment(s).",
       "MonstersAct": "The monsters get {n} free segment(s).",
       "Even": "No one has the drop on anyone.",
-      "Hint": "Rangers count as surprised only on a 1; Dexterity shortens or lengthens each character's surprise."
+      "Hint": "Rangers count as surprised only on a 1; Dexterity shortens or lengthens each character's surprise.",
+      "PartyRoll": "Party's d6",
+      "PartyRollTip": "If the players roll their own d6, type it here. Leave it blank to roll for them. It's cleared after use.",
+      "TheirRoll": "(their roll)"
     },
     "Movement": {
       "Title": "Movement",

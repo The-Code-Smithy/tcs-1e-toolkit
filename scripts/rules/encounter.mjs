@@ -68,9 +68,11 @@ const segmentsFor = (die, chance) => (die <= chance ? die : 0);
  * @param {number} [args.partyChance]    Party is surprised on this or less (default 2)
  * @param {number} [args.monsterChance]  Monsters are surprised on this or less (default 2)
  * @param {boolean} [args.monstersAlert] Monsters were warned and don't roll
+ * @param {number} [args.partyRoll]      The players rolled their own d6: use it instead of rolling
  */
-export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false }) {
-  const [partyDie, monsterDie] = await Promise.all([roll("1d6"), roll("1d6")]);
+export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0 }) {
+  const manual = partyRoll >= 1 && partyRoll <= 6;
+  const [partyDie, monsterDie] = await Promise.all([manual ? roll(String(partyRoll)) : roll("1d6"), roll("1d6")]);
   const monsterSeg = monstersAlert ? 0 : segmentsFor(monsterDie.total, monsterChance);
   const people = members.map(member => {
     const chance = Math.min(partyChance, member.surprisedOn);
@@ -86,9 +88,9 @@ export async function surprise({ members, partyChance = 2, monsterChance = 2, mo
   const edge = monsterSeg > partySeg
     ? t("Surprise.PartyActs", { n: monsterSeg - partySeg })
     : partySeg > monsterSeg ? t("Surprise.MonstersAct", { n: partySeg - monsterSeg }) : t("Surprise.Even");
-  const body = `<p>${t("Surprise.Party")}: ${partyDie.total} (1-${partyChance}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (1-${monsterChance}), ${segText(monsterSeg)}`}</p>
+  const body = `<p>${t("Surprise.Party")}: ${partyDie.total}${manual ? ` ${t("Surprise.TheirRoll")}` : ""} (1-${partyChance}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (1-${monsterChance}), ${segText(monsterSeg)}`}</p>
     <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>`;
-  await postCard({ title: t("Surprise.Title"), body, rolls: monstersAlert ? [partyDie] : [partyDie, monsterDie], icon: "fa-solid fa-bolt" });
+  await postCard({ title: t("Surprise.Title"), body, rolls: [...(manual ? [] : [partyDie]), ...(monstersAlert ? [] : [monsterDie])], icon: "fa-solid fa-bolt" });
   await logLine(`${t("Surprise.Title")}: ${edge}`);
   return { partyDie, monsterDie, people, monsterSeg, edge };
 }
