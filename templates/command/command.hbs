@@ -54,7 +54,7 @@
           <button type="button" data-action="convertRations">{{localize "TCS1E.Rations.Convert" n=rations.perDay}}</button>
           <a data-action="rationsConverted">{{localize "TCS1E.Rations.AlreadyDone"}}</a></div>{{/unless}}
         <div class="tcs1e-big"><strong>{{rations.days}}</strong><span>{{localize "TCS1E.Rations.Days"}}<small>{{localize "TCS1E.Rations.Carried" n=rations.meals}}</small></span></div>
-        <div class="tcs1e-big tcs1e-water"><strong>{{rations.waterDays}}</strong><span>{{localize "TCS1E.Rations.WaterDays"}}<small>{{localize "TCS1E.Rations.Pints" n=rations.pints cap=rations.cap}}</small></span></div>
+        <div class="tcs1e-big tcs1e-water"><strong>{{rations.waterDays}}</strong><span>{{localize "TCS1E.Rations.WaterDays"}}<small>{{localize "TCS1E.Rations.Skins" n=rations.full cap=rations.skins}}</small></span></div>
         {{#if rations.hungry.length}}<p class="tcs1e-warn">{{localize "TCS1E.Rations.Without"}}: {{#each rations.hungry}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
         {{#if rations.dry.length}}<p class="tcs1e-warn">{{localize "TCS1E.Rations.Dry"}}: {{#each rations.dry}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
         {{#if rations.noSkins.length}}<p class="tcs1e-hint">{{localize "TCS1E.Rations.NoSkins"}}: {{#each rations.noSkins}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}

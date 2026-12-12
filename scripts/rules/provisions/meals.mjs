@@ -1,33 +1,28 @@
-/* Eating: each member eats from their rations, oldest first, and drinks with every meal. */
+/* Eating: each member eats from their rations, oldest first, and drinks one full waterskin a meal. */
 import { getSetting, t } from "../../config.mjs";
 import { quantity, updateItems } from "../../items.mjs";
 import { membersWithActors } from "../../party.mjs";
 import { addLog, updateState } from "../../state.mjs";
 import { batchesOf, provisions, rationUpdate, rationsOf, takeMeal } from "./rations.mjs";
-import { drink, pintsPerMeal, waterUpdate } from "./water.mjs";
+import { moveSkins, skinCount } from "./water.mjs";
 
-/** One member's meals: what they ate and drank, and the item updates that go with it. */
-function mealsFor(member, actor, meals) {
-  const food = new Map();
-  const water = new Map();
+/** One member's food for some meals: how many they ate, how many were tainted, and the item updates. */
+function foodFor(actor, meals) {
+  const changes = new Map();
   let eaten = 0;
   let tainted = 0;
-  let missingWater = 0;
   for (let i = 0; i < meals; i++) {
-    const state = takeMeal(actor, food);
+    const state = takeMeal(actor, changes);
     if (state) eaten += 1;
     if (state === "tainted") tainted += 1;
-    missingWater += drink(actor, pintsPerMeal(member), water);
   }
-  const updates = [
-    ...[...food.values()].map(c => rationUpdate(c.item, c.quantity, c.batches)),
-    ...[...water.values()].map(c => waterUpdate(c.item, c.water))
-  ];
-  return { eaten, tainted, missingWater, updates };
+  const updates = [...changes.values()].map(c => rationUpdate(c.item, c.quantity, c.batches));
+  return { eaten, tainted, updates };
 }
 
 /**
- * Each member eats some meals (1, or a whole day's worth) and drinks with each meal.
+ * Each member eats some meals (1, or a whole day's worth) and drinks a full waterskin with each.
+ * With "Use up items" off, nothing on the sheets changes; the log still says who went short.
  * @param {object[]} members  Party members (describe())
  * @param {number} [meals]
  */
@@ -38,13 +33,14 @@ export async function eat(members, meals = 1) {
   const tainted = [];
   const thirsty = [];
   for (const { member, actor } of membersWithActors(members)) {
-    const result = mealsFor(member, actor, meals);
+    const food = foodFor(actor, meals);
+    const drunk = consume ? await moveSkins(actor, "full", "empty", meals) : Math.min(meals, skinCount(actor).full);
+    if (consume) await updateItems(actor, food.updates);
     const name = member.shortName;
-    if (result.eaten) ate.push(name);
-    if (result.eaten < meals) short.push(result.eaten ? `${name} (${result.eaten}/${meals})` : name);
-    if (result.tainted) tainted.push(`${name} (${result.tainted})`);
-    if (result.missingWater) thirsty.push(`${name} (${t("Rations.PintsShort", { n: result.missingWater })})`);
-    if (consume) await updateItems(actor, result.updates);
+    if (food.eaten) ate.push(name);
+    if (food.eaten < meals) short.push(food.eaten ? `${name} (${food.eaten}/${meals})` : name);
+    if (food.tainted) tainted.push(`${name} (${food.tainted})`);
+    if (drunk < meals) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: meals - drunk })})`);
   }
   await updateState(state => {
     const what = meals === 1 ? t("Rations.LogMeal") : t("Rations.LogDay", { n: meals });

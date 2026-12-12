@@ -1,7 +1,7 @@
 /* When a character's items change (bought, given, eaten by hand), open packs and keep batches in step. */
 import { MODULE } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
-import { isOpening, openPack, packOf, sourcePackOf } from "./packs.mjs";
+import { arrivalPackOf, isOpening, openPack, packOf } from "./packs.mjs";
 import { batchesOf, isRation } from "./rations.mjs";
 
 /**
@@ -11,10 +11,10 @@ import { batchesOf, isRation } from "./rations.mjs";
  */
 export function onItemChange(item, created = false) {
   if (!isActiveGM() || item.parent?.type !== "character" || isOpening(item)) return;
-  const source = sourcePackOf(item);
+  const arrival = arrivalPackOf(item);
   // ARS may update a new item before our createItem hook runs: leave it for the opening
-  if (source && !created) return;
-  const pack = packOf(item) ?? source;
+  if (arrival && !created) return;
+  const pack = packOf(item) ?? arrival;
   if (pack) return openPack(item, pack);
   if (!isRation(item)) return;
   const batches = batchesOf(item);

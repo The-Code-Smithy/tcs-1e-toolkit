@@ -1,7 +1,13 @@
-/* Reading and finding inventory items on ARS actors. */
+/* Reading, finding and updating inventory items on ARS actors. */
 
 /** How many of an item there are (ARS weight and cost are per one of these). */
 export const quantity = item => Number(item?.system?.quantity) || 0;
+
+/** Weights and costs are kept to two decimal places. */
+export const twoPlaces = n => Math.round((Number(n) || 0) * 100) / 100;
+
+/** Item update that files an item under Provisions, so the sheet's Daily Food and Water tiles can pick it. */
+export const PROVISIONS_TYPE = { "system.attributes.type": "provisions" };
 
 /** An actor's items whose name matches, leaving spells out (spell names often say "light", "food" ...). */
 export const itemsMatching = (actor, pattern) =>

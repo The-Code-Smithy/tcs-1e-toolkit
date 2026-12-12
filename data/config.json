@@ -176,23 +176,21 @@
     ]
   },
   "provisions": {
-    "_note": "Rations are counted by the meal. Waterskins hold pints; a meal comes with a drink. The numbers are the DM's ruling; the Wilderness Survival Guide was used for ideas only.",
+    "_note": "Rations are counted by the meal, and each meal comes with one full waterskin. The numbers are the DM's ruling; the Wilderness Survival Guide was used for ideas only.",
     "mealsPerDay": 3,
-    "pintsPerMeal": 3,
-    "skinPints": 3,
     "rationPattern": "\\bration",
-    "waterPattern": "\\bwater ?skin",
+    "water": {
+      "_note": "One full skin is one meal's water. Full and empty skins are separate stacks; a full one weighs the skin plus its water.",
+      "pattern": "\\bwater ?skin",
+      "pintsPerSkin": 3,
+      "poundsPerPint": 1,
+      "fullName": "Waterskin (Full)",
+      "emptyName": "Waterskin (Empty)"
+    },
     "packSources": {
       "_note": "Locked compendium items that open into meals when a character gets them, by compendium ID",
       "Compendium.osric-compendium.items.Item.URMW0NcV8ShvRo2d": { "meals": 3, "as": "Rations (Standard)" },
       "Compendium.osric-compendium.items.Item.gAfKEhQdbl78my2V": { "meals": 3, "as": "Rations (Trail)" }
-    },
-    "raceWater": {
-      "elf": 0.75,
-      "dwarf": 0.67,
-      "gnome": 0.67,
-      "halfling": 0.67,
-      "_note": "Share of a human's water, used when 'Water by race' is on"
     },
     "spoilage": {
       "_note": "A batch keeps keepsDays from when it was packed (or first seen), then rolls each day: dailyChance% to turn tainted, and again to turn spoiled. Tainted food looks fine; spoiled food is plain to see.",

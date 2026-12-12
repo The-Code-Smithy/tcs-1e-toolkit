@@ -8,6 +8,8 @@ import { syncTokenLights } from "./rules/lights.mjs";
 import { onItemChange } from "./rules/provisions/item-changes.mjs";
 import { packHeaderControl } from "./rules/provisions/packs.mjs";
 import { checkSpoilage } from "./rules/provisions/spoilage.mjs";
+import { setUpOldWaterskins } from "./rules/provisions/water.mjs";
+import { isActiveGM } from "./gm.mjs";
 import { party } from "./party.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
@@ -95,6 +97,14 @@ Hooks.on("getSceneControlButtons", controls => {
   };
 });
 
+/** Waterskins from before full and empty stacks are set up once, the first time the GM loads the world. */
+async function setUpWaterskins() {
+  if (!isActiveGM()) return;
+  let count = 0;
+  for (const actor of game.actors.filter(a => a.type === "character")) count += await setUpOldWaterskins(actor);
+  if (count) ui.notifications.info(t("Rations.WaterUpdated", { n: count }));
+}
+
 Hooks.once("ready", async () => {
   await dataReady;
   game.modules.get(MODULE).api = { openCommand, openScreen, advance, check, encounter, data: DATA };
@@ -111,6 +121,7 @@ Hooks.once("ready", async () => {
   const spoilage = foundry.utils.debounce(() => checkSpoilage(party()), 500);
   Hooks.on("updateWorldTime", spoilage);
   spoilage();
+  setUpWaterskins();
   // The first canvasReady fires before ready, so sync once now as well
   if (canvas.ready) syncTokenLights();
 });

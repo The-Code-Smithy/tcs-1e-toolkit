@@ -22,10 +22,6 @@
       "longRestHours": {
         "name": "Hours that count as rest",
         "hint": "Advancing this many hours at once resets the turns-without-rest counter."
-      },
-      "waterByRace": {
-        "name": "Water by race",
-        "hint": "Elves drink a quarter less, and dwarves, gnomes and halflings a third less, than humans."
       }
     },
     "Command": {
@@ -96,20 +92,18 @@
     },
     "Rations": {
       "PackMenu": "Ration pack…",
-      "PackTitle": "Ration pack: {name}",
-      "PackHint": "When a character gets this item, open it into meals. Set meals to 0 to make it an ordinary item again.",
-      "PackMeals": "Meals in each",
+      "PackTitle": "Pack: {name}",
+      "PackHint": "When a character gets this item, open it into meals of food or full waterskins. Set the number to 0 to make it an ordinary item again.",
+      "PackMeals": "How many in each",
       "PackAs": "Opens as",
-      "PackWeight": "Give this item the weight and cost of the whole pack (a day of standard rations is 2 lb). Each meal gets its share.",
+      "PackWeight": "Give this item the weight and cost of the whole pack: for food, the food (a day of standard rations is 2 lb); for water, the empty skins (3 skins are 3 lb). The toolkit adds the water's weight. Each meal or skin gets its share.",
       "PackSave": "Save",
       "Opened": "{actor}: opened into {n} meals of {name}.",
       "Days": "days of food for the party",
       "Carried": "{n} meals carried",
       "WaterDays": "days of water",
-      "Pints": "{n} of {cap} pints in waterskins",
-      "PintsShort": "{n} pt short",
       "Without": "No rations",
-      "Dry": "Waterskins empty",
+      "Dry": "Out of water",
       "NoSkins": "No waterskins",
       "Tainted": "Tainted, they don't know",
       "TaintedTip": "These rations have turned but still look fine. Only you can see this. They are eaten like any other, oldest first.",
@@ -133,9 +127,16 @@
       "LogConverted": "Rations now count as meals (×{n}).",
       "LogTurnedTainted": "{name}'s {item} packed {date} ({n}) have turned. They still look fine.",
       "LogTurnedSpoiled": "{name}'s {item} packed {date} ({n}) have spoiled.",
-      "EatTip": "Everyone eats one ration (oldest first) and drinks from their waterskins.",
-      "EatDayTip": "Everyone eats a day's rations and drinks a day's water.",
-      "RefillTip": "Fill every waterskin: a stream, a well, a town."
+      "EatTip": "Everyone eats one meal (oldest first) and drinks one full waterskin, which goes to their empty skins.",
+      "EatDayTip": "Everyone eats and drinks for a whole day: a meal and a full waterskin each time.",
+      "RefillTip": "Fill every empty waterskin: a stream, a well, a town.",
+      "Skins": "{n} of {cap} waterskins full",
+      "SkinsShort": "{n} short",
+      "PackKind": "Contains",
+      "PackFood": "Food (meals)",
+      "PackWater": "Water (full waterskins)",
+      "OpenedWater": "{actor}: opened into {n} full waterskins.",
+      "WaterUpdated": "Waterskins are now kept as full and empty stacks; {n} existing stacks were set up."
     },
     "Wandering": {
       "Title": "Wandering Monsters",
