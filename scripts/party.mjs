@@ -197,7 +197,10 @@ export function describe(actor) {
     master: master ? { id: master.id, name: master.name } : null,
     henchman: !!actor.getFlag?.("world", "henchman") || master?.type === "character",
     pets,
-    ac: system.attributes?.ac?.value ?? "-",
+    // ARS works armour class out into armorClass.display; attributes.ac is only the unarmoured base
+    ac: system.armorClass?.display?.normal ?? system.attributes?.ac?.value ?? "-",
+    acShieldless: system.armorClass?.display?.shieldless ?? null,
+    acRear: system.armorClass?.display?.rear ?? null,
     moveFeet,
     moveInches: Math.round(moveFeet / 10),
     encumbrance: actor.encumbrance ?? null,

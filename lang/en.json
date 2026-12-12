@@ -67,7 +67,9 @@
       "Remove": "Remove from the party",
       "Removed": "{name} left the party.",
       "FollowsMaster": "{name} travels with {master}. Change \"Works for\" in the Party window to separate them.",
-      "NotInList": "{name} isn't in the party list."
+      "NotInList": "{name} isn't in the party list.",
+      "Ac": "AC",
+      "AcTip": "Armour class from ARS. Without shield: {shieldless} · From behind: {rear}"
     },
     "Clock": {
       "Turn": "Turn",
@@ -145,7 +147,8 @@
       "NotSurprised": "no",
       "DungeonPlace": "dungeon level {level}",
       "Reroll": "Reroll",
-      "Rerolled": "Rerolled."
+      "Rerolled": "Rerolled.",
+      "YardsAfterSurprise": "{n} yd ({was} less {cut} for surprise)"
     },
     "Reaction": {
       "Title": "Encounter Reaction",
@@ -181,7 +184,7 @@
       "PartyActs": "The party gets {n} free segment(s).",
       "MonstersAct": "The monsters get {n} free segment(s).",
       "Even": "No one has the drop on anyone.",
-      "Hint": "Each side rolls its own d6 and is surprised that many segments on a roll in its range. Rangers are one better than the rest; Dexterity shortens surprise but never creates it.",
+      "Hint": "Each side rolls one d6 with its best member's chance (a ranger makes the whole party one better), and is surprised that many segments on a roll in its range. Dexterity then shortens surprise for each character, but never creates it.",
       "PartyRoll": "Party's d6",
       "PartyRollTip": "If the players roll their own d6, type it here. Leave it blank to roll for them. It's cleared after use.",
       "TheirRoll": "(their roll)",
@@ -208,9 +211,12 @@
         "scoutDoorNote": "scout opening a door",
         "rangerNote": "ranger leading",
         "alertNote": "monsters alerted",
-        "stealthyNote": "stealthy monster (1-{n})"
+        "stealthyNote": "stealthy monster (1-{n})",
+        "bestMemberNote": "{name} makes the party {n} better"
       },
-      "Never": "never"
+      "Never": "never",
+      "OnRange": "on 1-{n}",
+      "OnOne": "on 1"
     },
     "Movement": {
       "Title": "Movement",

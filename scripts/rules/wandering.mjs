@@ -141,7 +141,11 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   const chances = surpriseChances({ ui: state.ui, lights: state.lights, members: party() });
   const [partyDie, monsterDie] = await Promise.all([roll("1d6"), roll("1d6")]);
   shownRolls.push(partyDie, monsterDie);
-  const surprised = partyDie.total <= chances.party;
+  const partyCaught = partyDie.total <= chances.party;
+  const monstersCaught = monsterDie.total <= chances.monsters;
+  // DMG: surprise on either side brings the encounter close; outdoors the surprise die comes off the distance
+  const surprised = partyCaught || monstersCaught;
+  const surpriseDie = Math.max(partyCaught ? partyDie.total : 0, monstersCaught ? monsterDie.total : 0);
   const seg = (die, on) => (die.total <= on ? t("Wandering.SurprisedFor", { n: die.total }) : t("Wandering.NotSurprised"));
   const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Surprise.Party")} ${seg(partyDie, chances.party)} · ${t("Surprise.Monsters")} ${seg(monsterDie, chances.monsters)}</li>`];
   if (chances.notes.length) details.push(`<p>${t("Surprise.Title")}: ${t("Surprise.Now", { party: surpriseRange(chances.party), monsters: surpriseRange(chances.monsters) })} (${chances.notes.join("; ")})</p>`);
@@ -158,9 +162,17 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
     const distance = await drawDistance(distanceTable);
     trace.push(...distance.refs.trace);
     refs.direction.push(...distance.refs.direction);
-    const full = distance.yards !== undefined ? t("Wandering.Yards", { n: distance.yards }) : distance.lines.join(" ");
+    let full = distance.yards !== undefined ? t("Wandering.Yards", { n: distance.yards }) : distance.lines.join(" ");
+    let short = distance.yards !== undefined ? `${distance.yards} yd` : shortDistance(full);
+    const yards = distance.yards ?? Number(plain(full).match(/(\d+)\s*yards/i)?.[1] ?? NaN);
+    if (overland && surpriseDie && Number.isFinite(yards)) {
+      // 1" outdoors is 10 yards
+      const left = Math.max(0, yards - surpriseDie * 10);
+      short = t("Wandering.YardsAfterSurprise", { n: left, was: yards, cut: surpriseDie * 10 });
+      full = `${full} ${short}`;
+    }
     if (full) {
-      facts.push(`<li><strong>${t("Wandering.Distance")}</strong> ${distance.yards !== undefined ? `${distance.yards} yd` : shortDistance(full)}</li>`);
+      facts.push(`<li><strong>${t("Wandering.Distance")}</strong> ${short}</li>`);
       details.push(`<p>${t("Wandering.Distance")}: ${full}</p>`);
     }
   }

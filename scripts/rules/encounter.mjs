@@ -6,8 +6,8 @@ import { describe } from "../party.mjs";
 import { addLog, updateState } from "../state.mjs";
 
 const signed = n => (n > 0 ? `+${n}` : `${n}`);
-/** "1-3", or "never" when a side can't be surprised. */
-export const surpriseRange = n => (n > 0 ? `1-${n}` : t("Surprise.Never"));
+/** "on 1-3", "on 1", or "never" when a side can't be surprised. */
+export const surpriseRange = n => (n > 1 ? t("Surprise.OnRange", { n }) : n === 1 ? t("Surprise.OnOne") : t("Surprise.Never"));
 const logLine = (text, kind) => updateState(state => addLog(state, text, { kind }));
 
 /**
@@ -94,6 +94,13 @@ export function surpriseChances({ ui, lights = [], members = [] }) {
     chance.party = Number(ui.stealthy);
     notes.push(t("Surprise.Cond.stealthyNote", { n: ui.stealthy }));
   }
+  // DMG: a side rolls with its most favourable member (a ranger makes the whole party 1 better),
+  // and that advantage comes off a stealthy foe's chance too (5 in 6 against it becomes 4 in 6)
+  const best = members.reduce((top, m) => (config.base - m.surprisedOn > (top?.edge ?? 0) ? { edge: config.base - m.surprisedOn, name: m.shortName } : top), null);
+  if (best) {
+    chance.party -= best.edge;
+    notes.push(t("Surprise.Cond.bestMemberNote", { name: best.name, n: best.edge }));
+  }
   const entries = Object.entries(config.conditions).filter(([key]) => on[key]);
   for (const pass of ["=", "shift"]) {
     for (const [key, effect] of entries) {
@@ -130,8 +137,8 @@ export async function surprise({ members, partyChance = 2, monsterChance = 2, mo
   const [partyDie, monsterDie] = await Promise.all([manual ? roll(String(partyRoll)) : roll("1d6"), roll("1d6")]);
   const monsterSeg = monstersAlert ? 0 : segmentsFor(monsterDie.total, monsterChance);
   const people = members.map(member => {
-    // A ranger is one better than everyone else (1 in 6 when the rest are 2 in 6), whatever the conditions
-    const chance = Math.max(0, partyChance - (DATA.config.surprise.base - member.surprisedOn));
+    // DMG: the party's best member (a ranger) already set the party's chance; only Dexterity is personal
+    const chance = partyChance;
     const base = segmentsFor(partyDie.total, chance);
     const dex = member.dex?.surprise ?? 0;
     // Dexterity can shorten surprise, or lengthen it, but never create it

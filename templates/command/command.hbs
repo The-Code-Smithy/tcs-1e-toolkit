@@ -30,7 +30,7 @@
       </div>
       <figcaption>{{shortName}}</figcaption>
       <div class="tcs1e-hp"><span style="width:{{hpPct}}%"></span><em>{{hp.value}} / {{hp.max}}</em></div>
-      <small><i class="fa-solid fa-shield"></i> {{ac}}</small>
+      <small data-tooltip="{{localize 'TCS1E.Party.AcTip' shieldless=acShieldless rear=acRear}}"><i class="fa-solid fa-shield"></i> {{localize "TCS1E.Party.Ac"}} {{ac}}</small>
     </figure>
     {{else}}
     <p class="tcs1e-empty">{{localize "TCS1E.Party.Empty"}}</p>
