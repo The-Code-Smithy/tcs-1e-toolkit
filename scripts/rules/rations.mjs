@@ -11,7 +11,9 @@ import { DATA } from "../data.mjs";
 import { addLog, updateState } from "../state.mjs";
 
 const cfg = () => DATA.config.provisions;
-const isRation = item => item.type !== "spell" && new RegExp(cfg().rationPattern, "i").test(item.name);
+/** Opened meals carry a flag; older rations are known by name. */
+const isRation = item => item.type !== "spell"
+  && (!!item.getFlag(MODULE, "food") || new RegExp(cfg().rationPattern, "i").test(item.name));
 const isWaterskin = item => item.type !== "spell" && new RegExp(cfg().waterPattern, "i").test(item.name);
 const qty = item => Number(item.system?.quantity) || 0;
 
@@ -241,9 +243,111 @@ export async function convertToMeals() {
   });
 }
 
+/* ---------------------------------------------------------------------------------------------- */
+/*  Ration packs: a day's or a week's rations, bought as one item, open into meals.               */
+/* ---------------------------------------------------------------------------------------------- */
+
+/** The pack setting on an item: {meals, as} when it opens into meals, else null. */
+function packOf(item) {
+  const pack = item.getFlag(MODULE, "pack");
+  return pack?.meals > 0 ? pack : null;
+}
+
+/** "Rations (Standard, 1 Day)" → "Rations (Standard)"; only a suggestion the GM can change. */
+const suggestedName = name => name
+  .replace(/,\s*\d+\s*(day|week|month)s?\s*\)/i, ")")
+  .replace(/\s*\(\s*\d+\s*(day|week|month)s?\s*\)/i, "")
+  .trim();
+
+const round2 = n => Math.round(n * 100) / 100;
+
+/**
+ * A character has just been given a ration pack: turn it into meals. Joins a stack of the same
+ * meals they already carry, else becomes that stack itself. Weight and cost are shared out per meal.
+ */
+const opening = new Set();
+
+async function openPack(item, pack) {
+  // ARS updates a new item straight after creating it; open each pack once
+  if (opening.has(item.uuid)) return;
+  opening.add(item.uuid);
+  try {
+    await openPackNow(item, pack);
+  } finally {
+    opening.delete(item.uuid);
+  }
+}
+
+async function openPackNow(item, pack) {
+  const actor = item.parent;
+  const meals = qty(item) * pack.meals;
+  if (!meals) return;
+  const name = pack.as?.trim() || suggestedName(item.name);
+  const now = game.time.worldTime;
+  const fresh = { t: now, n: meals, state: "fresh", checked: dayOf(now) };
+  const weight = round2((Number(item.system.weight) || 0) / pack.meals);
+  // Only join a stack whose meals weigh the same, so old day-sized rations don't absorb new meals
+  const stack = actor.items.find(i => i.id !== item.id && i.name === name && !packOf(i)
+    && round2(Number(i.system.weight) || 0) === weight);
+  if (stack) {
+    await stack.update({
+      "system.quantity": qty(stack) + meals,
+      [`flags.${MODULE}.batches`]: [...batchesOf(stack), fresh],
+      [`flags.${MODULE}.food`]: true
+    });
+    await item.delete();
+  } else {
+    await item.update({
+      name,
+      "system.quantity": meals,
+      "system.weight": weight,
+      "system.cost.value": round2((Number(item.system.cost?.value) || 0) / pack.meals),
+      [`flags.${MODULE}.pack`]: new foundry.data.operators.ForcedDeletion(),
+      [`flags.${MODULE}.food`]: true,
+      [`flags.${MODULE}.batches`]: [fresh]
+    });
+  }
+  ui.notifications.info(t("Rations.Opened", { actor: actor.name, n: meals, name }));
+}
+
+/** GM: mark an item as a ration pack (or not). From the item sheet's header menu. */
+export async function editPack(item) {
+  const pack = item.getFlag(MODULE, "pack") ?? {};
+  const esc = foundry.utils.escapeHTML;
+  const data = await foundry.applications.api.DialogV2.input({
+    window: { title: t("Rations.PackTitle", { name: item.name }) },
+    content: `<p class="hint">${t("Rations.PackHint")}</p>
+      <div class="form-group"><label>${t("Rations.PackMeals")}</label>
+        <input type="number" name="meals" min="0" step="1" value="${pack.meals ?? cfg().mealsPerDay}"></div>
+      <div class="form-group"><label>${t("Rations.PackAs")}</label>
+        <input type="text" name="as" value="${esc(pack.as ?? suggestedName(item.name))}"></div>
+      <p class="hint">${t("Rations.PackWeight")}</p>`,
+    ok: { label: t("Rations.PackSave") }
+  });
+  if (!data) return;
+  const meals = Math.max(0, Math.floor(Number(data.meals) || 0));
+  if (!meals) return item.unsetFlag(MODULE, "pack");
+  await item.setFlag(MODULE, "pack", { meals, as: String(data.as ?? "").trim() });
+}
+
+/** Header menu entry on item sheets, for the GM. */
+export function packHeaderControl(app, controls) {
+  const item = app.document;
+  if (!game.user.isGM || !(item instanceof Item) || item.type === "spell") return;
+  controls.push({
+    icon: "fa-solid fa-box-open",
+    label: "TCS1E.Rations.PackMenu",
+    action: "tcs1eRationPack",
+    onClick: () => editPack(item)
+  });
+}
+
 /** Keep the batch record in step when a player buys, trades or eats rations on their own. */
 export function onItemChange(item) {
-  if (!writer() || !item.parent || item.parent.type !== "character" || !isRation(item)) return;
+  if (!writer() || !item.parent || item.parent.type !== "character") return;
+  const pack = packOf(item);
+  if (pack) return openPack(item, pack);
+  if (!isRation(item)) return;
   const batches = batchesOf(item);
   if (JSON.stringify(batches) !== JSON.stringify(item.getFlag(MODULE, "batches") ?? [])) {
     item.setFlag(MODULE, "batches", batches);

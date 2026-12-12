@@ -5,7 +5,7 @@ import { MODULE, PATH, registerSettings, t } from "./config.mjs";
 import { DATA, loadData } from "./data.mjs";
 import * as encounter from "./rules/encounter.mjs";
 import { syncTokenLights } from "./rules/lights.mjs";
-import { checkSpoilage, onItemChange } from "./rules/rations.mjs";
+import { checkSpoilage, onItemChange, packHeaderControl } from "./rules/rations.mjs";
 import { party } from "./party.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
@@ -57,6 +57,9 @@ Hooks.once("init", () => {
     onDown: () => { advance(1); return true; }
   });
 });
+
+// Item sheets: a GM menu entry to make an item a ration pack that opens into meals
+Hooks.on("getHeaderControlsItemSheetV2", packHeaderControl);
 
 // Encounter cards: the Reroll button works for the GM; rerolled cards are dimmed
 Hooks.on("renderChatMessageHTML", (message, html) => {

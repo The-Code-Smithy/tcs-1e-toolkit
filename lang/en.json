@@ -95,6 +95,14 @@
       "Overdue": "The party has gone {n} turns without rest."
     },
     "Rations": {
+      "PackMenu": "Ration pack…",
+      "PackTitle": "Ration pack: {name}",
+      "PackHint": "When a character gets this item, open it into meals. Set meals to 0 to make it an ordinary item again.",
+      "PackMeals": "Meals in each",
+      "PackAs": "Opens as",
+      "PackWeight": "Give this item the weight and cost of the whole pack (a day of standard rations is 2 lb). Each meal gets its share.",
+      "PackSave": "Save",
+      "Opened": "{actor}: opened into {n} meals of {name}.",
       "Days": "days of food for the party",
       "Carried": "{n} meals carried",
       "WaterDays": "days of water",
