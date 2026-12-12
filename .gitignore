@@ -10,3 +10,6 @@ Thumbs.db
 # Local extracts of the OSRIC compendium and source books (tools/extract-osric.mjs)
 reference/
 node_modules/
+
+# Playwright MCP output
+.playwright-mcp/

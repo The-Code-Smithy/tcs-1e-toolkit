@@ -30,6 +30,9 @@ Hooks.once("init", () => {
   registerSettings({ refresh });
   dataReady = loadData();
 
+  // Calendaria sets up its calendar after Foundry is ready; redraw the clock when it does
+  for (const hook of ["calendaria.ready", "calendaria.calendarSwitched"]) Hooks.on(hook, refresh);
+
   foundry.applications.handlebars.loadTemplates({
     chips: `${PATH}/templates/command/chips.hbs`
   });
@@ -73,8 +76,10 @@ Hooks.once("ready", async () => {
   game.modules.get(MODULE).api = { openCommand, openScreen, advance, check, encounter, data: DATA };
 
   // Keep the dashboard current when the things it shows change
-  for (const hook of ["updateActor", "createItem", "updateItem", "deleteItem", "updateWorldTime", "updateToken"]) {
+  for (const hook of ["updateActor", "createItem", "updateItem", "deleteItem", "updateWorldTime", "createToken", "updateToken", "deleteToken"]) {
     Hooks.on(hook, refresh);
   }
-  Hooks.on("canvasReady", () => syncTokenLights());
+  Hooks.on("canvasReady", () => { syncTokenLights(); refresh(); });
+  // The first canvasReady fires before ready, so sync once now as well
+  if (canvas.ready) syncTokenLights();
 });

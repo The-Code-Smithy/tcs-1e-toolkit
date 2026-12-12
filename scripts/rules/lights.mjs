@@ -37,12 +37,11 @@ function brightest(lights) {
 export async function syncTokenLights(lights = getState().lights) {
   if (!getSetting("tokenLight") || !canvas.scene || !game.user.isGM) return;
   const best = brightest(lights);
-  const actorIds = new Set([...lights.map(l => l.actorId), ...best.keys()]);
   const updates = [];
   for (const token of canvas.scene.tokens) {
-    if (!actorIds.has(token.actorId)) continue;
     const light = best.get(token.actorId);
     const saved = token.getFlag(MODULE, "savedLight");
+    if (!light && !saved) continue;
     if (light) {
       const def = kinds()[light.kind];
       const update = {
@@ -56,7 +55,7 @@ export async function syncTokenLights(lights = getState().lights) {
       if (!saved) update[`flags.${MODULE}.savedLight`] = token.light.toObject();
       updates.push(update);
     } else if (saved) {
-      updates.push({ _id: token.id, light: saved, [`flags.${MODULE}.-=savedLight`]: null });
+      updates.push({ _id: token.id, light: saved, [`flags.${MODULE}.savedLight`]: new foundry.data.operators.ForcedDeletion() });
     }
   }
   if (updates.length) await canvas.scene.updateEmbeddedDocuments("Token", updates);

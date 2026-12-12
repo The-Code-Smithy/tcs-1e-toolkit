@@ -31,7 +31,7 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "TCS1E.Screen.Title", icon: "fa-solid fa-book-open", resizable: true },
     position: { width: 820, height: 760 },
     actions: {
-      tab: DmScreenApp.#onTab,
+      screenTab: DmScreenApp.#onTab,
       reaction: DmScreenApp.#onReaction,
       morale: DmScreenApp.#onMorale,
       moraleFromToken: DmScreenApp.#onMoraleToken,

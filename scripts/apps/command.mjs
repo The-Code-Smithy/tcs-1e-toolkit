@@ -43,6 +43,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       dress: (event, target) => dress([target.dataset.key]),
       fullRoom: () => dress(DATA.config.compendium.fullRoom),
       readDressing: () => readDressing(getState().dressing),
+      editParty: CommandApp.#onEditParty,
       openSheet: (event, target) => game.actors.get(target.dataset.id)?.sheet.render(true),
       clearLog: () => updateState(state => { state.log = []; }),
       openScreen: () => game.modules.get(MODULE).api.openScreen()
@@ -67,7 +68,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const noteIds = picked("notes");
     const speaker = members.find(m => m.id === state.picks.reaction) ?? members[0] ?? null;
 
-    const slowest = members.reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
+    const slowest = members.filter(m => m.moveFeet > 0).reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
     const restEvery = DATA.config.rest.every;
     const wandering = state.wandering;
     const nextCheck = wandering.every > 0 ? wandering.every - (state.turn % wandering.every) : null;
@@ -100,6 +101,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         ...m,
         band: m.encumbrance ? t(`Encumbrance.${m.encumbrance}`) : "-",
         tone: ENCUMBRANCE_TONE[m.encumbrance] ?? "none",
+        carried: Math.round(m.carried),
         pct: Math.clamp(Math.round((m.carried / 150) * 100), 0, 100)
       })),
       lights: lightView(members),
@@ -221,6 +223,21 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         await findSecret(members, { concealed: state.concealed });
         if (state.searchTakesTurn) await advance(1);
     }
+  }
+
+  /** Choose who is in the party. Nobody ticked means "player characters on the scene". */
+  static async #onEditParty() {
+    const chosen = new Set(getState().party);
+    const rows = game.actors.filter(a => a.type === "character")
+      .sort((a, b) => Number(b.hasPlayerOwner) - Number(a.hasPlayerOwner) || a.name.localeCompare(b.name))
+      .map(a => `<label class="tcs1e-party-pick"><input type="checkbox" name="ids" value="${a.id}" ${chosen.has(a.id) ? "checked" : ""}> <img src="${a.img}" alt=""> ${foundry.utils.escapeHTML(a.name)}${a.hasPlayerOwner ? "" : ` <small>(${t("Party.NoPlayer")})</small>`}</label>`)
+      .join("");
+    const ids = await foundry.applications.api.DialogV2.prompt({
+      window: { title: t("Party.Choose") },
+      content: `<p class="tcs1e-hint">${t("Party.ChooseHint")}</p><div class="tcs1e-party-list">${rows}</div>`,
+      ok: { label: t("Party.Save"), callback: (ev, button) => [...button.form.elements.ids].filter(i => i.checked).map(i => i.value) }
+    }).catch(() => null);
+    if (ids) await updateState(state => { state.party = ids; });
   }
 
   static #onRandom() {

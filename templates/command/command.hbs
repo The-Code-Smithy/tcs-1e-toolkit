@@ -16,6 +16,7 @@
 
   {{!-- Party strip --}}
   <section class="tcs1e-party">
+    <a class="tcs1e-party-edit" data-action="editParty" data-tooltip="TCS1E.Party.Choose"><i class="fa-solid fa-users-gear"></i></a>
     {{#each members}}
     <figure class="tcs1e-member" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}">
       <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
@@ -97,13 +98,14 @@
         <h3><i class="fa-solid fa-person-walking"></i> {{localize "TCS1E.Movement.Title"}}</h3>
         <div class="tcs1e-big"><strong>{{movement.party}}</strong><span>{{localize "TCS1E.Movement.PerTurn"}}{{#if movement.slowest}}<small>{{localize "TCS1E.Movement.Slowest" name=movement.slowest.shortName}}</small>{{/if}}</span></div>
         <table class="tcs1e-table">
-          <thead><tr><th></th><th>{{localize "TCS1E.Movement.Explore"}}</th><th>{{localize "TCS1E.Movement.Familiar"}}</th><th>{{localize "TCS1E.Movement.Combat"}}</th></tr></thead>
+          <thead><tr><th></th><th>{{localize "TCS1E.Movement.Explore"}}</th><th>{{localize "TCS1E.Movement.Familiar"}}</th></tr></thead>
           <tbody>
             {{#each movement.rows}}
-            <tr class="{{#if slowest}}tcs1e-hl{{/if}}"><td>{{shortName}}</td><td>{{moveFeet}} ft/t</td><td>{{familiar}} ft/t</td><td>{{moveFeet}} ft/rd</td></tr>
+            <tr class="{{#if slowest}}tcs1e-hl{{/if}}"><td>{{shortName}}</td><td class="tcs1e-num">{{moveFeet}}</td><td class="tcs1e-num">{{familiar}}</td></tr>
             {{/each}}
           </tbody>
         </table>
+        <p class="tcs1e-hint">{{localize "TCS1E.Movement.Hint"}}</p>
       </section>
 
       {{!-- Lights --}}
@@ -163,6 +165,7 @@
       <section class="tcs1e-panel">
         <h3><i class="fa-solid fa-weight-hanging"></i> {{localize "TCS1E.Encumbrance.Title"}}</h3>
         <table class="tcs1e-table">
+          <colgroup><col style="width:28%"><col style="width:18%"><col style="width:34%"><col style="width:20%"></colgroup>
           <tbody>
             {{#each encumbrance}}
             <tr>

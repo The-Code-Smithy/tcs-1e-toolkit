@@ -7,19 +7,39 @@
       "Turn": "Advance one dungeon turn"
     },
     "Settings": {
-      "tokenLight": { "name": "Set token light", "hint": "When a party member lights or puts out a torch, lantern or candle, change their token's light to match. Their previous light comes back when it goes out." },
-      "consumeItems": { "name": "Use up inventory", "hint": "Lighting a torch or candle, refilling a lantern and eating take one item from the character's inventory." },
-      "secretRolls": { "name": "Roll in secret", "hint": "Dashboard rolls go to the GM only. Turning undead is always shown to everyone." },
-      "longRestHours": { "name": "Hours that count as rest", "hint": "Advancing this many hours at once resets the turns-without-rest counter." }
+      "tokenLight": {
+        "name": "Set token light",
+        "hint": "When a party member lights or puts out a torch, lantern or candle, change their token's light to match. Their previous light comes back when it goes out."
+      },
+      "consumeItems": {
+        "name": "Use up inventory",
+        "hint": "Lighting a torch or candle, refilling a lantern and eating take one item from the character's inventory."
+      },
+      "secretRolls": {
+        "name": "Roll in secret",
+        "hint": "Dashboard rolls go to the GM only. Turning undead is always shown to everyone."
+      },
+      "longRestHours": {
+        "name": "Hours that count as rest",
+        "hint": "Advancing this many hours at once resets the turns-without-rest counter."
+      }
     },
-    "Command": { "Title": "1e Command" },
+    "Command": {
+      "Title": "1e Command"
+    },
     "Screen": {
       "Title": "DM Screen",
       "Filter": "Filter all tables...",
       "NoMatch": "No tables match.",
       "RollD100": "Roll d100"
     },
-    "Party": { "Empty": "No party yet. Characters owned by players appear here." },
+    "Party": {
+      "Empty": "No party yet. Use the gear to choose one, or put player characters on the scene.",
+      "Choose": "Choose the party",
+      "ChooseHint": "Tick who is in the party. Leave everyone unticked to use the player characters on the current scene.",
+      "Save": "Save",
+      "NoPlayer": "no player"
+    },
     "Clock": {
       "Turn": "Turn",
       "TurnButton": "Turn",
@@ -106,9 +126,9 @@
       "Title": "Movement",
       "PerTurn": "ft per turn exploring",
       "Slowest": "slowest: {name}",
-      "Explore": "Explore",
-      "Familiar": "Familiar",
-      "Combat": "Combat"
+      "Explore": "Explore (ft/turn)",
+      "Familiar": "Familiar (ft/turn)",
+      "Hint": "In combat the same number is feet per round."
     },
     "Lights": {
       "Title": "Torches & Lanterns",

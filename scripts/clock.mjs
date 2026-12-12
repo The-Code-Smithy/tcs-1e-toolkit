@@ -59,12 +59,25 @@ export async function undo() {
 /** World time as a short clock label and day count. */
 export function clockLabel(worldTime = game.time.worldTime) {
   const calendar = game.time.calendar;
+  // Calendaria knows its own calendar and year offset; use it for the current date
+  const calendaria = globalThis.CALENDARIA?.api;
+  if (calendaria?.formatDate && worldTime === game.time.worldTime) {
+    try {
+      const c = calendar.timeToComponents(worldTime);
+      const time = `${String(c.hour).padStart(2, "0")}:${String(c.minute).padStart(2, "0")}`;
+      const day = calendaria.formatDate();
+      if (day) return { time, day };
+    } catch (err) {
+      console.warn("TCS 1e Toolkit | Calendaria date failed, using core calendar", err);
+    }
+  }
   const c = calendar?.timeToComponents?.(worldTime);
   if (c) {
     const month = calendar.months?.values?.[c.month];
-    const monthName = month ? game.i18n.localize(month.abbreviation ?? month.name) : "";
+    const monthName = month ? game.i18n.localize(month.name) : "";
+    const year = c.year + (calendar.years?.yearZero ?? 0);
     const time = `${String(c.hour).padStart(2, "0")}:${String(c.minute).padStart(2, "0")}`;
-    return { time, day: monthName ? `${c.dayOfMonth + 1} ${monthName}, ${c.year}` : t("Clock.Day", { n: c.day + 1 }) };
+    return { time, day: monthName ? `${c.dayOfMonth + 1} ${monthName}, ${year}` : t("Clock.Day", { n: c.day + 1 }) };
   }
   const minutes = Math.floor(worldTime / 60);
   const hh = String(Math.floor(minutes / 60) % 24).padStart(2, "0");

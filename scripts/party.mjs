@@ -8,11 +8,15 @@ const num = value => {
   return Number.isFinite(n) ? n : 0;
 };
 
-/** Party actors: the GM's chosen list, or every player-owned character. */
+const isPC = actor => actor?.type === "character" && actor.hasPlayerOwner;
+
+/** Party actors: the GM's chosen list, else player characters on the scene, else every player character. */
 export function partyActors() {
   const chosen = getState().party.map(id => game.actors.get(id)).filter(Boolean);
   if (chosen.length) return chosen;
-  return game.actors.filter(actor => actor.type === "character" && actor.hasPlayerOwner);
+  const onScene = [...new Set((canvas.scene?.tokens ?? []).map(token => token.actor).filter(isPC))];
+  if (onScene.length) return onScene;
+  return game.actors.filter(isPC);
 }
 
 /** ARS movement is usually in tens of feet (12 = 120 ft); larger numbers are already feet. */
@@ -74,7 +78,10 @@ export function describe(actor) {
   const classDefs = classes.map(cls => DATA.characters.classes[cls.key]).filter(Boolean);
   const hp = { value: num(system.attributes?.hp?.value), max: num(system.attributes?.hp?.max) };
   const moveFeet = moveToFeet(actor.movement ?? system.attributes?.movement?.value);
-  const hearSkill = skillChance(actor, /hear\s*noise/i);
+  // Every ARS character carries a flat Hear Noise skill; only a thief's or assassin's can beat the race chance
+  const hearSkill = classDefs.some(def => def.skills) ? skillChance(actor, /hear\s*noise/i) : null;
+  const hearRace = race.hearNoise ?? 10;
+  const hearNoise = Math.max(hearSkill ?? 0, hearRace);
 
   return {
     id: actor.id,
@@ -98,8 +105,8 @@ export function describe(actor) {
     str: rowFor("abilities.strength", abilities.str),
     dex: rowFor("abilities.dexterity", abilities.dex),
     cha: rowFor("abilities.charisma", abilities.cha),
-    hearNoise: hearSkill ?? race.hearNoise ?? 10,
-    hearNoiseFromSkill: hearSkill !== null,
+    hearNoise,
+    hearNoiseFromSkill: hearSkill !== null && hearSkill > hearRace,
     secretDoor: race.secretDoor ?? 1,
     surprisedOn: Math.min(...classDefs.map(def => def.surprisedOn ?? 2), 2),
     surprisesOthers: Math.max(...classDefs.map(def => def.surprisesOthers ?? 2), race.surprisesOthers ?? 2),

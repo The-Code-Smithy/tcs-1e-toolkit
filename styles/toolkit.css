@@ -143,7 +143,7 @@
 .tcs1e-ref .tcs1e-hint { padding: 0 8px; }
 .tcs1e-ref footer { padding: 2px 8px 0; color: var(--tcs-dim); font-size: 0.75em; text-align: right; }
 .tcs1e-widget { background: var(--tcs-panel); border: 1px solid #4b3f7a; border-radius: 4px; padding: 6px 8px; margin-bottom: 10px; }
-.tcs1e-widget h4 { margin: 0 0 6px; color: #c6b8ff; border: none; }
+.tcs1e .tcs1e-widget h4 { margin: 0 0 6px; color: #c6b8ff; border: none; font-size: 1em; font-family: inherit; text-transform: uppercase; }
 .tcs1e-widget button { width: auto; padding: 0 10px; }
 .tcs1e-morale-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; margin: 6px 0; }
 .tcs1e-morale-grid label { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.9em; color: var(--tcs-text); }
@@ -159,3 +159,17 @@
 .tcs1e-card .tcs1e-result { font-weight: 700; font-size: 1.1em; }
 .tcs1e-card .tone-good, .tcs1e-card .tone-best, .tcs1e-card .tcs1e-pass { color: #2e7d32; }
 .tcs1e-card .tone-bad, .tcs1e-card .tone-worst, .tcs1e-card .tcs1e-fail { color: #b71c1c; }
+
+/* Party picker */
+.tcs1e-party { position: relative; }
+.tcs1e-party-edit { position: absolute; top: 4px; right: 8px; color: var(--tcs-dim); z-index: 1; }
+.tcs1e-party-edit:hover { color: var(--tcs-gold); }
+.tcs1e-party-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; max-height: 420px; overflow-y: auto; }
+.tcs1e-party-pick { display: flex; align-items: center; gap: 6px; }
+.tcs1e-party-pick img { width: 28px; height: 28px; border: none; border-radius: 50%; object-fit: cover; object-position: top; }
+
+/* Keep panel contents inside their grid cell */
+.tcs1e-grid > .tcs1e-panel { min-width: 0; }
+.tcs1e-panel .tcs1e-table { table-layout: fixed; }
+.tcs1e-panel .tcs1e-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcs1e-panel .tcs1e-table .tcs1e-meter { width: 40px; }

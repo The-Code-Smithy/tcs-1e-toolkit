@@ -79,4 +79,4 @@ Releases: push a `v*` tag. The workflow checks, builds `module.zip` and publishe
 ## Known issues
 
 - Undo restores the dashboard and clock, but not inventory used (torches, oil, rations).
-- Not yet tested in a live world.
+- Tested on Foundry 14.371, ARS 2026.11.30 and the OSRIC Compendium, with Calendaria.
