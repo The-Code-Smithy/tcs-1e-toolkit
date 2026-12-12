@@ -182,6 +182,10 @@
     "skinPints": 3,
     "rationPattern": "\\bration",
     "waterPattern": "\\bwater ?skin",
+    "packSources": {
+      "_note": "Locked compendium items that open into meals when a character gets them, by compendium ID",
+      "Compendium.osric-compendium.items.Item.URMW0NcV8ShvRo2d": { "meals": 3, "as": "Rations (Standard)" }
+    },
     "raceWater": {
       "elf": 0.75,
       "dwarf": 0.67,

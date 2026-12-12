@@ -104,7 +104,7 @@ Hooks.once("ready", async () => {
   Hooks.on("canvasReady", () => { syncTokenLights(); refresh(); });
 
   // Rations: keep each item's batches in step, and roll spoilage as the days go by
-  Hooks.on("createItem", onItemChange);
+  Hooks.on("createItem", item => onItemChange(item, true));
   Hooks.on("updateItem", onItemChange);
   const spoilage = foundry.utils.debounce(() => checkSpoilage(party()), 500);
   Hooks.on("updateWorldTime", spoilage);

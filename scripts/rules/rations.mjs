@@ -253,6 +253,21 @@ function packOf(item) {
   return pack?.meals > 0 ? pack : null;
 }
 
+/**
+ * Compendium items we can't mark (locked), known by their compendium ID in config: they open too,
+ * but only when they first arrive. Food we already track (opened meals, older stacks) is left alone,
+ * so meals handed from one character to another are not opened again.
+ */
+function sourcePackOf(item) {
+  if (item.getFlag(MODULE, "food") || item.getFlag(MODULE, "batches")) return null;
+  const sources = cfg().packSources ?? {};
+  for (const uuid of [item.system?.sourceUuid, item._stats?.compendiumSource]) {
+    const pack = uuid && sources[uuid];
+    if (pack?.meals > 0) return pack;
+  }
+  return null;
+}
+
 /** "Rations (Standard, 1 Day)" → "Rations (Standard)"; only a suggestion the GM can change. */
 const suggestedName = name => name
   .replace(/,\s*\d+\s*(day|week|month)s?\s*\)/i, ")")
@@ -343,9 +358,12 @@ export function packHeaderControl(app, controls) {
 }
 
 /** Keep the batch record in step when a player buys, trades or eats rations on their own. */
-export function onItemChange(item) {
-  if (!writer() || !item.parent || item.parent.type !== "character") return;
-  const pack = packOf(item);
+export function onItemChange(item, created = false) {
+  if (!writer() || !item.parent || item.parent.type !== "character" || opening.has(item.uuid)) return;
+  const source = sourcePackOf(item);
+  // ARS may update a new item before our createItem hook runs: leave it for the opening
+  if (source && !created) return;
+  const pack = packOf(item) ?? source;
   if (pack) return openPack(item, pack);
   if (!isRation(item)) return;
   const batches = batchesOf(item);
