@@ -25,7 +25,8 @@ jobs:
         run: |
           jq --arg version "${GITHUB_REF_NAME#v}" \
              --arg download "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/module.zip" \
-             '.version = $version | .download = $download' module.json > module.tmp
+             --arg manifest "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/module.json" \
+             '.version = $version | .manifest = $manifest | .download = $download' module.json > module.tmp
           mv module.tmp module.json
 
       - name: Build and publish
