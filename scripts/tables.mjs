@@ -86,23 +86,28 @@ function collapse(lines) {
   return out.map(({ line, count }) => (count > 1 ? `${line} ×${count}` : line));
 }
 
+const newRefs = () => ({ distance: [], direction: [], actors: [], trace: [] });
 const DISTANCE = /^Encounter Distance/i;
 const DIRECTION = /^Encounter Direction/i;
 // Detail that belongs to the fight's aftermath, not the encounter: linked, not rolled
 const DONT_FOLLOW = /\b(treasure|gem|jewel|spell|scroll|magic items|rods, staves|misc magic|potion|ring|armou?r and shields|sword|ability scores)/i;
 
 /**
- * Roll a table and follow its links to sub-tables (up to 4 deep). Links to encounter distance and
- * direction tables are not rolled; they come back in `refs` for the caller to choose from.
+ * Roll a table and follow its links to sub-tables (up to 5 deep). Links to encounter distance and
+ * direction tables are not rolled; they come back in `refs` for the caller to choose from, along
+ * with every actor the results name (`refs.actors`) and each table rolled (`refs.trace`).
  * @param {RollTable} rollTable
  * @param {object} [options]
  * @param {boolean} [options.distance]  Rolling a distance table: follow its distance sub-tables
  */
-export async function drawDeep(rollTable, { distance = false, depth = 0, refs = { distance: [], direction: [] } } = {}) {
+export async function drawDeep(rollTable, { distance = false, depth = 0, refs = newRefs() } = {}) {
   const { roll, results } = await rollOnce(rollTable, { recursive: false });
+  refs.trace.push({ name: rollTable.name, formula: roll.formula, total: roll.total });
   const rolls = [roll];
   const lines = [];
   for (const result of results) {
+    const uuid = resultUuid(result);
+    if (/(^|\.)Actor\./.test(uuid ?? "") && !refs.actors.some(a => a.uuid === uuid)) refs.actors.push({ uuid, name: result.name });
     const sub = await linkedTable(result);
     if (sub) {
       if (DIRECTION.test(sub.name)) { refs.direction.push(sub); continue; }

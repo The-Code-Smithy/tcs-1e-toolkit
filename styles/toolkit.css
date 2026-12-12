@@ -157,6 +157,15 @@
 .tcs1e-card header { font-weight: 700; border-bottom: 1px solid #999; margin-bottom: 4px; }
 .tcs1e-card ul { margin: 0; padding-left: 1.2em; }
 .tcs1e-card .tcs1e-result { font-weight: 700; font-size: 1.1em; }
+.tcs1e-card .tcs1e-where { margin: 0 0 2px; font-size: 0.85em; opacity: 0.75; }
+.tcs1e-card .tcs1e-monsters { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.tcs1e-card a.tcs1e-monster { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px 1px 1px; border-radius: 14px; cursor: grab; }
+.tcs1e-card a.tcs1e-monster img { width: 26px; height: 26px; border: none; border-radius: 50%; object-fit: cover; object-position: top; }
+.tcs1e-card .tcs1e-facts { list-style: none; padding: 0; margin: 4px 0; }
+.tcs1e-card .tcs1e-facts strong { display: inline-block; min-width: 5.5em; }
+.tcs1e-card .tcs1e-details summary { cursor: pointer; font-size: 0.85em; opacity: 0.8; }
+.tcs1e-card .tcs1e-details { margin-top: 4px; font-size: 0.9em; }
+.tcs1e-card .tcs1e-dice { font-size: 0.85em; opacity: 0.8; }
 .tcs1e-card .tone-good, .tcs1e-card .tone-best, .tcs1e-card .tcs1e-pass { color: #2e7d32; }
 .tcs1e-card .tone-bad, .tcs1e-card .tone-worst, .tcs1e-card .tcs1e-fail { color: #b71c1c; }
 

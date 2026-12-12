@@ -133,7 +133,13 @@
       "UrbanDay": "Town, by day",
       "UrbanNight": "Town, by night",
       "Distance": "Distance",
-      "Yards": "{n} yards, less any distance lost to surprise"
+      "Yards": "{n} yards, less any distance lost to surprise",
+      "From": "From",
+      "Details": "Details",
+      "DragTip": "Drag onto the map to place a token",
+      "SurprisedFor": "{n} seg",
+      "NotSurprised": "no",
+      "DungeonPlace": "dungeon level {level}"
     },
     "Reaction": {
       "Title": "Encounter Reaction",

@@ -49,59 +49,94 @@ async function encounterTable(state, rolls, parts) {
   const c = DATA.config.compendium;
   switch (wanderingMode(wandering)) {
     case "table":
-      return { rollTable: wandering.tableUuid ? await fromUuid(wandering.tableUuid) : null, name: wandering.tableUuid };
+      const rollTable = wandering.tableUuid ? await fromUuid(wandering.tableUuid) : null;
+      return { rollTable, name: wandering.tableUuid, place: rollTable?.name };
     case "wilderness": {
       const name = c.wilderness.replace("{terrain}", wandering.terrain);
       parts.push(`<p>${t("Wandering.WildernessHeading", { terrain: wandering.terrain })}</p>`);
-      return { rollTable: await findTable(name), name, overland: true };
+      return { rollTable: await findTable(name), name, overland: true, place: wandering.terrain };
     }
     case "urban": {
       const night = isNight(wandering);
       const name = night ? c.urban.night : c.urban.day;
       parts.push(`<p>${t(night ? "Wandering.UrbanNight" : "Wandering.UrbanDay")}</p>`);
-      return { rollTable: await findTable(name), name };
+      return { rollTable: await findTable(name), name, place: t(night ? "Wandering.UrbanNight" : "Wandering.UrbanDay") };
     }
     default: {
       const ml = await monsterLevel(state.dungeonLevel);
       rolls.push(ml.roll);
       parts.push(`<p>${t("Wandering.MonsterLevel", { level: ml.level, roll: ml.roll.total })}</p>`);
       const name = wanderingTableName(ml.level, state.dungeonLevel);
-      return { rollTable: await findTable(name), name, fallback: t("Wandering.MonsterLevelShort", { level: ml.level }) };
+      return {
+        rollTable: await findTable(name), name, place: t("Wandering.DungeonPlace", { level: state.dungeonLevel }),
+        fallback: t("Wandering.MonsterLevelShort", { level: ml.level })
+      };
     }
   }
 }
 
-/** Who meets what: monster, surprise, distance, direction. Posts a card and logs it. */
+/** The first plain sentence of the results, e.g. "4 dryad(s) are encountered away from their lair". */
+function headlineOf(lines) {
+  const text = lines.find(line => !line.includes("content-link") && plain(line).length > 3);
+  if (!text) return null;
+  const sentence = plain(text).replace(/\.$/, "");
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+}
+
+/** A monster's link with its portrait. Drag it onto the map to place a token (Foundry imports it). */
+async function monsterChip({ uuid, name }) {
+  const doc = await fromUuid(uuid).catch(() => null);
+  const html = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`@UUID[${uuid}]{${name}}`, { documents: true });
+  const img = doc?.img ? `<img src="${doc.img}" alt="">` : "";
+  return html
+    .replace("content-link", "content-link tcs1e-monster")
+    .replace(/<i\b[^>]*><\/i>/, img)
+    .replace(/data-tooltip="[^"]*"/, `data-tooltip="${t("Wandering.DragTip")}"`);
+}
+
+const shortDistance = text => {
+  const m = plain(text).match(/(\d+)\s*(feet|foot|ft|yards?|yd)/i);
+  return m ? `${m[1]} ${/^y/i.test(m[2]) ? "yd" : "ft"}` : plain(text);
+};
+const shortDirection = text => {
+  const p = plain(text);
+  const m = p.match(/from (\d+ o'clock)/i) ?? p.match(/to the ([a-z-]+)/i);
+  return m ? m[1].replace(/O'Clock/i, "o'clock") : p;
+};
+
+/**
+ * Who meets what. The card leads with a one-line summary, the monsters as draggable links, and
+ * surprise, distance and direction; the rest (sub-tables, full text, dice) is folded under Details.
+ */
 export async function rollEncounter({ quietRolls = [] } = {}) {
   const state = getState();
   const c = DATA.config.compendium;
-  const rolls = [...quietRolls];
-  const parts = [];
-  let summary;
+  const shownRolls = [...quietRolls];
+  const where = [];
+  const details = [];
+  let trace = [];
 
-  const { rollTable, name, overland, fallback } = await encounterTable(state, rolls, parts);
-  let refs = { distance: [], direction: [] };
+  const { rollTable, name, overland, fallback, place } = await encounterTable(state, shownRolls, where);
+  let refs = { distance: [], direction: [], actors: [], trace: [] };
+  let headline;
   if (rollTable instanceof RollTable) {
     const drawn = await drawDeep(rollTable);
     refs = drawn.refs;
-    rolls.push(...drawn.rolls);
-    if (wanderingMode(state.wandering) === "table") parts.push(`<p><strong>${rollTable.name}</strong></p>`);
-    parts.push(`<p>${drawn.lines.join("<br>")}</p>`);
-    // The log gets the gist: the first two lines, cut short
-    const gist = plain(drawn.lines.slice(0, 2).join(" "));
-    summary = gist.length > 140 ? `${gist.slice(0, 137)}…` : gist;
+    trace = refs.trace;
+    headline = headlineOf(drawn.lines) || refs.actors.map(a => a.name).join(", ") || rollTable.name;
+    details.push(`<p>${drawn.lines.join("<br>")}</p>`);
   } else {
-    parts.push(`<p class="tcs1e-warn">${t("Wandering.NoTable", { name })}</p>`);
-    summary = fallback;
+    details.push(`<p class="tcs1e-warn">${t("Wandering.NoTable", { name })}</p>`);
+    headline = fallback ?? t("Wandering.NoTable", { name });
   }
 
   // Surprise first: in a dungeon or town, a surprised party meets the foe closer
   const { partySurprised = 2, monstersSurprised = 2 } = state.ui;
   const [partyDie, monsterDie] = await Promise.all([roll("1d6"), roll("1d6")]);
-  rolls.push(partyDie, monsterDie);
+  shownRolls.push(partyDie, monsterDie);
   const surprised = partyDie.total <= partySurprised;
-  const seg = (die, on) => (die.total <= on ? t("Surprise.Segments", { n: die.total }) : t("Surprise.NotSurprised"));
-  parts.push(`<p>${t("Surprise.Party")}: ${partyDie.total} (${seg(partyDie, partySurprised)}) · ${t("Surprise.Monsters")}: ${monsterDie.total} (${seg(monsterDie, monstersSurprised)})</p>`);
+  const seg = (die, on) => (die.total <= on ? t("Wandering.SurprisedFor", { n: die.total }) : t("Wandering.NotSurprised"));
+  const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Surprise.Party")} ${seg(partyDie, partySurprised)} · ${t("Surprise.Monsters")} ${seg(monsterDie, monstersSurprised)}</li>`];
 
   // Distance: the table the encounter table points at, else the usual one for the mode
   const pick = (list, word) => list.find(tbl => tbl.name.includes(word));
@@ -109,21 +144,41 @@ export async function rollEncounter({ quietRolls = [] } = {}) {
   if (!distanceTable && !overland) distanceTable = await findTable(surprised ? c.distanceIndoorsSurprised : c.distanceIndoors);
   if (distanceTable) {
     const distance = await drawDistance(distanceTable);
-    rolls.push(...distance.rolls);
+    trace.push(...distance.refs.trace);
     refs.direction.push(...distance.refs.direction);
-    const text = distance.yards !== undefined ? t("Wandering.Yards", { n: distance.yards }) : distance.lines.join(" ");
-    if (text) parts.push(`<p>${t("Wandering.Distance")}: ${text}</p>`);
+    const full = distance.yards !== undefined ? t("Wandering.Yards", { n: distance.yards }) : distance.lines.join(" ");
+    if (full) {
+      facts.push(`<li><strong>${t("Wandering.Distance")}</strong> ${distance.yards !== undefined ? `${distance.yards} yd` : shortDistance(full)}</li>`);
+      details.push(`<p>${t("Wandering.Distance")}: ${full}</p>`);
+    }
   }
 
   const directionTable = refs.direction[0] ?? await findTable(overland ? c.directionOverland : c.direction);
   if (directionTable) {
     const direction = await drawDeep(directionTable);
-    rolls.push(...direction.rolls);
-    parts.push(`<p><em>${direction.lines.join(" ")}</em></p>`);
+    trace.push(...direction.refs.trace);
+    const full = direction.lines.join(" ");
+    facts.push(`<li><strong>${t("Wandering.From")}</strong> ${shortDirection(full)}</li>`);
+    details.push(`<p>${full}</p>`);
   }
 
-  await postCard({ title: t("Wandering.Encounter"), body: parts.join(""), rolls, icon: "fa-solid fa-dragon" });
-  await updateState(s => addLog(s, `${t("Wandering.Encounter")}: ${summary ?? "?"}`, { kind: "danger" }));
+  const chips = (await Promise.all(refs.actors.slice(0, 12).map(monsterChip))).join("");
+  const dice = trace.map(r => `<li>${r.name}: ${r.formula} → ${r.total}</li>`).join("");
+  const body = `
+    ${where.length ? `<p class="tcs1e-where">${where.map(plain).join(" · ")}</p>` : ""}
+    <p class="tcs1e-result">${headline}</p>
+    ${chips ? `<div class="tcs1e-monsters">${chips}</div>` : ""}
+    <ul class="tcs1e-facts">${facts.join("")}</ul>
+    <details class="tcs1e-details">
+      <summary>${t("Wandering.Details")}</summary>
+      ${details.join("")}
+      ${dice ? `<ul class="tcs1e-dice">${dice}<li>${t("Surprise.Party")}: d6 → ${partyDie.total} · ${t("Surprise.Monsters")}: d6 → ${monsterDie.total}</li></ul>` : ""}
+    </details>`;
+
+  // Only the check and surprise dice go on the message, so Dice So Nice doesn't throw a dozen hidden table rolls
+  await postCard({ title: t("Wandering.Encounter"), body, rolls: shownRolls, icon: "fa-solid fa-dragon" });
+  const short = headline.length > 100 ? `${headline.slice(0, 97)}…` : headline;
+  await updateState(st => addLog(st, `${t("Wandering.Encounter")} ${short}${place ? ` (${place})` : ""}`, { kind: "danger" }));
 }
 
 /**
