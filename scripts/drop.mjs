@@ -1,6 +1,6 @@
 /* Drag actors from the sidebar (or a compendium) onto the party strip or the party editor. */
 import { t } from "./config.mjs";
-import { baseParty, partySource, serves, setMaster } from "./party.mjs";
+import { baseParty, masterOf, partyActors, partySource, serves, setMaster } from "./party.mjs";
 import { getState, updateState } from "./state.mjs";
 
 /** The world actor in a drop, importing it first if it came from a compendium. */
@@ -22,6 +22,19 @@ export async function addToParty(actor) {
   if (start.includes(actor.id)) return;
   await updateState(state => { state.party = [...new Set([...start, actor.id])]; });
   ui.notifications.info(t("Party.Added", { name: actor.name }));
+}
+
+/** Take a character out of the party; the first change starts from whatever the party is now. */
+export async function removeFromParty(actor) {
+  // Henchmen come with their master, so they can't be removed on their own
+  const master = masterOf(actor);
+  if (master && actor.type === "character" && partyActors().some(member => member.id === master.id)) {
+    return ui.notifications.warn(t("Party.FollowsMaster", { name: actor.name, master: master.name }));
+  }
+  const start = partySource() === "chosen" ? getState().party : baseParty().map(a => a.id);
+  if (!start.includes(actor.id)) return ui.notifications.warn(t("Party.NotInList", { name: actor.name }));
+  await updateState(state => { state.party = start.filter(id => id !== actor.id); });
+  ui.notifications.info(t("Party.Removed", { name: actor.name }));
 }
 
 /** Link an actor to a master: characters become henchmen, anything else an animal or familiar. */

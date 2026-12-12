@@ -4,6 +4,8 @@ import { MODULE, t } from "../config.mjs";
 import { DATA, rowFor, table } from "../data.mjs";
 import { addLog, getState, updateState } from "../state.mjs";
 import { drawDeep, drawDistance, findTable, plain } from "../tables.mjs";
+import { party } from "../party.mjs";
+import { surpriseChances, surpriseRange } from "./encounter.mjs";
 
 const pad = n => String(n).padStart(2, "0");
 
@@ -135,17 +137,23 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   }
 
   // Surprise first: in a dungeon or town, a surprised party meets the foe closer
-  const { partySurprised = 2, monstersSurprised = 2 } = state.ui;
+  // Same conditions as the Surprise panel: light, noise, scouts, alert or stealthy monsters
+  const chances = surpriseChances({ ui: state.ui, lights: state.lights, members: party() });
   const [partyDie, monsterDie] = await Promise.all([roll("1d6"), roll("1d6")]);
   shownRolls.push(partyDie, monsterDie);
-  const surprised = partyDie.total <= partySurprised;
+  const surprised = partyDie.total <= chances.party;
   const seg = (die, on) => (die.total <= on ? t("Wandering.SurprisedFor", { n: die.total }) : t("Wandering.NotSurprised"));
-  const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Surprise.Party")} ${seg(partyDie, partySurprised)} · ${t("Surprise.Monsters")} ${seg(monsterDie, monstersSurprised)}</li>`];
+  const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Surprise.Party")} ${seg(partyDie, chances.party)} · ${t("Surprise.Monsters")} ${seg(monsterDie, chances.monsters)}</li>`];
+  if (chances.notes.length) details.push(`<p>${t("Surprise.Title")}: ${t("Surprise.Now", { party: surpriseRange(chances.party), monsters: surpriseRange(chances.monsters) })} (${chances.notes.join("; ")})</p>`);
 
   // Distance: the table the encounter table points at, else the usual one for the mode
   const pick = (list, word) => list.find(tbl => tbl.name.includes(word));
-  let distanceTable = (surprised && pick(refs.distance, "(Surprised)")) || pick(refs.distance, "(Normal)") || refs.distance[0];
-  if (!distanceTable && !overland) distanceTable = await findTable(surprised ? c.distanceIndoorsSurprised : c.distanceIndoors);
+  let distanceTable = (surprised && pick(refs.distance, "(Surprised)"))
+    || (chances.on.noisy && pick(refs.distance, "(Noisy Party)"))
+    || pick(refs.distance, "(Normal)") || refs.distance[0];
+  if (!distanceTable && !overland) {
+    distanceTable = await findTable(surprised ? c.distanceIndoorsSurprised : chances.on.noisy ? c.distanceIndoorsNoisy : c.distanceIndoors);
+  }
   if (distanceTable) {
     const distance = await drawDistance(distanceTable);
     trace.push(...distance.refs.trace);

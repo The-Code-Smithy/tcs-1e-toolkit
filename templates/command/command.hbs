@@ -26,6 +26,7 @@
         </span>
         {{/if}}
         <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
+        <a class="tcs1e-remove" data-action="removeMember" data-tooltip="TCS1E.Party.Remove"><i class="fa-solid fa-xmark"></i></a>
       </div>
       <figcaption>{{shortName}}</figcaption>
       <div class="tcs1e-hp"><span style="width:{{hpPct}}%"></span><em>{{hp.value}} / {{hp.max}}</em></div>
@@ -119,8 +120,19 @@
         <h3><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h3>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" min="0" max="6" data-field="ui.partySurprised" value="{{state.ui.partySurprised}}"></label>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" min="0" max="6" data-field="ui.monstersSurprised" value="{{state.ui.monstersSurprised}}"></label>
+        <div class="tcs1e-conditions">
+          <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.lightTip"><input type="checkbox" data-field="ui.light" {{checked surprise.on.light}}> {{localize "TCS1E.Surprise.Cond.light"}}
+            {{#if surprise.lightManual}}<a data-action="surpriseAuto" data-key="light" data-tooltip="TCS1E.Surprise.Cond.backToAuto"><i class="fa-solid fa-rotate-left"></i></a>{{else}}<small>{{localize "TCS1E.Surprise.Cond.auto"}}</small>{{/if}}</label>
+          <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.noisyTip"><input type="checkbox" data-field="ui.noisy" {{checked surprise.on.noisy}}> {{localize "TCS1E.Surprise.Cond.noisy"}}</label>
+          <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.scoutTip"><input type="checkbox" data-field="ui.scout" {{checked surprise.on.scout}}> {{localize "TCS1E.Surprise.Cond.scout"}}
+            {{#if surprise.scoutManual}}<a data-action="surpriseAuto" data-key="scout" data-tooltip="TCS1E.Surprise.Cond.backToAuto"><i class="fa-solid fa-rotate-left"></i></a>{{else}}{{#if surprise.auto.scout}}<small>{{localize "TCS1E.Surprise.Cond.allScouts"}}</small>{{/if}}{{/if}}</label>
+          {{#if surprise.on.scout}}<label class="tcs1e-toggle tcs1e-sub"><input type="checkbox" data-field="ui.scoutDoor" {{checked state.ui.scoutDoor}}> {{localize "TCS1E.Surprise.Cond.scoutDoor"}}</label>{{/if}}
+          {{#if surprise.rangers}}<label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.rangerTip"><input type="checkbox" data-field="ui.rangerLead" {{checked state.ui.rangerLead}}> {{localize "TCS1E.Surprise.Cond.ranger" names=surprise.rangers}}</label>{{/if}}
+          <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.alertTip"><input type="checkbox" data-field="ui.monstersAlert" {{checked state.ui.monstersAlert}}> {{localize "TCS1E.Surprise.MonstersAlert"}}</label>
+          <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.Cond.stealthyTip">{{localize "TCS1E.Surprise.Cond.stealthy"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.stealthy" value="{{#if state.ui.stealthy}}{{state.ui.stealthy}}{{/if}}"></label>
+        </div>
+        <p class="tcs1e-surprise-now">{{surprise.now}}</p>
         <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.PartyRollTip">{{localize "TCS1E.Surprise.PartyRoll"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.partyRoll" value="{{#if state.ui.partyRoll}}{{state.ui.partyRoll}}{{/if}}"></label>
-        <label class="tcs1e-toggle"><input type="checkbox" data-field="ui.monstersAlert" {{checked state.ui.monstersAlert}}> {{localize "TCS1E.Surprise.MonstersAlert"}}</label>
         <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Roll"}}</button>
         <p class="tcs1e-hint">{{localize "TCS1E.Surprise.Hint"}}</p>
       </section>

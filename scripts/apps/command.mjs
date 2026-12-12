@@ -2,11 +2,11 @@
 import { advance, clockLabel, undo } from "../clock.mjs";
 import { MODULE, PATH, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
-import { acceptActorDrops } from "../drop.mjs";
+import { acceptActorDrops, removeFromParty } from "../drop.mjs";
 import { party } from "../party.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
-import { reaction, surprise } from "../rules/encounter.mjs";
+import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
 import { eat, rationView } from "../rules/rations.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
@@ -48,7 +48,12 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       editParty: CommandApp.#onEditParty,
       openSheet: (event, target) => game.actors.get(target.dataset.id)?.sheet.render(true),
       clearLog: () => updateState(state => { state.log = []; }),
-      openScreen: () => game.modules.get(MODULE).api.openScreen()
+      openScreen: () => game.modules.get(MODULE).api.openScreen(),
+      removeMember: (event, target) => {
+        const actor = game.actors.get(target.closest("[data-id]")?.dataset.id);
+        return actor ? removeFromParty(actor) : null;
+      },
+      surpriseAuto: (event, target) => updateState(state => { state.ui[target.dataset.key] = "auto"; })
     }
   };
 
@@ -89,6 +94,13 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         overdue: state.sinceRest > restEvery
       },
       rations: rationView(members),
+      surprise: {
+        ...surpriseChances({ ui: state.ui, lights: state.lights, members }),
+        get now() { return t("Surprise.Now", { party: surpriseRange(this.party), monsters: surpriseRange(this.monsters) }); },
+        lightManual: typeof state.ui.light === "boolean",
+        scoutManual: typeof state.ui.scout === "boolean",
+        rangers: members.filter(m => m.classes.some(cls => cls.key === "ranger")).map(m => m.shortName).join(", ")
+      },
       wandering: {
         ...wandering,
         nextCheck,
@@ -236,12 +248,16 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSurprise() {
     const partyRoll = Number(this.#ui("partyRoll")) || 0;
+    const state = getState();
+    const members = party();
+    const chances = surpriseChances({ ui: state.ui, lights: state.lights, members });
     await surprise({
-      members: party(),
-      partyChance: this.#ui("partySurprised") || 2,
-      monsterChance: this.#ui("monstersSurprised") || 2,
-      monstersAlert: !!this.#ui("monstersAlert"),
-      partyRoll
+      members,
+      partyChance: chances.party,
+      monsterChance: chances.monsters,
+      monstersAlert: chances.on.alert,
+      partyRoll,
+      notes: chances.notes
     });
     // A typed roll is used once
     if (partyRoll) await updateState(state => { state.ui.partyRoll = 0; });

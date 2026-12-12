@@ -127,6 +127,42 @@
     ],
     "directionOverland": "Encounter Direction - Overland",
     "distanceIndoors": "Encounter Distance: Indoors/Dungeon (Normal)",
-    "distanceIndoorsSurprised": "Encounter Distance: Indoors/Dungeon (Surprised)"
+    "distanceIndoorsSurprised": "Encounter Distance: Indoors/Dungeon (Surprised)",
+    "distanceIndoorsNoisy": "Encounter Distance: Indoors/Dungeon (Noisy Party)"
+  },
+  "surprise": {
+    "base": 2,
+    "_note": "Each side rolls its own d6 and is surprised on 1 to its chance. '=n' sets a chance, '+n'/'-n' shifts it; sets apply first, in this order, then shifts. Chances stay between 0 and 6.",
+    "conditions": {
+      "ranger": {
+        "monsters": "=3",
+        "_source": "OSRIC, Ranger: surprises others 3 in 6 (when the ranger leads or scouts: the GM's call)"
+      },
+      "scout": {
+        "monsters": "=4",
+        "_source": "OSRIC, Elves and Halflings: 4 in 6 to surprise when alone, or more than 90 ft ahead, in non-metal armour, or in a party of only elves and halflings"
+      },
+      "scoutDoor": {
+        "monsters": "=2",
+        "_source": "OSRIC, Elves and Halflings: drops to 2 in 6 if a door must be opened"
+      },
+      "noisy": {
+        "monsters": "=0",
+        "_source": "OSRIC, Searching the Dungeon: noise (such as forcing a door) leaves no chance of surprising what is beyond"
+      },
+      "alert": {
+        "monsters": "=0",
+        "_source": "OSRIC, Combat: some monsters cannot be surprised"
+      },
+      "light": {
+        "party": "+1",
+        "monsters": "-1",
+        "_source": "OSRIC, Light and Vision: if the party's light is visible the GM adjusts surprise; +1 / -1 is this table's ruling"
+      }
+    },
+    "scoutRaces": [
+      "elf",
+      "halfling"
+    ]
   }
 }

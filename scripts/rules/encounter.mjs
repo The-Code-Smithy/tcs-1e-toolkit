@@ -1,11 +1,13 @@
 /* Reactions, morale, surprise and turning undead. Each rolls, posts a card, logs, and returns the result. */
 import { postCard, roll } from "../chat.mjs";
 import { t } from "../config.mjs";
-import { rowFor, table } from "../data.mjs";
+import { DATA, rowFor, table } from "../data.mjs";
 import { describe } from "../party.mjs";
 import { addLog, updateState } from "../state.mjs";
 
 const signed = n => (n > 0 ? `+${n}` : `${n}`);
+/** "1-3", or "never" when a side can't be surprised. */
+export const surpriseRange = n => (n > 0 ? `1-${n}` : t("Surprise.Never"));
 const logLine = (text, kind) => updateState(state => addLog(state, text, { kind }));
 
 /**
@@ -58,6 +60,58 @@ export async function morale({ hd = 1, adjust = 0, counts = {}, label = "" } = {
   return { score, total, passed, failure };
 }
 
+/**
+ * Surprise chances after conditions. Each side is surprised on a d6 roll of 1 to its chance.
+ * Conditions come from data/config.json (surprise.conditions): "=n" sets a chance, "+n"/"-n"
+ * shifts it; sets apply first, in the data's order, then shifts. A stealthy monster sets the
+ * party's chance directly. Light and an elf/halfling scout follow the dashboard unless the GM
+ * has ticked them by hand ("auto").
+ * @param {object} args
+ * @param {object} args.ui         state.ui
+ * @param {object[]} args.lights   state.lights
+ * @param {object[]} args.members  From describe()
+ * @returns {{ party: number, monsters: number, on: object, auto: object, notes: string[] }}
+ */
+export function surpriseChances({ ui, lights = [], members = [] }) {
+  const config = DATA.config.surprise;
+  const lightBurning = lights.some(light => light.lit && light.turnsLeft > 0);
+  const allScouts = members.length > 0 && members.every(m => config.scoutRaces.includes(m.raceKey));
+  const auto = { light: lightBurning, scout: allScouts };
+  const pick = (key, fallback) => (ui[key] === "auto" || ui[key] === undefined ? fallback : !!ui[key]);
+  const on = {
+    ranger: !!ui.rangerLead,
+    scout: pick("scout", auto.scout),
+    scoutDoor: !!ui.scoutDoor,
+    noisy: !!ui.noisy,
+    alert: !!ui.monstersAlert,
+    light: pick("light", auto.light)
+  };
+  if (!on.scout) on.scoutDoor = false;
+
+  const chance = { party: Number(ui.partySurprised ?? config.base), monsters: Number(ui.monstersSurprised ?? config.base) };
+  const notes = [];
+  if (ui.stealthy > 0) {
+    chance.party = Number(ui.stealthy);
+    notes.push(t("Surprise.Cond.stealthyNote", { n: ui.stealthy }));
+  }
+  const entries = Object.entries(config.conditions).filter(([key]) => on[key]);
+  for (const pass of ["=", "shift"]) {
+    for (const [key, effect] of entries) {
+      for (const side of ["party", "monsters"]) {
+        const rule = effect[side];
+        if (!rule) continue;
+        const isSet = rule.startsWith("=");
+        if ((pass === "=") !== isSet) continue;
+        chance[side] = isSet ? Number(rule.slice(1)) : chance[side] + Number(rule);
+      }
+    }
+  }
+  notes.push(...entries.map(([key]) => t(`Surprise.Cond.${key}Note`)));
+  chance.party = Math.clamp(chance.party, 0, 6);
+  chance.monsters = Math.clamp(chance.monsters, 0, 6);
+  return { ...chance, on, auto, notes };
+}
+
 /** Segments of surprise: a roll at or under the chance surprises for that many segments. */
 const segmentsFor = (die, chance) => (die <= chance ? die : 0);
 
@@ -69,13 +123,15 @@ const segmentsFor = (die, chance) => (die <= chance ? die : 0);
  * @param {number} [args.monsterChance]  Monsters are surprised on this or less (default 2)
  * @param {boolean} [args.monstersAlert] Monsters were warned and don't roll
  * @param {number} [args.partyRoll]      The players rolled their own d6: use it instead of rolling
+ * @param {string[]} [args.notes]        Conditions behind the chances, shown on the card
  */
-export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0 }) {
+export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0, notes = [] }) {
   const manual = partyRoll >= 1 && partyRoll <= 6;
   const [partyDie, monsterDie] = await Promise.all([manual ? roll(String(partyRoll)) : roll("1d6"), roll("1d6")]);
   const monsterSeg = monstersAlert ? 0 : segmentsFor(monsterDie.total, monsterChance);
   const people = members.map(member => {
-    const chance = Math.min(partyChance, member.surprisedOn);
+    // A ranger is one better than everyone else (1 in 6 when the rest are 2 in 6), whatever the conditions
+    const chance = Math.max(0, partyChance - (DATA.config.surprise.base - member.surprisedOn));
     const base = segmentsFor(partyDie.total, chance);
     const dex = member.dex?.surprise ?? 0;
     // Dexterity can shorten surprise, or lengthen it, but never create it
@@ -88,8 +144,9 @@ export async function surprise({ members, partyChance = 2, monsterChance = 2, mo
   const edge = monsterSeg > partySeg
     ? t("Surprise.PartyActs", { n: monsterSeg - partySeg })
     : partySeg > monsterSeg ? t("Surprise.MonstersAct", { n: partySeg - monsterSeg }) : t("Surprise.Even");
-  const body = `<p>${t("Surprise.Party")}: ${partyDie.total}${manual ? ` ${t("Surprise.TheirRoll")}` : ""} (1-${partyChance}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (1-${monsterChance}), ${segText(monsterSeg)}`}</p>
-    <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>`;
+  const body = `<p>${t("Surprise.Party")}: ${partyDie.total}${manual ? ` ${t("Surprise.TheirRoll")}` : ""} (${surpriseRange(partyChance)}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (${surpriseRange(monsterChance)}), ${segText(monsterSeg)}`}</p>
+    <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>
+    ${notes.length ? `<p class="tcs1e-hint">${notes.join(" · ")}</p>` : ""}`;
   await postCard({ title: t("Surprise.Title"), body, rolls: [...(manual ? [] : [partyDie]), ...(monstersAlert ? [] : [monsterDie])], icon: "fa-solid fa-bolt" });
   await logLine(`${t("Surprise.Title")}: ${edge}`);
   return { partyDie, monsterDie, people, monsterSeg, edge };
