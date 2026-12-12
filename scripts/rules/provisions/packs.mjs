@@ -65,12 +65,18 @@ async function openIntoMeals(item, pack) {
   const stack = actor.items.find(other => other.id !== item.id && other.name === name && !packOf(other)
     && round2(Number(other.system.weight) || 0) === weight);
   if (stack) {
+    // Delete the pack first: if the game is open twice as the GM, only one copy's delete succeeds,
+    // so the meals are added once
+    try {
+      await item.delete();
+    } catch {
+      return;
+    }
     await stack.update({
       "system.quantity": quantity(stack) + meals,
       [`flags.${MODULE}.batches`]: [...batchesOf(stack), freshBatch(meals)],
       [`flags.${MODULE}.food`]: true
     });
-    await item.delete();
   } else {
     await item.update({
       name,

@@ -37,7 +37,20 @@ export function batchesOf(item, now = game.time.worldTime) {
     known -= take;
     if (!batches[0].n) batches.shift();
   }
-  return batches;
+  return mergeSameBatches(batches);
+}
+
+/** Batches packed at the same moment and in the same state are one batch. */
+function mergeSameBatches(batches) {
+  const merged = [];
+  for (const batch of batches) {
+    const same = merged.find(b => b.t === batch.t && b.state === batch.state);
+    if (same) {
+      same.n += batch.n;
+      same.checked = Math.max(same.checked ?? 0, batch.checked ?? 0);
+    } else merged.push(batch);
+  }
+  return merged;
 }
 
 /** Item update data that saves a stack's quantity and batches together. */

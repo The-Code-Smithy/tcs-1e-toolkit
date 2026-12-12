@@ -184,7 +184,8 @@
     "waterPattern": "\\bwater ?skin",
     "packSources": {
       "_note": "Locked compendium items that open into meals when a character gets them, by compendium ID",
-      "Compendium.osric-compendium.items.Item.URMW0NcV8ShvRo2d": { "meals": 3, "as": "Rations (Standard)" }
+      "Compendium.osric-compendium.items.Item.URMW0NcV8ShvRo2d": { "meals": 3, "as": "Rations (Standard)" },
+      "Compendium.osric-compendium.items.Item.gAfKEhQdbl78my2V": { "meals": 3, "as": "Rations (Trail)" }
     },
     "raceWater": {
       "elf": 0.75,
@@ -200,7 +201,7 @@
         "dailyChance": 10
       },
       "iron": {
-        "match": "\\biron",
+        "match": "\\b(iron|trail)",
         "keepsDays": 90,
         "dailyChance": 5
       }
