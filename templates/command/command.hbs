@@ -57,24 +57,47 @@
       {{!-- Wandering monsters --}}
       <section class="tcs1e-panel">
         <h3><i class="fa-solid fa-dragon"></i> {{localize "TCS1E.Wandering.Title"}}</h3>
-        <label class="tcs1e-row">{{localize "TCS1E.Wandering.Source"}}
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.Where"}}
+          <select data-field="wandering.mode">
+            {{#each wandering.modes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        {{#if wandering.dungeon}}
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.DungeonLevel"}} <input type="number" min="1" max="20" data-field="dungeonLevel" value="{{wandering.dungeonLevel}}"></label>
+        {{/if}}
+        {{#if wandering.wilderness}}
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
+          <select data-field="wandering.terrain">
+            {{#each wandering.terrains}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+          </select>
+        </label>
+        {{/if}}
+        {{#if wandering.urban}}
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.TimeOfDay"}}
+          <select data-field="wandering.urbanTime">
+            {{#each wandering.urbanTimes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        {{/if}}
+        {{#if wandering.table}}
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.WorldTable"}}
           <select data-field="wandering.tableUuid">
-            <option value="" {{#unless wandering.tableUuid}}selected{{/unless}}>{{localize "TCS1E.Wandering.Matrix"}}</option>
+            <option value="">—</option>
             {{#each wandering.tables}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
           </select>
         </label>
-        {{#unless wandering.tableUuid}}
-        <label class="tcs1e-row">{{localize "TCS1E.Wandering.DungeonLevel"}} <input type="number" min="1" max="20" data-field="dungeonLevel" value="{{wandering.dungeonLevel}}"></label>
+        {{else}}
         {{#unless wandering.osric}}<p class="tcs1e-warn">{{localize "TCS1E.Wandering.NeedOsric"}}</p>{{/unless}}
-        {{/unless}}
+        {{/if}}
         <div class="tcs1e-row tcs1e-inline">
           <input type="number" min="0" data-field="wandering.chance" value="{{wandering.chance}}">
           <span>{{localize "TCS1E.Wandering.In"}}</span>
           <input type="number" min="2" data-field="wandering.die" value="{{wandering.die}}">
           <span>{{localize "TCS1E.Wandering.Every"}}</span>
           <input type="number" min="0" data-field="wandering.every" value="{{wandering.every}}">
-          <span>{{localize "TCS1E.Wandering.Turns"}}</span>
+          <span>{{localize "TCS1E.Wandering.Turns"}}{{#if wandering.everyHours}} ({{wandering.everyHours}} h){{/if}}</span>
         </div>
+        <p class="tcs1e-hint">{{wandering.rule}}</p>
         <label class="tcs1e-toggle"><input type="checkbox" data-field="wandering.auto" {{checked wandering.auto}}> {{localize "TCS1E.Wandering.Auto"}}{{#if wandering.nextCheck}} · {{localize "TCS1E.Wandering.Next" n=wandering.nextCheck}}{{/if}}</label>
         <div class="tcs1e-buttons">
           <button type="button" data-action="wanderingCheck"><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Wandering.CheckNow"}}</button>

@@ -92,8 +92,6 @@
     },
     "Wandering": {
       "Title": "Wandering Monsters",
-      "Source": "Table",
-      "Matrix": "OSRIC dungeon tables",
       "DungeonLevel": "Dungeon level",
       "NeedOsric": "Needs the OSRIC Compendium module for its roll tables.",
       "In": "in",
@@ -109,7 +107,33 @@
       "QuietLog": "Turn {turn}: quiet.",
       "MonsterLevel": "Monster level {level} (d12: {roll})",
       "MonsterLevelShort": "a level {level} monster",
-      "NoTable": "Couldn't find the table \"{name}\"."
+      "NoTable": "Couldn't find the table \"{name}\".",
+      "Where": "Where",
+      "Mode": {
+        "dungeon": "Dungeon (OSRIC)",
+        "wilderness": "Wilderness (OSRIC)",
+        "urban": "Town or city (OSRIC)",
+        "table": "A table in this world"
+      },
+      "Rule": {
+        "dungeon": "OSRIC: 1 in 6 every third turn. Monster level comes from the dungeon level.",
+        "wilderness": "OSRIC: 1 in 12, twice by day and once at night (every 8 hours here). Use the hex's main terrain.",
+        "urban": "OSRIC: check every three turns; the chance is up to you.",
+        "table": "Rolls the chosen table from your world's Rollable Tables."
+      },
+      "Terrain": "Terrain",
+      "TimeOfDay": "Time of day",
+      "Time": {
+        "auto": "From the clock (now {now})",
+        "day": "Day",
+        "night": "Night"
+      },
+      "WorldTable": "Table",
+      "WildernessHeading": "Wilderness: {terrain}",
+      "UrbanDay": "Town, by day",
+      "UrbanNight": "Town, by night",
+      "Distance": "Distance",
+      "Yards": "{n} yards, less any distance lost to surprise"
     },
     "Reaction": {
       "Title": "Encounter Reaction",

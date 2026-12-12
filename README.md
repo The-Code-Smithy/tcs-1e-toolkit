@@ -16,7 +16,7 @@ Open it from the token controls (rook icon) or with **Shift+C**.
 | Clock | Advance 1 turn (**Shift+T**), 1 hour or 1 day. Moves the world clock. Undo restores the last advance. |
 | Party | Portraits with move, HP and AC from ARS. Click one to open the sheet. The **Party** tile picks who is in the party (default: the ARS Party Tracker) and links companions: henchmen travel with their master, and animals and familiars ride on their master's portrait. Links use the ARS Party Tracker's own companion and henchman flags, so both stay in step. Drag actors from the sidebar or a compendium onto the strip to add them, or onto a portrait to link them to that character. |
 | Rest & Rations | Turns since rest (OSRIC: 1 in 6). Rations counted from inventory; Eat takes one from each character. |
-| Wandering Monsters | OSRIC 1 in 6 every 3rd turn, checked as turns pass. Uses the OSRIC dungeon matrix (d12 for monster level, then the compendium table) or any world roll table. Also rolls direction and surprise. |
+| Wandering Monsters | Checked as turns pass. Dungeon: OSRIC matrix by dungeon level (1 in 6 every 3rd turn). Wilderness: the OSRIC table for the terrain (1 in 12 every 8 hours). Town: OSRIC day or night tables by the clock. Or any world roll table. OSRIC tables roll straight from the compendium; nothing is imported. Cards show monsters as links to their OSRIC actors, plus surprise, distance and direction. |
 | Encounter Reaction | d% + the speaker's Cha reaction bonus + a situational modifier. |
 | Surprise | d6 per side, with Dexterity and rangers applied to each character. |
 | Movement | Party rate per turn (slowest member), familiar-area and combat rates. |

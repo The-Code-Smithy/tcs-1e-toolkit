@@ -5,14 +5,14 @@ import { DATA } from "./data.mjs";
 const LOG_LIMIT = 60;
 
 function defaults() {
-  const { wandering } = DATA.config;
+  const wandering = DATA.config.wandering.dungeon;
   return {
     turn: 0,
     sinceRest: 0,
     dungeonLevel: 1,
     wandering: {
-      source: "matrix", tableUuid: "", chance: wandering.chance, die: wandering.die,
-      every: wandering.every, auto: true
+      mode: "dungeon", terrain: "Forest", urbanTime: "auto", tableUuid: "",
+      chance: wandering.chance, die: wandering.die, every: wandering.every, auto: true
     },
     lights: [],
     party: [],

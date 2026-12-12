@@ -9,7 +9,7 @@ import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, tra
 import { reaction, surprise } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
 import { eat, rationView } from "../rules/rations.mjs";
-import { check, rollEncounter } from "../rules/wandering.mjs";
+import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
 import { getState, updateState } from "../state.mjs";
 import { osricAvailable } from "../tables.mjs";
 
@@ -74,6 +74,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const restEvery = DATA.config.rest.every;
     const wandering = state.wandering;
     const nextCheck = wandering.every > 0 ? wandering.every - (state.turn % wandering.every) : null;
+    const mode = wanderingMode(wandering);
+    const option = (value, label) => ({ value, label, selected: value === mode });
 
     return {
       clock: clockLabel(),
@@ -92,7 +94,28 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         nextCheck,
         dungeonLevel: state.dungeonLevel,
         osric: osricAvailable(),
-        tables: game.tables.map(tbl => ({ uuid: tbl.uuid, name: tbl.name, selected: tbl.uuid === wandering.tableUuid }))
+        mode,
+        [mode]: true,
+        modes: [
+          option("dungeon", t("Wandering.Mode.dungeon")),
+          option("wilderness", t("Wandering.Mode.wilderness")),
+          option("urban", t("Wandering.Mode.urban")),
+          option("table", t("Wandering.Mode.table"))
+        ],
+        rule: t(`Wandering.Rule.${mode}`),
+        everyHours: wandering.every >= 6 && wandering.every % 6 === 0 ? wandering.every / 6 : null,
+        terrains: DATA.config.compendium.terrains.map(name => ({ name, selected: name === wandering.terrain })),
+        urbanTimes: ["auto", "day", "night"].map(value => ({
+          value,
+          selected: value === (wandering.urbanTime ?? "auto"),
+          label: value === "auto"
+            ? t("Wandering.Time.auto", { now: t(isNight({ urbanTime: "auto" }) ? "Wandering.Time.night" : "Wandering.Time.day").toLowerCase() })
+            : t(`Wandering.Time.${value}`)
+        })),
+        // Only world tables are listed here; the OSRIC tables are rolled straight from the compendium
+        tables: game.tables.contents
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(tbl => ({ uuid: tbl.uuid, name: tbl.name, selected: tbl.uuid === wandering.tableUuid }))
       },
       movement: {
         party: slowest?.moveFeet ?? 0,
@@ -153,7 +176,9 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         : input.value;
     updateState(state => {
       foundry.utils.setProperty(state, field, value);
-      if (field === "wandering.tableUuid") state.wandering.source = value ? "table" : "matrix";
+      // Each place has its own OSRIC check rate; switching resets chance, die and interval to it
+      if (field === "wandering.mode") Object.assign(state.wandering, foundry.utils.deepClone(DATA.config.wandering[value] ?? {}));
+      delete state.wandering._source;
     });
   }
 

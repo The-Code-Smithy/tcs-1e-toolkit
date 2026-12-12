@@ -1,12 +1,34 @@
 {
   "_note": "Tunable values the module reads at runtime. Rule values cite OSRIC; token light values are display choices.",
   "turnSeconds": 600,
-  "rest": { "every": 6, "_source": "OSRIC, Searching the Dungeon: 1 turn in every 6" },
+  "rest": {
+    "every": 6,
+    "_source": "OSRIC, Searching the Dungeon: 1 turn in every 6"
+  },
   "wandering": {
-    "chance": 1,
-    "die": 6,
-    "every": 3,
-    "_source": "OSRIC, Searching the Dungeon: every 3rd turn, 1 in 6"
+    "dungeon": {
+      "chance": 1,
+      "die": 6,
+      "every": 3,
+      "_source": "OSRIC, Searching the Dungeon: every 3rd turn, 1 in 6"
+    },
+    "wilderness": {
+      "chance": 1,
+      "die": 12,
+      "every": 48,
+      "_source": "OSRIC, Exploring the Wilderness: two checks by day and one at night, 1 in 12 each (here one every 8 hours)"
+    },
+    "urban": {
+      "chance": 1,
+      "die": 6,
+      "every": 3,
+      "_source": "OSRIC, Random Urban Encounters: every three turns; the chance is the GM's (1 in 6 here)"
+    },
+    "table": {
+      "chance": 1,
+      "die": 6,
+      "every": 3
+    }
   },
   "lights": {
     "torch": {
@@ -54,7 +76,10 @@
     }
   },
   "compendium": {
-    "rollTables": ["osric-compendium.rolltables-gm", "osric-compendium.rolltables"],
+    "rollTables": [
+      "osric-compendium.rolltables-gm",
+      "osric-compendium.rolltables"
+    ],
     "wandering": "Monster Level {monster} (Dungeon Level {dungeon})",
     "wanderingDeepest": 16,
     "direction": "Encounter Direction - Indoors/Dungeon",
@@ -68,6 +93,40 @@
       "personal": "Dungeon Dressing - Personal and Miscellaneous",
       "religious": "Dungeon Dressing - Religious"
     },
-    "fullRoom": ["air", "odour", "noise", "general", "furnishing"]
+    "fullRoom": [
+      "air",
+      "odour",
+      "noise",
+      "general",
+      "furnishing"
+    ],
+    "wilderness": "Wilderness Encounters - {terrain}",
+    "terrains": [
+      "Aquatic",
+      "Arctic",
+      "Desert",
+      "Forest",
+      "Graveyard",
+      "Hills",
+      "Jungle",
+      "Lost World",
+      "Marine",
+      "Mountains",
+      "Plains",
+      "Rural",
+      "Tundra",
+      "Wetlands"
+    ],
+    "urban": {
+      "day": "Urban Encounters - Daytime",
+      "night": "Urban Encounters - Nighttime"
+    },
+    "dayHours": [
+      6,
+      18
+    ],
+    "directionOverland": "Encounter Direction - Overland",
+    "distanceIndoors": "Encounter Distance: Indoors/Dungeon (Normal)",
+    "distanceIndoorsSurprised": "Encounter Distance: Indoors/Dungeon (Surprised)"
   }
 }
