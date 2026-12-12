@@ -56,7 +56,14 @@
       "AddCompanion": "Add animal or familiar…",
       "RemoveCompanion": "Remove companion",
       "Done": "Done",
-      "Follows": "Travels with {name}"
+      "Follows": "Travels with {name}",
+      "DropHint": "Drag an actor from the sidebar here to add them, or onto a character's row to make them that character's henchman, animal or familiar.",
+      "DropOnMaster": "{name} isn't a character. Drop them on a character's portrait to make them an animal or familiar.",
+      "Added": "{name} joined the party.",
+      "Imported": "Imported {name} from the compendium.",
+      "Loop": "{name} can't work for {master}: {master} already works for {name}.",
+      "NowWorksFor": "{name} now works for {master}.",
+      "NowWith": "{name} now travels with {master}."
     },
     "Clock": {
       "Turn": "Turn",

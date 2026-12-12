@@ -2,6 +2,7 @@
 import { advance, clockLabel, undo } from "../clock.mjs";
 import { MODULE, PATH, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
+import { acceptActorDrops } from "../drop.mjs";
 import { party } from "../party.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
@@ -137,6 +138,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const input of this.element.querySelectorAll("[data-field]")) {
       input.addEventListener("change", event => this.#onField(event));
     }
+    // Drop an actor on a portrait to link it to that character, or anywhere else on the strip to add it
+    acceptActorDrops(this.element.querySelector(".tcs1e-party"), {
+      masterSelector: ".tcs1e-member",
+      after: () => CommandApp.partyEditor?.rendered && CommandApp.partyEditor.render()
+    });
   }
 
   #onField(event) {

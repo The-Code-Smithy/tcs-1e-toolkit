@@ -195,3 +195,7 @@
 .tcs1e-panel .tcs1e-table { table-layout: fixed; }
 .tcs1e-panel .tcs1e-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tcs1e-panel .tcs1e-table .tcs1e-meter { width: 40px; }
+
+/* Drag-and-drop targets */
+.tcs1e .tcs1e-drop-target { outline: 2px dashed var(--tcs-accent); outline-offset: -2px; background-color: rgba(69, 184, 232, 0.08); }
+.tcs1e-member.tcs1e-drop-target { outline-offset: 2px; border-radius: 6px; }

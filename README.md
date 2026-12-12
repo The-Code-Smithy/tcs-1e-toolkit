@@ -14,7 +14,7 @@ Open it from the token controls (rook icon) or with **Shift+C**.
 | Panel | What it does |
 |---|---|
 | Clock | Advance 1 turn (**Shift+T**), 1 hour or 1 day. Moves the world clock. Undo restores the last advance. |
-| Party | Portraits with move, HP and AC from ARS. Click one to open the sheet. The **Party** tile picks who is in the party (default: the ARS Party Tracker) and links companions: henchmen travel with their master, and animals and familiars ride on their master's portrait. Links use the ARS Party Tracker's own companion and henchman flags, so both stay in step. |
+| Party | Portraits with move, HP and AC from ARS. Click one to open the sheet. The **Party** tile picks who is in the party (default: the ARS Party Tracker) and links companions: henchmen travel with their master, and animals and familiars ride on their master's portrait. Links use the ARS Party Tracker's own companion and henchman flags, so both stay in step. Drag actors from the sidebar or a compendium onto the strip to add them, or onto a portrait to link them to that character. |
 | Rest & Rations | Turns since rest (OSRIC: 1 in 6). Rations counted from inventory; Eat takes one from each character. |
 | Wandering Monsters | OSRIC 1 in 6 every 3rd turn, checked as turns pass. Uses the OSRIC dungeon matrix (d12 for monster level, then the compendium table) or any world roll table. Also rolls direction and surprise. |
 | Encounter Reaction | d% + the speaker's Cha reaction bonus + a situational modifier. |

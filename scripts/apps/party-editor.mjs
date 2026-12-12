@@ -1,5 +1,6 @@
 /* Choose the party and link henchmen, animals and familiars to their masters. */
 import { MODULE, PATH, t } from "../config.mjs";
+import { acceptActorDrops } from "../drop.mjs";
 import { baseParty, companionsOf, masterOf, partyActors, partySource, serves, setMaster } from "../party.mjs";
 import { getState, updateState } from "../state.mjs";
 
@@ -85,6 +86,12 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#applySearch();
     });
     this.#applySearch();
+
+    // Drop an actor on a row to link it to that character, or anywhere else to add it to the party
+    acceptActorDrops(html.querySelector(".tcs1e-party-editor-body"), {
+      masterSelector: ".tcs1e-party-row",
+      after: () => this.render()
+    });
 
     for (const box of html.querySelectorAll("input[name=inParty]")) {
       box.addEventListener("change", event => this.#onToggle(event.target));

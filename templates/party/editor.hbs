@@ -1,6 +1,7 @@
 <div class="tcs1e-party-editor-body">
   <div class="tcs1e-party-top">
     <input type="search" name="search" value="{{search}}" placeholder="{{localize 'TCS1E.Party.Search'}}" autocomplete="off">
+    <p class="tcs1e-hint"><i class="fa-solid fa-hand-pointer"></i> {{localize "TCS1E.Party.DropHint"}}</p>
     <p class="tcs1e-hint">
       {{#if usingDefault}}{{localize "TCS1E.Party.UsingDefault" source=sourceLabel}}{{else}}{{localize "TCS1E.Party.UsingChosen"}}
       <a data-action="useDefault">{{localize "TCS1E.Party.UseDefault"}}</a>{{/if}}
