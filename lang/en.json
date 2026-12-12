@@ -34,11 +34,29 @@
       "RollD100": "Roll d100"
     },
     "Party": {
-      "Empty": "No party yet. Use the gear to choose one, or put player characters on the scene.",
-      "Choose": "Choose the party",
-      "ChooseHint": "Tick who is in the party. Leave everyone unticked to use the player characters on the current scene.",
-      "Save": "Save",
-      "NoPlayer": "no player"
+      "Empty": "No party yet. Click Party to choose one, or add members to the ARS Party Tracker.",
+      "Choose": "Party and companions",
+      "Edit": "Party",
+      "Search": "Search characters and companions…",
+      "UsingDefault": "The party is {source}. Changing a tick makes it your own list.",
+      "UsingChosen": "Only the ticked characters are in the party.",
+      "UseDefault": "Clear and use the default",
+      "Source": {
+        "tracker": "the ARS Party Tracker",
+        "scene": "the player characters on this scene",
+        "all": "every player character",
+        "chosen": "your choice"
+      },
+      "InParty": "In the party",
+      "Player": "player",
+      "NoPlayer": "no player",
+      "Henchman": "henchman",
+      "HenchmanOf": "Henchman of {name}",
+      "WorksFor": "Works for",
+      "AddCompanion": "Add animal or familiar…",
+      "RemoveCompanion": "Remove companion",
+      "Done": "Done",
+      "Follows": "Travels with {name}"
     },
     "Clock": {
       "Turn": "Turn",

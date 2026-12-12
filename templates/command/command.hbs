@@ -16,10 +16,15 @@
 
   {{!-- Party strip --}}
   <section class="tcs1e-party">
-    <a class="tcs1e-party-edit" data-action="editParty" data-tooltip="TCS1E.Party.Choose"><i class="fa-solid fa-users-gear"></i></a>
     {{#each members}}
-    <figure class="tcs1e-member" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}">
+    <figure class="tcs1e-member{{#if henchman}} tcs1e-henchman{{/if}}" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}{{#if master}}<br>{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}{{/if}}">
       <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
+        {{#if henchman}}<span class="tcs1e-badge"><i class="fa-solid fa-user-check"></i></span>{{/if}}
+        {{#if pets.length}}
+        <span class="tcs1e-pets">
+          {{#each pets}}<img class="tone-{{hpTone}}" src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}: {{hpLabel}} hp">{{/each}}
+        </span>
+        {{/if}}
         <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
       </div>
       <figcaption>{{shortName}}</figcaption>
@@ -29,6 +34,9 @@
     {{else}}
     <p class="tcs1e-empty">{{localize "TCS1E.Party.Empty"}}</p>
     {{/each}}
+    <button type="button" class="tcs1e-party-edit" data-action="editParty">
+      <i class="fa-solid fa-users-gear"></i><span>{{localize "TCS1E.Party.Edit"}}</span>
+    </button>
   </section>
 
   <div class="tcs1e-body">

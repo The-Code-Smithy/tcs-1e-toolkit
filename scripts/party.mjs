@@ -1,4 +1,4 @@
-/* What the dashboard needs to know about each party member, read from ARS. Reads only. */
+/* What the dashboard needs to know about each party member, read from ARS. */
 import { DATA, rowFor } from "./data.mjs";
 import { getState } from "./state.mjs";
 
@@ -10,13 +10,103 @@ const num = value => {
 
 const isPC = actor => actor?.type === "character" && actor.hasPlayerOwner;
 
-/** Party actors: the GM's chosen list, else player characters on the scene, else every player character. */
+/*
+ * Companions and henchmen use the ARS Party Tracker's own flags, so both tools agree:
+ * flags.world.companions on the master is [{id, uuid, name}], and flags.world.henchman
+ * marks a henchman (ARS halves their share of party XP).
+ */
+const companionList = actor => actor?.getFlag?.("world", "companions") ?? [];
+
+/** The actors linked to this one as companions. */
+export function companionsOf(actor) {
+  return companionList(actor).map(entry => game.actors.get(entry.id)).filter(Boolean);
+}
+
+/** The actor this one is a companion of, or null. If copies of a character both list it, prefer the player's. */
+export function masterOf(actor) {
+  if (!actor) return null;
+  const masters = game.actors.filter(other => other.id !== actor.id && companionList(other).some(entry => entry.id === actor.id));
+  return masters.find(other => other.hasPlayerOwner) ?? masters[0] ?? null;
+}
+
+/** Make `actor` work for `master` (null to release them). Character companions are marked as henchmen. */
+export async function setMaster(actor, master) {
+  for (const other of game.actors) {
+    const list = companionList(other);
+    if (other.id !== master?.id && list.some(entry => entry.id === actor.id)) {
+      await other.setFlag("world", "companions", list.filter(entry => entry.id !== actor.id));
+    }
+  }
+  if (master && master.id !== actor.id) {
+    const list = companionList(master);
+    if (!list.some(entry => entry.id === actor.id)) {
+      await master.setFlag("world", "companions", [...list, { id: actor.id, uuid: actor.uuid, name: actor.name }]);
+    }
+  }
+  if (actor.type === "character") await actor.setFlag("world", "henchman", !!master);
+}
+
+/** True if `actor` is `other`, or serves them somewhere up the chain. */
+export function serves(actor, other) {
+  const seen = new Set();
+  for (let current = actor; current && !seen.has(current.id); current = masterOf(current)) {
+    if (current.id === other.id) return true;
+    seen.add(current.id);
+  }
+  return false;
+}
+
+/** Members of the ARS Party Tracker, if it has any. */
+function arsPartyMembers() {
+  try {
+    return (game.settings.get("ars", "partyMembers") ?? []).map(entry => game.actors.get(entry.id)).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** Where the party comes from when the GM hasn't chosen one. */
+export function partySource() {
+  if (getState().party.some(id => game.actors.has(id))) return "chosen";
+  if (arsPartyMembers().length) return "tracker";
+  if ((canvas.scene?.tokens ?? []).some(token => isPC(token.actor))) return "scene";
+  return "all";
+}
+
+/** The party before henchmen join: the chosen list or the default source. */
+export function baseParty() {
+  switch (partySource()) {
+    case "chosen": return getState().party.map(id => game.actors.get(id)).filter(Boolean);
+    case "tracker": return arsPartyMembers();
+    case "scene": return [...new Set(canvas.scene.tokens.map(token => token.actor).filter(isPC))];
+    default: return game.actors.filter(isPC);
+  }
+}
+
+/**
+ * Party actors: the GM's chosen list, else the ARS Party Tracker, else player characters
+ * on the scene, else every player character. Henchmen (character companions) travel with
+ * their master and are listed right after them. Animals and familiars are not members;
+ * they ride along on their master's card.
+ */
 export function partyActors() {
-  const chosen = getState().party.map(id => game.actors.get(id)).filter(Boolean);
-  if (chosen.length) return chosen;
-  const onScene = [...new Set((canvas.scene?.tokens ?? []).map(token => token.actor).filter(isPC))];
-  if (onScene.length) return onScene;
-  return game.actors.filter(isPC);
+  const base = baseParty().filter(actor => actor.type === "character");
+  const inBase = new Set(base.map(actor => actor.id));
+  const out = [];
+  const seen = new Set();
+  const add = actor => {
+    if (seen.has(actor.id)) return;
+    seen.add(actor.id);
+    out.push(actor);
+    for (const companion of companionsOf(actor)) if (companion.type === "character") add(companion);
+  };
+  // Masters first, so each henchman lands right after the one they serve
+  for (const actor of base) {
+    const master = masterOf(actor);
+    if (!master || !inBase.has(master.id)) add(actor);
+  }
+  for (const actor of base) add(actor);
+  return out;
 }
 
 /** ARS movement is usually in tens of feet (12 = 120 ft); larger numbers are already feet. */
@@ -66,6 +156,12 @@ function skillChance(actor, pattern) {
   return Number.isFinite(chance) ? chance : null;
 }
 
+const hpOf = actor => {
+  const hp = { value: num(actor.system?.attributes?.hp?.value), max: num(actor.system?.attributes?.hp?.max) };
+  return { hp, hpPct: hp.max > 0 ? Math.clamp(Math.round((hp.value / hp.max) * 100), 0, 100) : 0 };
+};
+const hpTone = pct => (pct > 50 ? "good" : pct > 25 ? "warn" : "bad");
+
 /** One party member, flattened for templates and rules. */
 export function describe(actor) {
   const system = actor.system ?? {};
@@ -76,7 +172,14 @@ export function describe(actor) {
   const race = DATA.characters.races[raceKey];
   const classes = classesOf(actor);
   const classDefs = classes.map(cls => DATA.characters.classes[cls.key]).filter(Boolean);
-  const hp = { value: num(system.attributes?.hp?.value), max: num(system.attributes?.hp?.max) };
+  const { hp, hpPct } = hpOf(actor);
+  const master = masterOf(actor);
+  const pets = companionsOf(actor).filter(companion => companion.type !== "character").map(pet => {
+    const { hp: petHp, hpPct: petPct } = hpOf(pet);
+    // Many NPCs in ARS have no max HP filled in; then show what they have left
+    const hpLabel = petHp.max > 0 ? `${petHp.value} / ${petHp.max}` : String(petHp.value);
+    return { id: pet.id, name: pet.name, img: pet.img, hpLabel, hpTone: petHp.max > 0 ? hpTone(petPct) : petHp.value > 0 ? "good" : "bad" };
+  });
   const moveFeet = moveToFeet(actor.movement ?? system.attributes?.movement?.value);
   // Every ARS character carries a flat Hear Noise skill; only a thief's or assassin's can beat the race chance
   const hearSkill = classDefs.some(def => def.skills) ? skillChance(actor, /hear\s*noise/i) : null;
@@ -90,7 +193,10 @@ export function describe(actor) {
     shortName: actor.name.split(/\s+/)[0],
     img: actor.img,
     hp,
-    hpPct: hp.max > 0 ? Math.clamp(Math.round((hp.value / hp.max) * 100), 0, 100) : 0,
+    hpPct,
+    master: master ? { id: master.id, name: master.name } : null,
+    henchman: !!actor.getFlag?.("world", "henchman") || master?.type === "character",
+    pets,
     ac: system.attributes?.ac?.value ?? "-",
     moveFeet,
     moveInches: Math.round(moveFeet / 10),

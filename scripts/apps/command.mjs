@@ -3,6 +3,7 @@ import { advance, clockLabel, undo } from "../clock.mjs";
 import { MODULE, PATH, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { party } from "../party.mjs";
+import { PartyEditorApp } from "./party-editor.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
 import { reaction, surprise } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
@@ -225,19 +226,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  /** Choose who is in the party. Nobody ticked means "player characters on the scene". */
-  static async #onEditParty() {
-    const chosen = new Set(getState().party);
-    const rows = game.actors.filter(a => a.type === "character")
-      .sort((a, b) => Number(b.hasPlayerOwner) - Number(a.hasPlayerOwner) || a.name.localeCompare(b.name))
-      .map(a => `<label class="tcs1e-party-pick"><input type="checkbox" name="ids" value="${a.id}" ${chosen.has(a.id) ? "checked" : ""}> <img src="${a.img}" alt=""> ${foundry.utils.escapeHTML(a.name)}${a.hasPlayerOwner ? "" : ` <small>(${t("Party.NoPlayer")})</small>`}</label>`)
-      .join("");
-    const ids = await foundry.applications.api.DialogV2.prompt({
-      window: { title: t("Party.Choose") },
-      content: `<p class="tcs1e-hint">${t("Party.ChooseHint")}</p><div class="tcs1e-party-list">${rows}</div>`,
-      ok: { label: t("Party.Save"), callback: (ev, button) => [...button.form.elements.ids].filter(i => i.checked).map(i => i.value) }
-    }).catch(() => null);
-    if (ids) await updateState(state => { state.party = ids; });
+  /** Choose who is in the party and who works for whom. */
+  static #onEditParty() {
+    CommandApp.partyEditor ??= new PartyEditorApp();
+    return CommandApp.partyEditor.render({ force: true });
   }
 
   static #onRandom() {

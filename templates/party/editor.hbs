@@ -1,0 +1,48 @@
+<div class="tcs1e-party-editor-body">
+  <div class="tcs1e-party-top">
+    <input type="search" name="search" value="{{search}}" placeholder="{{localize 'TCS1E.Party.Search'}}" autocomplete="off">
+    <p class="tcs1e-hint">
+      {{#if usingDefault}}{{localize "TCS1E.Party.UsingDefault" source=sourceLabel}}{{else}}{{localize "TCS1E.Party.UsingChosen"}}
+      <a data-action="useDefault">{{localize "TCS1E.Party.UseDefault"}}</a>{{/if}}
+    </p>
+  </div>
+
+  <datalist id="tcs1e-companion-options">
+    {{#each companionOptions}}<option value="{{label}}"></option>{{/each}}
+  </datalist>
+
+  <ol class="tcs1e-party-rows">
+    {{#each rows}}
+    <li class="tcs1e-party-row" data-id="{{id}}" data-search="{{search}}">
+      <div class="tcs1e-party-line">
+        {{#if followsMaster}}<input type="checkbox" checked disabled data-tooltip="{{localize 'TCS1E.Party.Follows' name=masterName}}">{{else}}<input type="checkbox" name="inParty" {{checked inParty}} data-tooltip="TCS1E.Party.InParty">{{/if}}
+        <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}">
+        <div class="tcs1e-party-name">
+          <strong>{{name}}</strong>
+          <small>{{#if player}}{{localize "TCS1E.Party.Player"}}{{else}}{{localize "TCS1E.Party.NoPlayer"}}{{/if}}{{#if henchman}} · <i class="fa-solid fa-user-check"></i> {{localize "TCS1E.Party.Henchman"}}{{/if}}</small>
+        </div>
+        <label class="tcs1e-party-master">
+          {{localize "TCS1E.Party.WorksFor"}}
+          <select name="master">
+            <option value="">—</option>
+            {{#each masters}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+          </select>
+        </label>
+      </div>
+      <div class="tcs1e-party-companions">
+        {{#each companions}}
+        <span class="tcs1e-companion">
+          <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}"> {{name}}
+          <a data-action="removeCompanion" data-id="{{id}}" data-tooltip="TCS1E.Party.RemoveCompanion"><i class="fa-solid fa-xmark"></i></a>
+        </span>
+        {{/each}}
+        <input type="text" name="addCompanion" list="tcs1e-companion-options" placeholder="{{localize 'TCS1E.Party.AddCompanion'}}" autocomplete="off">
+      </div>
+    </li>
+    {{/each}}
+  </ol>
+
+  <footer class="tcs1e-party-footer">
+    <button type="button" data-action="done"><i class="fa-solid fa-check"></i> {{localize "TCS1E.Party.Done"}}</button>
+  </footer>
+</div>
