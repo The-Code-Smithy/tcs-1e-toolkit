@@ -23,11 +23,12 @@ export function changeLedger(change) {
 export const stamp = () => ({ worldTime: game.time.worldTime, real: new Date().toLocaleDateString() });
 
 /**
- * Record a find. Not XP until it is looted and brought back to safety.
+ * Record a find. It starts as looted (the GM unticks bodies the party left behind); not XP until
+ * it is brought back to safety.
  * @param {object} find  { source, sourceId, coins, gp, present: [{ id, name }] }
  */
 export const addFind = find => changeLedger(ledger => {
-  ledger.finds.push({ id: foundry.utils.randomID(), looted: false, ...find, found: stamp() });
+  ledger.finds.push({ id: foundry.utils.randomID(), looted: true, ...find, found: stamp() });
 });
 
 export const updateFind = (id, change) => changeLedger(ledger => {

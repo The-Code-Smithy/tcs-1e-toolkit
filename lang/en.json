@@ -451,7 +451,7 @@
       "BackToSafety": "Back to safety",
       "LootedGp": "gp looted, not yet home",
       "NotLootedGp": "gp on bodies not looted",
-      "Hint": "Coins on defeated monsters are noted when ARS marks them defeated. Tick Looted in the ledger; the XP counts once the party is back to safety, and goes into each character's Un-Applied box.",
+      "Hint": "Coins on defeated monsters are noted when ARS marks them defeated. They start as looted: untick the bodies the party left behind. The XP counts once the party is back to safety, and goes into each character's Un-Applied box.",
       "NotHome": "Found, not yet back to safety",
       "Looted": "Looted",
       "LootedTip": "The party took these coins",
