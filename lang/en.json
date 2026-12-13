@@ -137,6 +137,12 @@
       "PackWater": "Water (full waterskins)",
       "OpenedWater": "{actor}: opened into {n} full waterskins.",
       "PurifyMenu": "Purify Food & Drink",
+      "ConditionMenu": "Food condition…",
+      "ConditionTitle": "Food condition: {name}",
+      "ConditionHint": "How many meals are fresh, tainted or spoiled ({n} now). The oldest meals go bad first. Players aren't told; spoiled food is plain to see, tainted food isn't. A different total changes the quantity.",
+      "MealsFresh": "Fresh",
+      "MealsTainted": "Tainted",
+      "MealsSpoiled": "Spoiled",
       "Purified": "Purify Food & Drink: {n} of {name}'s {item} made fresh again.",
       "PurifyNothing": "{item}: nothing tainted or spoiled to purify.",
       "WaterUpdated": "Waterskins are now kept as full and empty stacks; {n} existing stacks were set up."

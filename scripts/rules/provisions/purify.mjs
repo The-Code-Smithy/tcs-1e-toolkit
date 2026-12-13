@@ -5,7 +5,7 @@
 import { t } from "../../config.mjs";
 import { quantity } from "../../items.mjs";
 import { log } from "../../state.mjs";
-import { batchesOf, freshBatch, isRation, mealsIn, rationUpdate } from "./rations.mjs";
+import { batchesOf, freshBatch, mealsIn, rationUpdate } from "./rations.mjs";
 
 export async function purify(item) {
   const batches = batchesOf(item);
@@ -18,14 +18,3 @@ export async function purify(item) {
   await log(text);
 }
 
-/** Header menu entry on a character's rations, for the GM. */
-export function purifyHeaderControl(app, controls) {
-  const item = app.document;
-  if (!game.user.isGM || !(item instanceof Item) || item.parent?.type !== "character" || !isRation(item)) return;
-  controls.push({
-    icon: "fa-solid fa-hand-sparkles",
-    label: "TCS1E.Rations.PurifyMenu",
-    action: "tcs1ePurify",
-    onClick: () => purify(item)
-  });
-}

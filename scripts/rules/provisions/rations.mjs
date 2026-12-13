@@ -41,7 +41,7 @@ export function batchesOf(item, now = game.time.worldTime) {
 }
 
 /** Batches packed at the same moment and in the same state are one batch. */
-function mergeSameBatches(batches) {
+export function mergeSameBatches(batches) {
   const merged = [];
   for (const batch of batches) {
     const same = merged.find(b => b.t === batch.t && b.state === batch.state);
