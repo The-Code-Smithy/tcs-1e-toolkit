@@ -66,6 +66,24 @@ export function secondsPerDay() {
 /** Which day a world time falls on, counted from the start of the calendar. */
 export const dayOf = (worldTime = game.time.worldTime) => Math.floor(worldTime / secondsPerDay());
 
+/** A world time as a calendar date: { year (as shown), month (index), dayOfMonth (from 1) }. */
+export function calendarDate(worldTime) {
+  const calendar = game.time.calendar;
+  const c = calendar?.timeToComponents?.(worldTime);
+  if (!c) return { year: 1, month: 0, dayOfMonth: dayOf(worldTime) + 1 };
+  return { year: c.year + (calendar.years?.yearZero ?? 0), month: c.month, dayOfMonth: c.dayOfMonth + 1 };
+}
+
+/** The world time a calendar date starts at (the reverse of calendarDate). */
+export function dateTime({ year, month = 0, dayOfMonth = 1 }) {
+  const calendar = game.time.calendar;
+  const months = calendar?.months?.values ?? [];
+  if (!calendar?.componentsToTime || !months.length) return (Math.max(1, dayOfMonth) - 1) * secondsPerDay();
+  const m = Math.min(Math.max(0, month), months.length - 1);
+  const day = months.slice(0, m).reduce((sum, mo) => sum + mo.days, 0) + Math.min(Math.max(1, dayOfMonth), months[m].days) - 1;
+  return calendar.componentsToTime({ year: year - (calendar.years?.yearZero ?? 0), day });
+}
+
 /** "3 Hammer" style date (day and month), or "Day 12" without a calendar. */
 export function shortDate(worldTime) {
   const calendar = game.time.calendar;

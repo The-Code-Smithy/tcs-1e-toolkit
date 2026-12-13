@@ -1,10 +1,12 @@
 /* The GM's command dashboard. */
+import { campaignView } from "../campaign-day.mjs";
 import { advance, clockLabel, undo } from "../clock.mjs";
 import { MODULE, PATH, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { acceptActorDrops } from "../drop.mjs";
 import { removeFromParty } from "../membership.mjs";
 import { party } from "../party.mjs";
+import { chooseCampaignStart } from "./campaign-start.mjs";
 import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
@@ -81,6 +83,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       readDressing: () => readDressing(getState().dressing),
       editParty: CommandApp.#onEditParty,
       openSheet,
+      campaignStart: () => chooseCampaignStart(),
       clearLog: () => updateState(state => { state.log = []; }),
       openScreen: () => game.modules.get(MODULE).api.openScreen(),
       removeMember: (event, target) => {
@@ -113,6 +116,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return {
       clock: clockLabel(),
+      campaign: campaignView(),
       state,
       terrains: choices(DATA.config.compendium.terrains),
       canUndo: !!state.undo,

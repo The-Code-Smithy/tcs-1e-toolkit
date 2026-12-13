@@ -37,6 +37,9 @@
 .tcs1e-clock div { display: flex; flex-direction: column; line-height: 1.1; }
 .tcs1e-clock strong { font-size: 1.15em; }
 .tcs1e-clock small { color: var(--tcs-dim); font-size: 0.75em; }
+.tcs1e-campaign { border-left: 1px solid var(--tcs-line); padding-left: 10px; align-items: center; cursor: pointer; }
+.tcs1e-campaign strong { color: var(--tcs-accent); font-size: 1.1em; white-space: nowrap; }
+.tcs1e-campaign:hover strong { color: var(--tcs-gold); }
 .tcs1e-turn { border-left: 1px solid var(--tcs-line); padding-left: 10px; align-items: center; }
 .tcs1e-turn strong { color: var(--tcs-accent); font-size: 1.4em; }
 

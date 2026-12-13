@@ -30,6 +30,12 @@ export function registerSettings({ refresh }) {
     scope: "world", config: false, type: Object, default: { characters: "", henchmen: "", animals: "" }, onChange: refresh
   });
 
+  // Hidden: world time of the campaign's first day (empty until the GM picks one; dates before the
+  // calendar's year zero are below 0)
+  game.settings.register(MODULE, "campaignStart", {
+    scope: "world", config: false, type: new foundry.data.fields.NumberField({ nullable: true, initial: null }), onChange: refresh
+  });
+
   // Hidden: dashboard state, kept by the GM
   game.settings.register(MODULE, "state", {
     scope: "world", config: false, type: Object, default: {}, onChange: refresh

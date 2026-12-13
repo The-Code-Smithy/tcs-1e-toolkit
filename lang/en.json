@@ -425,6 +425,25 @@
       "Title": "Log",
       "Clear": "Clear",
       "Empty": "Nothing yet."
+    },
+    "Campaign": {
+      "Label": "Campaign",
+      "Day": "Day {n}",
+      "OneYear": "1 year",
+      "Years": "{n} years",
+      "OneDay": "1 day",
+      "Days": "{n} days",
+      "NotYet": "Starts in {n}d",
+      "Tip": "Day {n} of the campaign. Click to change the first day.",
+      "SetTip": "Pick the campaign's first day to start counting days.",
+      "StartTitle": "Campaign's first day",
+      "StartDay": "Day",
+      "StartMonth": "Month",
+      "StartYear": "Year",
+      "StartHint": "Day 1 of the campaign. The count goes up with the world clock. Today is {today}.",
+      "SetStart": "Set",
+      "Today": "Today",
+      "Clear": "Clear"
     }
   }
 }

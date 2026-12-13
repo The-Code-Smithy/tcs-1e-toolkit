@@ -5,6 +5,10 @@
       <i class="fa-solid fa-sun"></i>
       <div><strong>{{clock.time}}</strong><small>{{clock.day}}</small></div>
       <div class="tcs1e-turn"><small>{{localize "TCS1E.Clock.Turn"}}</small><strong>{{state.turn}}</strong></div>
+      <div class="tcs1e-campaign" data-action="campaignStart" data-tooltip="{{#if campaign.set}}{{localize 'TCS1E.Campaign.Tip' n=campaign.day}}{{else}}TCS1E.Campaign.SetTip{{/if}}">
+        <small>{{localize "TCS1E.Campaign.Label"}}</small>
+        <strong>{{#if campaign.set}}{{campaign.label}}{{else}}<i class="fa-solid fa-calendar-plus"></i>{{/if}}</strong>
+      </div>
     </div>
     <button type="button" data-action="undo" {{disabled (not canUndo)}} data-tooltip="TCS1E.Clock.Undo"><i class="fa-solid fa-backward-step"></i></button>
     <button type="button" class="tcs1e-primary" data-action="advance" data-turns="1"><i class="fa-solid fa-play"></i> {{localize "TCS1E.Clock.TurnButton"}}</button>
