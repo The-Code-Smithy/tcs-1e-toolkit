@@ -1,8 +1,8 @@
 /*
  * Joining and leaving the party, and taking service. The party is the ARS Party Tracker; a henchman
- * is in it while their master is, so ARS looks after their effects too. A hired henchman moves into
- * their master's Actor folder (so dropping the party's folder on a map brings them), and goes back
- * to the folder they came from when dismissed.
+ * is in it while their master is, so ARS looks after their effects too. A hired henchman, animal or
+ * familiar moves into their master's Actor folder (so dropping the party's folder on a map brings
+ * them), and goes back to the folder they came from when they leave.
  */
 import { setTrackerMembers } from "./ars-party.mjs";
 import { MODULE, t } from "./config.mjs";
@@ -22,10 +22,10 @@ function withHenchmen(ids) {
   return out;
 }
 
-/** Where a hired henchman lived before they moved in with their master. */
+/** Where a henchman, animal or familiar lived before they moved in with their master. */
 const HOME = `flags.${MODULE}.homeFolder`;
 
-/** Move a henchman into their master's folder, remembering where they came from (the first time). */
+/** Move them into their master's folder, remembering where they came from (the first time). */
 async function moveInWith(actor, master) {
   const folder = master.folder?.id;
   if (!folder || actor.folder?.id === folder) return;
@@ -33,7 +33,7 @@ async function moveInWith(actor, master) {
   await actor.update({ folder, [HOME]: home });
 }
 
-/** Send a dismissed henchman back to the folder they came from, if it still exists. */
+/** Send them back to the folder they came from, if it still exists. */
 async function goHome(actor) {
   const home = foundry.utils.getProperty(actor, HOME);
   if (home === undefined) return;
@@ -72,18 +72,18 @@ export async function hire(master, actor) {
   if (actor.id === master.id) return;
   if (serves(master, actor)) return ui.notifications.warn(t("Party.Loop", { name: actor.name, master: master.name }));
   await setMaster(actor, master);
-  if (actor.type === "character") {
-    await moveInWith(actor, master);
-    if (inParty(master)) await setTrackerMembers(withHenchmen(partyIds()));
-  }
+  await moveInWith(actor, master);
+  if (actor.type === "character" && inParty(master)) await setTrackerMembers(withHenchmen(partyIds()));
   ui.notifications.info(t(actor.type === "character" ? "Party.NowWorksFor" : "Party.NowWith", { name: actor.name, master: master.name }));
 }
 
-/** Leave service but stay in the party on their own. */
+/** Leave service. A henchman stays in the party on their own; an animal or familiar goes home. */
 export async function release(actor) {
   const master = masterOf(actor);
   await setMaster(actor, null);
-  ui.notifications.info(t("Party.Released", { name: actor.name, master: master?.name ?? "" }));
+  if (actor.type !== "character") await goHome(actor);
+  const key = actor.type === "character" ? "Party.Released" : "Party.LeftCompanion";
+  ui.notifications.info(t(key, { name: actor.name, master: master?.name ?? "" }));
 }
 
 /** Leave service and the party, with any henchmen of their own. */

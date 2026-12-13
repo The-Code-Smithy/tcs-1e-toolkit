@@ -6,7 +6,7 @@ import { MODULE, PATH, t } from "../config.mjs";
 import { acceptActorDrops } from "../drop.mjs";
 import { chooseFolder, FOLDER_KINDS, folderChoice, folderOptions, actorsFor } from "../folders.mjs";
 import { addToParty, dismiss, hire, release, removeFromParty } from "../membership.mjs";
-import { companionsOf, masterOf, partyActors, setMaster } from "../party.mjs";
+import { companionsOf, masterOf, partyActors } from "../party.mjs";
 import { openSheet } from "./forms.mjs";
 import { animalChoices, henchmanChoices } from "./party-choices.mjs";
 
@@ -27,8 +27,8 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "TCS1E.Party.Choose", icon: "fa-solid fa-users-gear", resizable: true },
     position: { width: 560, height: 680 },
     actions: {
-      removeCompanion: PartyEditorApp.#onRemoveCompanion,
       release: PartyEditorApp.#withActor(release),
+      removeCompanion: PartyEditorApp.#withActor(release),
       dismiss: PartyEditorApp.#withActor(dismiss),
       openSheet,
       done: function () { return this.close(); }
@@ -132,11 +132,5 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const row of this.element.querySelectorAll(".tcs1e-party-row")) {
       row.hidden = !!text && !row.dataset.search.includes(text);
     }
-  }
-
-  static async #onRemoveCompanion(event, target) {
-    const companion = game.actors.get(target.dataset.id);
-    if (companion) await setMaster(companion, null);
-    this.render();
   }
 }

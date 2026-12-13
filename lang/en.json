@@ -80,7 +80,8 @@
       "HireHint": "From the henchmen folder chosen in the Party window. They join the party with their master.",
       "Hire": "Hire",
       "MenuRelease": "Release from service",
-      "MenuDismiss": "Dismiss"
+      "MenuDismiss": "Dismiss",
+      "LeftCompanion": "{name} no longer goes with {master}."
     },
     "Clock": {
       "Turn": "Turn",
