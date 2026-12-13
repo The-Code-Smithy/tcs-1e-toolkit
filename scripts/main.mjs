@@ -14,6 +14,8 @@ import { bindSickenButton } from "./rules/sickness/hand-eaten.mjs";
 import { expireSickness, keepSickness, onSicknessSwitchedOn } from "./rules/sickness/recovery.mjs";
 import { isActiveGM } from "./gm.mjs";
 import { party } from "./party.mjs";
+import { onStoneChange } from "./rules/treasure/appraisal.mjs";
+import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
@@ -70,6 +72,7 @@ Hooks.once("init", () => {
 Hooks.on("getHeaderControlsItemSheetV2", packHeaderControl);
 // A character's rations: set the food's condition, or Purify Food & Drink
 Hooks.on("getHeaderControlsItemSheetV2", rationHeaderControls);
+Hooks.on("getHeaderControlsItemSheetV2", appraisalHeaderControl);
 
 // Food sickness: stages run their course as game time passes and stay on the sheet, switched off;
 // the GM can switch one on again. The GM's roll button on bad-meal cards.
@@ -129,8 +132,10 @@ Hooks.once("ready", async () => {
   Hooks.on("canvasReady", () => { syncTokenLights(); refresh(); });
   // The party is the ARS Party Tracker: redraw when it changes there
   Hooks.on("updateSetting", setting => { if (setting.key === "ars.partyMembers") refresh(); });
-  // Treasure: note the coins on each monster ARS marks as defeated
+  // Treasure: note what each monster ARS marks as defeated carries; appraise gems as they turn up
   watchDefeated();
+  Hooks.on("createItem", onStoneChange);
+  Hooks.on("updateItem", onStoneChange);
   Hooks.on("updateSetting", onAwardsChanged);
   Hooks.on("createSetting", onAwardsChanged);
 

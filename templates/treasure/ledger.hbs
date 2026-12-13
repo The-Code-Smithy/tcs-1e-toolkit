@@ -12,7 +12,7 @@
         <tr data-find="{{id}}" class="{{#unless looted}}tcs1e-dim{{/unless}}">
           <td class="tcs1e-center"><input type="checkbox" name="looted" {{checked looted}} data-tooltip="TCS1E.Treasure.LootedTip"></td>
           <td>{{source}}</td>
-          <td>{{coinText}}</td>
+          <td>{{coinText}}{{#each stones}}<div class="tcs1e-stone" data-tooltip="{{working}}"><i class="fa-solid fa-gem"></i> {{label}}</div>{{/each}}</td>
           <td><input type="number" name="gp" value="{{gp}}" min="0" step="1"></td>
           <td><small>{{when}}</small></td>
           <td class="tcs1e-there">

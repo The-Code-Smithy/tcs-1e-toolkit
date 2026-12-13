@@ -1,6 +1,7 @@
-/* The Treasure window: coins found but not yet brought back to safety, and what has been banked. */
+/* The Treasure window: what was found but not yet brought back to safety, and what has been banked. */
 import { MODULE, PATH } from "../config.mjs";
 import { coinText } from "../rules/treasure/coins.mjs";
+import { valueText } from "../rules/treasure/gem-value.mjs";
 import { getLedger, removeFind, updateFind } from "../rules/treasure/ledger.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { findCount, treasureView, when } from "../rules/treasure/view.mjs";
@@ -34,6 +35,10 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
       finds: finds.map(f => ({
         ...f,
         coinText: coinText(f.coins),
+        stones: (f.stones ?? []).map(stone => ({
+          label: `${stone.quantity > 1 ? `${stone.quantity} × ` : ""}${stone.name}, ${valueText(stone.gp)}`,
+          working: stone.working.join("<br>")
+        })),
         when: when(f.found),
         present: f.present.map(p => ({ ...p, shortName: p.name.split(" ")[0] }))
       })),

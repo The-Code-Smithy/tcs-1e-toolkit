@@ -3,7 +3,7 @@
 export const DENOMINATIONS = ["pp", "gp", "ep", "sp", "cp"];
 
 /** Copper value of each coin, for the ARS variant in use. */
-const rates = () => {
+export const rates = () => {
   const table = CONFIG.ARS?.currencyValue ?? {};
   return table[game.settings.get("ars", "systemVariant")] ?? table[0] ?? { cp: 1, sp: 10, ep: 100, gp: 200, pp: 1000 };
 };

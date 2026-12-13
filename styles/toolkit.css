@@ -256,6 +256,8 @@
 .tcs1e-center { text-align: center; }
 .tcs1e-there { display: flex; flex-wrap: wrap; gap: 3px; }
 .tcs1e-there-chip { padding: 1px 6px; border: 1px solid var(--tcs-line); border-radius: 10px; font-size: 0.8em; cursor: pointer; }
+.tcs1e-stone { font-size: 0.9em; color: var(--tcs-gold); white-space: nowrap; }
+.tcs1e-stone i { font-size: 0.8em; }
 .tcs1e-there-chip.tcs1e-away { text-decoration: line-through; opacity: 0.5; }
 .tcs1e-banked { list-style: none; margin: 0; padding: 0; }
 .tcs1e-banked li { padding: 2px 0; }

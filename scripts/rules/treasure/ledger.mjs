@@ -1,6 +1,7 @@
 /*
- * The treasure ledger: coins the party has found but not yet brought back to safety ("finds"), and
- * what has been brought home ("banked"). Kept in one hidden world setting; only a GM writes it.
+ * The treasure ledger: coins, gems and jewellery the party has found but not yet brought back to
+ * safety ("finds"), and what has been brought home ("banked"). Kept in one hidden world setting;
+ * only a GM writes it.
  */
 import { getSetting, setSetting } from "../../config.mjs";
 
@@ -25,7 +26,7 @@ export const stamp = () => ({ worldTime: game.time.worldTime, real: new Date().t
 /**
  * Record a find. It starts as looted (the GM unticks bodies the party left behind); not XP until
  * it is brought back to safety.
- * @param {object} find  { source, sourceId, coins, gp, present: [{ id, name }] }
+ * @param {object} find  { source, sourceId, coins, stones: [{ name, quantity, gp, working }], gp, present: [{ id, name }] }
  */
 export const addFind = find => changeLedger(ledger => {
   ledger.finds.push({ id: foundry.utils.randomID(), looted: true, ...find, found: stamp() });
