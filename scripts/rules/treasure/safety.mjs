@@ -1,9 +1,8 @@
 /*
  * Back to safety: looted finds become experience. Each find is shared among the members who were
  * there when it was found (the GM can strike someone off); a henchman gets half a share, as ARS
- * does for its group awards.
+ * does for its group awards. The experience goes straight into each character's Un-Applied box.
  */
-import { trackerIds } from "../../ars-party.mjs";
 import { t } from "../../config.mjs";
 import { log } from "../../state.mjs";
 import { changeLedger, getLedger, stamp } from "./ledger.mjs";
@@ -34,11 +33,9 @@ export async function backToSafety() {
   if (!looted.length) return ui.notifications.warn(t("Treasure.NothingLooted"));
   const xp = shares(looted);
   const total = looted.reduce((sum, f) => sum + f.gp, 0);
-  const inTracker = new Set(trackerIds());
   const rows = [...xp].map(([id, n]) => {
     const actor = game.actors.get(id);
-    const note = inTracker.has(id) ? "" : ` <em>(${t("Treasure.Direct")})</em>`;
-    return `<li>${escape(actor.name)}: <strong>${n.toLocaleString()} XP</strong>${isHenchman(actor) ? ` (${t("Treasure.HalfShare")})` : ""}${note}</li>`;
+    return `<li>${escape(actor.name)}: <strong>${n.toLocaleString()} XP</strong>${isHenchman(actor) ? ` (${t("Treasure.HalfShare")})` : ""}</li>`;
   }).join("");
 
   const ok = await foundry.applications.api.DialogV2.confirm({
@@ -47,14 +44,12 @@ export async function backToSafety() {
   });
   if (!ok) return;
 
-  const text = t("Treasure.Award", { gp: total.toLocaleString(), finds: findCount(looted.length) });
+  // ARS's own grant: adds to Un-Applied (and Total Earned) and posts its "Experience Awarded" card
   for (const [id, n] of xp) {
     const actor = game.actors.get(id);
-    if (n < 1 || !actor) continue;
-    // ARS hands out personal awards only to members in its tracker, and clears the rest
-    if (inTracker.has(id)) await game.party.addAward(text, n, null, id);
-    else await game.party.awardExperienceToActor(actor, n);
+    if (n >= 1 && actor) await game.party.awardExperienceToActor(actor, n);
   }
+  await game.party.addLogEntry(t("Treasure.Award", { gp: total.toLocaleString(), finds: findCount(looted.length) }));
 
   const ids = new Set(looted.map(f => f.id));
   await changeLedger(ledger => {
