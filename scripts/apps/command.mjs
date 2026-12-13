@@ -10,6 +10,9 @@ import { chooseCampaignStart } from "./campaign-start.mjs";
 import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
+import { TreasureLedgerApp } from "./treasure-ledger.mjs";
+import { treasureView } from "../rules/treasure/view.mjs";
+import { backToSafety } from "../rules/treasure/safety.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
@@ -84,6 +87,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       editParty: CommandApp.#onEditParty,
       openSheet,
       campaignStart: () => chooseCampaignStart(),
+      openTreasure: () => {
+        CommandApp.treasure ??= new TreasureLedgerApp();
+        return CommandApp.treasure.render({ force: true });
+      },
+      backToSafety: () => backToSafety(),
       clearLog: () => updateState(state => { state.log = []; }),
       openScreen: () => game.modules.get(MODULE).api.openScreen(),
       removeMember: (event, target) => {
@@ -117,6 +125,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       clock: clockLabel(),
       campaign: campaignView(),
+      treasure: treasureView(),
       state,
       terrains: choices(DATA.config.compendium.terrains),
       canUndo: !!state.undo,

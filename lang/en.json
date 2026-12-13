@@ -444,6 +444,38 @@
       "SetStart": "Set",
       "Today": "Today",
       "Clear": "Clear"
+    },
+    "Treasure": {
+      "Title": "Treasure",
+      "Open": "Ledger",
+      "BackToSafety": "Back to safety",
+      "LootedGp": "gp looted, not yet home",
+      "NotLootedGp": "gp on bodies not looted",
+      "Hint": "Coins on defeated monsters are noted when ARS marks them defeated. Tick Looted in the ledger; the XP counts once the party is back to safety.",
+      "NotHome": "Found, not yet back to safety",
+      "Looted": "Looted",
+      "LootedTip": "The party took these coins",
+      "From": "From",
+      "Coins": "Coins",
+      "Found": "Found",
+      "There": "Who was there",
+      "StrikeOff": "{name} was there. Click to strike them off this find.",
+      "PutBack": "{name} is struck off this find. Click to put them back.",
+      "Remove": "Remove this find",
+      "NoFinds": "Nothing found yet. Coins on monsters are noted when ARS marks them defeated (with someone in the party).",
+      "History": "Brought back to safety",
+      "Summary": "{gp} gp looted from {finds}; {left} gp left on bodies not looted.",
+      "NothingLooted": "Nothing has been looted yet. Tick Looted on the finds the party took.",
+      "SafetyTitle": "Back to safety",
+      "SafetyIntro": "{finds} worth {gp} gp become experience (1 XP per gp), shared among who was there for each find:",
+      "SafetyHint": "Shares go into the ARS Party Tracker as personal awards; apply them there as usual. Bodies not looted stay in the ledger.",
+      "HalfShare": "henchman, half share",
+      "Direct": "not in the tracker: given straight away",
+      "Award": "Treasure brought to safety: {gp} gp from {finds}",
+      "Banked": "Back to safety: {gp} gp of treasure from {finds} became experience.",
+      "OneFind": "1 find",
+      "Finds": "{n} finds",
+      "FromFinds": "from {finds}"
     }
   }
 }

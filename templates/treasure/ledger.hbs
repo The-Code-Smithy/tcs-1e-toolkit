@@ -1,0 +1,44 @@
+<div class="tcs1e-treasure-layout">
+  <div class="tcs1e-treasure-body">
+    <h3>{{localize "TCS1E.Treasure.NotHome"}}</h3>
+    {{#if finds.length}}
+    <table class="tcs1e-table tcs1e-finds">
+      <thead><tr>
+        <th>{{localize "TCS1E.Treasure.Looted"}}</th><th>{{localize "TCS1E.Treasure.From"}}</th><th>{{localize "TCS1E.Treasure.Coins"}}</th>
+        <th>gp</th><th>{{localize "TCS1E.Treasure.Found"}}</th><th>{{localize "TCS1E.Treasure.There"}}</th><th></th>
+      </tr></thead>
+      <tbody>
+        {{#each finds}}
+        <tr data-find="{{id}}" class="{{#unless looted}}tcs1e-dim{{/unless}}">
+          <td class="tcs1e-center"><input type="checkbox" name="looted" {{checked looted}} data-tooltip="TCS1E.Treasure.LootedTip"></td>
+          <td>{{source}}</td>
+          <td>{{coinText}}</td>
+          <td><input type="number" name="gp" value="{{gp}}" min="0" step="1"></td>
+          <td><small>{{when}}</small></td>
+          <td class="tcs1e-there">
+            {{#each present}}<a class="tcs1e-there-chip{{#if away}} tcs1e-away{{/if}}" data-action="toggleAway" data-id="{{id}}" data-tooltip="{{#if away}}{{localize 'TCS1E.Treasure.PutBack' name=name}}{{else}}{{localize 'TCS1E.Treasure.StrikeOff' name=name}}{{/if}}">{{shortName}}</a>{{/each}}
+          </td>
+          <td><a data-action="removeFind" data-tooltip="TCS1E.Treasure.Remove"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="tcs1e-hint">{{localize "TCS1E.Treasure.NoFinds"}}</p>
+    {{/if}}
+
+    {{#if banked.length}}
+    <h3>{{localize "TCS1E.Treasure.History"}}</h3>
+    <ol class="tcs1e-banked">
+      {{#each banked}}
+      <li data-tooltip="{{shares}}"><i class="fa-solid fa-house-flag"></i> {{when}}: <strong>{{gp}} gp</strong> {{localize "TCS1E.Treasure.FromFinds" finds=count}}</li>
+      {{/each}}
+    </ol>
+    {{/if}}
+  </div>
+
+  <footer class="tcs1e-treasure-footer">
+    <p class="tcs1e-hint">{{localize "TCS1E.Treasure.Summary" gp=lootedGp finds=lootedFinds left=leftGp}}</p>
+    <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not lootedCount)}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
+  </footer>
+</div>

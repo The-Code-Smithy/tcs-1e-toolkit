@@ -14,6 +14,7 @@ import { bindSickenButton } from "./rules/sickness/hand-eaten.mjs";
 import { expireSickness, keepSickness, onSicknessSwitchedOn } from "./rules/sickness/recovery.mjs";
 import { isActiveGM } from "./gm.mjs";
 import { party } from "./party.mjs";
+import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
 let command;
@@ -128,6 +129,10 @@ Hooks.once("ready", async () => {
   Hooks.on("canvasReady", () => { syncTokenLights(); refresh(); });
   // The party is the ARS Party Tracker: redraw when it changes there
   Hooks.on("updateSetting", setting => { if (setting.key === "ars.partyMembers") refresh(); });
+  // Treasure: note the coins on each monster ARS marks as defeated
+  watchDefeated();
+  Hooks.on("updateSetting", onAwardsChanged);
+  Hooks.on("createSetting", onAwardsChanged);
 
   // Rations: keep each item's batches in step, and roll spoilage as the days go by
   Hooks.on("createItem", item => onItemChange(item, true));

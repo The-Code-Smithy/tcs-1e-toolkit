@@ -247,6 +247,20 @@
         <p class="tcs1e-hint">{{localize "TCS1E.Encumbrance.Hint"}}</p>
       </section>
 
+      {{!-- Treasure --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-coins"></i> {{localize "TCS1E.Treasure.Title"}}</h3>
+        <div class="tcs1e-stat-row">
+          <div><strong>{{treasure.lootedGp}}</strong><small>{{localize "TCS1E.Treasure.LootedGp"}}</small></div>
+          <div><strong>{{treasure.leftGp}}</strong><small>{{localize "TCS1E.Treasure.NotLootedGp"}}</small></div>
+        </div>
+        <div class="tcs1e-treasure-buttons">
+          <button type="button" data-action="openTreasure"><i class="fa-solid fa-book-open"></i> {{localize "TCS1E.Treasure.Open"}}</button>
+          <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not treasure.lootedCount)}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
+        </div>
+        <p class="tcs1e-hint">{{localize "TCS1E.Treasure.Hint"}}</p>
+      </section>
+
       {{!-- Random PC --}}
       <section class="tcs1e-panel">
         <h3><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Random.Title"}}</h3>

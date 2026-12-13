@@ -240,3 +240,25 @@
 .tcs1e .tcs1e-food-buttons button { flex: 1 1 auto; width: auto; white-space: nowrap; }
 .tcs1e-convert { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px dashed var(--tcs-warn); border-radius: 4px; }
 .tcs1e-convert a { color: var(--tcs-dim); font-size: 0.85em; text-align: right; }
+
+/* Treasure */
+.tcs1e-stat-row { display: flex; gap: 8px; margin-bottom: 6px; }
+.tcs1e-stat-row > div { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4px; border: 1px solid var(--tcs-line); border-radius: 4px; }
+.tcs1e-stat-row strong { font-size: 1.3em; color: var(--tcs-gold); }
+.tcs1e-stat-row small { color: var(--tcs-dim); font-size: 0.75em; text-align: center; }
+.tcs1e-treasure-buttons { display: flex; gap: 4px; }
+.tcs1e-treasure-buttons button { flex: 1; }
+.tcs1e-treasure-layout { display: flex; flex-direction: column; height: 100%; }
+.tcs1e-treasure-body { flex: 1; overflow-y: auto; padding: 6px 10px; }
+.tcs1e-treasure-body h3 { margin: 8px 0 4px; font-size: 0.95em; color: var(--tcs-gold); border-bottom: 1px solid var(--tcs-line); }
+.tcs1e-finds input[name=gp] { width: 70px; }
+.tcs1e-finds td { vertical-align: middle; }
+.tcs1e-center { text-align: center; }
+.tcs1e-there { display: flex; flex-wrap: wrap; gap: 3px; }
+.tcs1e-there-chip { padding: 1px 6px; border: 1px solid var(--tcs-line); border-radius: 10px; font-size: 0.8em; cursor: pointer; }
+.tcs1e-there-chip.tcs1e-away { text-decoration: line-through; opacity: 0.5; }
+.tcs1e-banked { list-style: none; margin: 0; padding: 0; }
+.tcs1e-banked li { padding: 2px 0; }
+.tcs1e-banked i { color: var(--tcs-gold); }
+.tcs1e-treasure-footer { padding: 8px 10px; border-top: 1px solid var(--tcs-line); display: flex; align-items: center; gap: 10px; }
+.tcs1e-treasure-footer .tcs1e-hint { flex: 1; margin: 0; }
