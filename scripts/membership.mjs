@@ -1,9 +1,11 @@
 /*
  * Joining and leaving the party, and taking service. The party is the ARS Party Tracker; a henchman
- * is in it while their master is, so ARS looks after their effects too.
+ * is in it while their master is, so ARS looks after their effects too. A hired henchman moves into
+ * their master's Actor folder (so dropping the party's folder on a map brings them), and goes back
+ * to the folder they came from when dismissed.
  */
 import { setTrackerMembers } from "./ars-party.mjs";
-import { t } from "./config.mjs";
+import { MODULE, t } from "./config.mjs";
 import { companionsOf, masterOf, partyIds, serves, setMaster } from "./party.mjs";
 
 const inParty = actor => partyIds().includes(actor.id);
@@ -18,6 +20,26 @@ function withHenchmen(ids) {
   };
   ids.forEach(add);
   return out;
+}
+
+/** Where a hired henchman lived before they moved in with their master. */
+const HOME = `flags.${MODULE}.homeFolder`;
+
+/** Move a henchman into their master's folder, remembering where they came from (the first time). */
+async function moveInWith(actor, master) {
+  const folder = master.folder?.id;
+  if (!folder || actor.folder?.id === folder) return;
+  const home = foundry.utils.getProperty(actor, HOME) ?? actor.folder?.id ?? null;
+  await actor.update({ folder, [HOME]: home });
+}
+
+/** Send a dismissed henchman back to the folder they came from, if it still exists. */
+async function goHome(actor) {
+  const home = foundry.utils.getProperty(actor, HOME);
+  if (home === undefined) return;
+  const update = { [HOME]: new foundry.data.operators.ForcedDeletion() };
+  if (home === null || game.folders.has(home)) update.folder = home;
+  await actor.update(update);
 }
 
 /** Take a character and their henchmen out of the tracker. */
@@ -50,7 +72,10 @@ export async function hire(master, actor) {
   if (actor.id === master.id) return;
   if (serves(master, actor)) return ui.notifications.warn(t("Party.Loop", { name: actor.name, master: master.name }));
   await setMaster(actor, master);
-  if (actor.type === "character" && inParty(master)) await setTrackerMembers(withHenchmen(partyIds()));
+  if (actor.type === "character") {
+    await moveInWith(actor, master);
+    if (inParty(master)) await setTrackerMembers(withHenchmen(partyIds()));
+  }
   ui.notifications.info(t(actor.type === "character" ? "Party.NowWorksFor" : "Party.NowWith", { name: actor.name, master: master.name }));
 }
 
@@ -66,5 +91,6 @@ export async function dismiss(actor) {
   const master = masterOf(actor);
   await leave(actor);
   await setMaster(actor, null);
+  await goHome(actor);
   ui.notifications.info(t("Party.Dismissed", { name: actor.name, master: master?.name ?? "" }));
 }
