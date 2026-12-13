@@ -28,8 +28,8 @@ export const sicknessCard = (actor, lines, rolls = []) => postCard({
 });
 
 /** A stage put on (or not, if they are already worse off), as a card line. */
-export async function startStage(actor, stage, days) {
-  const applied = await applyStage(actor, stage.id, days);
+export async function startStage(actor, stage, days, options) {
+  const applied = await applyStage(actor, stage.id, days, options);
   return applied
     ? t("Sickness.Applied", { stage: stageName(stage.id), days: dayCount(days), penalties: penaltiesOf(stage) })
     : t("Sickness.AlreadyWorse");

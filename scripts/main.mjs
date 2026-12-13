@@ -11,7 +11,7 @@ import { rationHeaderControls } from "./rules/provisions/ration-menu.mjs";
 import { checkSpoilage } from "./rules/provisions/spoilage.mjs";
 import { setUpOldWaterskins } from "./rules/provisions/water.mjs";
 import { bindSickenButton } from "./rules/sickness/hand-eaten.mjs";
-import { onEffectDeleted } from "./rules/sickness/recovery.mjs";
+import { expireSickness, keepSickness, onSicknessSwitchedOn } from "./rules/sickness/recovery.mjs";
 import { isActiveGM } from "./gm.mjs";
 import { party } from "./party.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
@@ -70,8 +70,11 @@ Hooks.on("getHeaderControlsItemSheetV2", packHeaderControl);
 // A character's rations: set the food's condition, or Purify Food & Drink
 Hooks.on("getHeaderControlsItemSheetV2", rationHeaderControls);
 
-// Food sickness: the next stage follows when one runs its course; the GM's roll button on bad-meal cards
-Hooks.on("deleteActiveEffect", onEffectDeleted);
+// Food sickness: stages run their course as game time passes and stay on the sheet, switched off;
+// the GM can switch one on again. The GM's roll button on bad-meal cards.
+Hooks.on("updateWorldTime", expireSickness);
+Hooks.on("preDeleteActiveEffect", keepSickness);
+Hooks.on("updateActiveEffect", onSicknessSwitchedOn);
 Hooks.on("renderChatMessageHTML", bindSickenButton);
 
 // Encounter cards: the Reroll button works for the GM; rerolled cards are dimmed
