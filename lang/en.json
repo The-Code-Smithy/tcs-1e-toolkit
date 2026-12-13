@@ -476,6 +476,18 @@
       "Finds": "{n} finds",
       "FromFinds": "from {finds}"
     },
+    "Belongings": {
+      "Menu": "Leave their belongings here",
+      "Title": "Leave {name}'s belongings",
+      "PileName": "{name}'s belongings",
+      "Intro": "{name}'s {n} carried items and coins move into a loot pile the party can search the usual ARS way.",
+      "Here": "The pile goes where their token lies on this scene.",
+      "NoToken": "They have no token on this scene, so the pile is made without one: drag it onto the map where they fell.",
+      "Magic": "{n} magic item(s) go back to unidentified: the others see only a plain name until they find out the usual way.",
+      "Nothing": "{name} carries nothing to leave behind.",
+      "Done": "{name}'s belongings are left where they fell, as {pile}.",
+      "DoneNoToken": "{name}'s belongings are in {pile}. Drag it onto the map where they fell."
+    },
     "Gems": {
       "Base": "Base value {value}",
       "StepUp": "d10 {roll}: up a step, {value}",
