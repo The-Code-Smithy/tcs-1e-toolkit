@@ -8,6 +8,7 @@ import { isActiveGM } from "../../gm.mjs";
 import { quantity, updateItems } from "../../items.mjs";
 import { membersWithActors } from "../../party.mjs";
 import { addLog, log, updateState } from "../../state.mjs";
+import { noticesTaint } from "../sickness/catching.mjs";
 import { batchesOf, mealsIn, provisions, rationUpdate, rationsOf } from "./rations.mjs";
 
 /** Which keeping rule applies: iron rations keep far longer than standard ones. */
@@ -36,15 +37,22 @@ export async function checkSpoilage(members) {
   const turned = [];
   for (const { member, actor } of membersWithActors(members)) {
     const updates = [];
+    const taintedItems = new Set();
     for (const item of rationsOf(actor)) {
       const before = JSON.stringify(item.getFlag(MODULE, "batches") ?? []);
       const batches = batchesOf(item);
-      const describeTurn = batch => t(batch.state === "tainted" ? "Rations.LogTurnedTainted" : "Rations.LogTurnedSpoiled",
-        { name: member.shortName, n: batch.n, item: item.name, date: shortDate(batch.t) });
+      const describeTurn = batch => {
+        if (batch.state === "tainted") taintedItems.add(item.name);
+        return t(batch.state === "tainted" ? "Rations.LogTurnedTainted" : "Rations.LogTurnedSpoiled",
+          { name: member.shortName, n: batch.n, item: item.name, date: shortDate(batch.t) });
+      };
       for (const batch of batches) turned.push(...rollBatch(batch, keepRule(item), today, describeTurn));
       if (JSON.stringify(batches) !== before) updates.push(rationUpdate(item, quantity(item), batches));
     }
     await updateItems(actor, updates);
+    for (const item of taintedItems) {
+      if (await noticesTaint(actor)) turned.push(t("Sickness.Noticed", { name: member.shortName, item }));
+    }
   }
   if (turned.length) await updateState(state => turned.forEach(text => addLog(state, text, { kind: "warn" })));
 }

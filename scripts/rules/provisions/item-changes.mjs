@@ -2,6 +2,7 @@
 import { MODULE } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { arrivalPackOf, isOpening, openPack, packOf } from "./packs.mjs";
+import { reportBadMeals } from "../sickness/hand-eaten.mjs";
 import { batchesOf, isRation } from "./rations.mjs";
 
 /**
@@ -17,8 +18,9 @@ export function onItemChange(item, created = false) {
   const pack = packOf(item) ?? arrival;
   if (pack) return openPack(item, pack);
   if (!isRation(item)) return;
+  const before = item.getFlag(MODULE, "batches") ?? [];
   const batches = batchesOf(item);
-  if (JSON.stringify(batches) !== JSON.stringify(item.getFlag(MODULE, "batches") ?? [])) {
-    item.setFlag(MODULE, "batches", batches);
-  }
+  if (JSON.stringify(batches) === JSON.stringify(before)) return;
+  item.setFlag(MODULE, "batches", batches);
+  reportBadMeals(item, before, batches);
 }

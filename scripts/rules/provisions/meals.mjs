@@ -3,6 +3,7 @@ import { getSetting, t } from "../../config.mjs";
 import { quantity, updateItems } from "../../items.mjs";
 import { membersWithActors } from "../../party.mjs";
 import { addLog, updateState } from "../../state.mjs";
+import { eatBadFood } from "../sickness/catching.mjs";
 import { batchesOf, provisions, rationUpdate, rationsOf, takeMeal } from "./rations.mjs";
 import { moveSkins, skinCount } from "./water.mjs";
 
@@ -39,7 +40,10 @@ export async function eat(members, meals = 1) {
     const name = member.shortName;
     if (food.eaten) ate.push(name);
     if (food.eaten < meals) short.push(food.eaten ? `${name} (${food.eaten}/${meals})` : name);
-    if (food.tainted) tainted.push(`${name} (${food.tainted})`);
+    if (food.tainted) {
+      tainted.push(`${name} (${food.tainted})`);
+      await eatBadFood(actor, "tainted");
+    }
     if (drunk < meals) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: meals - drunk })})`);
   }
   await updateState(state => {

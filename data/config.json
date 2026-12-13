@@ -204,5 +204,26 @@
         "dailyChance": 5
       }
     }
+  },
+  "sickness": {
+    "_note": "Food sickness, the DM's ruling; the Wilderness Survival Guide and DMG were used for ideas only. Catching it: a Constitution check with checkMod added to the roll. How bad: severityDie + the Con adjustment (+ spoiledSeverity for spoiled food); the first stage whose upTo is at least the total. Days can be dice.",
+    "checkMod": { "tainted": 4, "spoiled": 10 },
+    "noMealChance": 50,
+    "severityDie": "1d8",
+    "spoiledSeverity": 2,
+    "conAdjust": [
+      { "upTo": 5, "mod": 2 },
+      { "upTo": 9, "mod": 1 },
+      { "upTo": 13, "mod": 0 },
+      { "upTo": 16, "mod": -1 },
+      { "upTo": 99, "mod": -2 }
+    ],
+    "stages": [
+      { "id": "queasy", "upTo": 3, "days": "1", "attack": -1 },
+      { "id": "sick", "upTo": 6, "days": "1d4+2", "attack": -2, "damage": -2, "move": 0.5 },
+      { "id": "laidUp", "upTo": 8, "days": "1d4", "attack": -4, "damage": -4, "move": 0, "halfHp": true, "then": { "stage": "sick", "days": "1d6" } },
+      { "id": "grave", "upTo": 99, "days": "7", "attack": -4, "damage": -4, "move": 0, "halfHp": true, "weeklyCheck": true, "then": { "stage": "sick", "days": "1d6" } }
+    ],
+    "icon": "icons/svg/poison.svg"
   }
 }

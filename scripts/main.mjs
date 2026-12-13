@@ -7,8 +7,11 @@ import * as encounter from "./rules/encounter.mjs";
 import { syncTokenLights } from "./rules/lights.mjs";
 import { onItemChange } from "./rules/provisions/item-changes.mjs";
 import { packHeaderControl } from "./rules/provisions/packs.mjs";
+import { purifyHeaderControl } from "./rules/provisions/purify.mjs";
 import { checkSpoilage } from "./rules/provisions/spoilage.mjs";
 import { setUpOldWaterskins } from "./rules/provisions/water.mjs";
+import { bindSickenButton } from "./rules/sickness/hand-eaten.mjs";
+import { onEffectDeleted } from "./rules/sickness/recovery.mjs";
 import { isActiveGM } from "./gm.mjs";
 import { party } from "./party.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
@@ -64,6 +67,12 @@ Hooks.once("init", () => {
 
 // Item sheets: a GM menu entry to make an item a ration pack that opens into meals
 Hooks.on("getHeaderControlsItemSheetV2", packHeaderControl);
+// A character's rations: Purify Food & Drink makes bad meals fresh again
+Hooks.on("getHeaderControlsItemSheetV2", purifyHeaderControl);
+
+// Food sickness: the next stage follows when one runs its course; the GM's roll button on bad-meal cards
+Hooks.on("deleteActiveEffect", onEffectDeleted);
+Hooks.on("renderChatMessageHTML", bindSickenButton);
 
 // Encounter cards: the Reroll button works for the GM; rerolled cards are dimmed
 Hooks.on("renderChatMessageHTML", (message, html) => {
