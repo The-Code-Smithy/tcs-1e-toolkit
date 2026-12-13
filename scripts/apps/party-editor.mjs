@@ -1,8 +1,8 @@
 /* Choose the party and link henchmen, animals and familiars to their masters. */
 import { MODULE, PATH, t } from "../config.mjs";
 import { acceptActorDrops } from "../drop.mjs";
-import { baseParty, companionsOf, masterOf, partyActors, partyIds, partySource, serves, setMaster } from "../party.mjs";
-import { updateState } from "../state.mjs";
+import { setTrackerMembers } from "../ars-party.mjs";
+import { baseParty, companionsOf, masterOf, partyActors, partyIds, serves, setMaster } from "../party.mjs";
 import { openSheet } from "./forms.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -15,7 +15,6 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     position: { width: 520, height: 640 },
     actions: {
       removeCompanion: PartyEditorApp.#onRemoveCompanion,
-      useDefault: PartyEditorApp.#onUseDefault,
       openSheet,
       done: function () { return this.close(); }
     }
@@ -28,7 +27,6 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   search = "";
 
   async _prepareContext() {
-    const source = partySource();
     const inParty = new Set(partyActors().map(actor => actor.id));
     const base = new Set(baseParty().map(actor => actor.id));
     const characters = game.actors.filter(actor => actor.type === "character")
@@ -72,9 +70,7 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       rows,
       search: this.search,
-      companionOptions,
-      sourceLabel: t(`Party.Source.${source}`),
-      usingDefault: source !== "chosen"
+      companionOptions
     };
   }
 
@@ -128,24 +124,15 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   async #onToggle(target) {
     const id = target.closest("[data-id]").dataset.id;
     const on = target.checked;
-    const start = partyIds();
-    await updateState(state => {
-      const ids = new Set(start);
-      if (on) ids.add(id);
-      else ids.delete(id);
-      state.party = [...ids];
-    });
+    const ids = partyIds().filter(other => other !== id);
+    if (on) ids.push(id);
+    await setTrackerMembers(ids);
     this.render();
   }
 
   static async #onRemoveCompanion(event, target) {
     const companion = game.actors.get(target.dataset.id);
     if (companion) await setMaster(companion, null);
-    this.render();
-  }
-
-  static async #onUseDefault() {
-    await updateState(state => { state.party = []; });
     this.render();
   }
 }

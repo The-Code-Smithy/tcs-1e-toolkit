@@ -126,6 +126,8 @@ Hooks.once("ready", async () => {
     Hooks.on(hook, refresh);
   }
   Hooks.on("canvasReady", () => { syncTokenLights(); refresh(); });
+  // The party is the ARS Party Tracker: redraw when it changes there
+  Hooks.on("updateSetting", setting => { if (setting.key === "ars.partyMembers") refresh(); });
 
   // Rations: keep each item's batches in step, and roll spoilage as the days go by
   Hooks.on("createItem", item => onItemChange(item, true));

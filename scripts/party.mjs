@@ -1,15 +1,13 @@
 /* What the dashboard needs to know about each party member, read from ARS. */
 import { DATA, rowFor } from "./data.mjs";
 import { pad2 } from "./format.mjs";
-import { getState } from "./state.mjs";
+import { trackerIds, trackerMembers } from "./ars-party.mjs";
 
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
 const num = value => {
   const n = Number.parseFloat(value);
   return Number.isFinite(n) ? n : 0;
 };
-
-const isPC = actor => actor?.type === "character" && actor.hasPlayerOwner;
 
 /*
  * Companions and henchmen use the ARS Party Tracker's own flags, so both tools agree:
@@ -57,41 +55,14 @@ export function serves(actor, other) {
   return false;
 }
 
-/** Members of the ARS Party Tracker, if it has any. */
-function arsPartyMembers() {
-  try {
-    return (game.settings.get("ars", "partyMembers") ?? []).map(entry => game.actors.get(entry.id)).filter(Boolean);
-  } catch {
-    return [];
-  }
-}
+/** The party before henchmen join: the ARS Party Tracker's members. An empty tracker is an empty party. */
+export const baseParty = trackerMembers;
 
-/** Where the party comes from when the GM hasn't chosen one. */
-export function partySource() {
-  if (getState().party.some(id => game.actors.has(id))) return "chosen";
-  if (arsPartyMembers().length) return "tracker";
-  if ((canvas.scene?.tokens ?? []).some(token => isPC(token.actor))) return "scene";
-  return "all";
-}
-
-/** The party before henchmen join: the chosen list or the default source. */
-export function baseParty() {
-  switch (partySource()) {
-    case "chosen": return getState().party.map(id => game.actors.get(id)).filter(Boolean);
-    case "tracker": return arsPartyMembers();
-    case "scene": return [...new Set(canvas.scene.tokens.map(token => token.actor).filter(isPC))];
-    default: return game.actors.filter(isPC);
-  }
-}
-
-/** The party as a list of ids to edit: the first change starts from whatever the party is now, not from nothing. */
-export function partyIds() {
-  return partySource() === "chosen" ? [...getState().party] : baseParty().map(actor => actor.id);
-}
+/** The party's ids, to edit. */
+export const partyIds = trackerIds;
 
 /**
- * Party actors: the GM's chosen list, else the ARS Party Tracker, else player characters
- * on the scene, else every player character. Henchmen (character companions) travel with
+ * Party actors: the ARS Party Tracker's members. Henchmen (character companions) travel with
  * their master and are listed right after them. Animals and familiars are not members;
  * they ride along on their master's card.
  */

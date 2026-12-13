@@ -1,7 +1,7 @@
 /* Drag actors from the sidebar (or a compendium) onto the party strip or the party editor. */
 import { t } from "./config.mjs";
 import { masterOf, partyActors, partyIds, serves, setMaster } from "./party.mjs";
-import { updateState } from "./state.mjs";
+import { setTrackerMembers } from "./ars-party.mjs";
 
 /** The world actor in a drop, importing it first if it came from a compendium. */
 async function droppedActor(event) {
@@ -15,16 +15,16 @@ async function droppedActor(event) {
   return imported;
 }
 
-/** Put a character in the party; the first change starts from whatever the party is now. */
+/** Put a character in the party (the ARS Party Tracker). */
 export async function addToParty(actor) {
   if (actor.type !== "character") return ui.notifications.warn(t("Party.DropOnMaster", { name: actor.name }));
   const start = partyIds();
   if (start.includes(actor.id)) return;
-  await updateState(state => { state.party = [...new Set([...start, actor.id])]; });
+  await setTrackerMembers([...start, actor.id]);
   ui.notifications.info(t("Party.Added", { name: actor.name }));
 }
 
-/** Take a character out of the party; the first change starts from whatever the party is now. */
+/** Take a character out of the party (the ARS Party Tracker). */
 export async function removeFromParty(actor) {
   // Henchmen come with their master, so they can't be removed on their own
   const master = masterOf(actor);
@@ -33,7 +33,7 @@ export async function removeFromParty(actor) {
   }
   const start = partyIds();
   if (!start.includes(actor.id)) return ui.notifications.warn(t("Party.NotInList", { name: actor.name }));
-  await updateState(state => { state.party = start.filter(id => id !== actor.id); });
+  await setTrackerMembers(start.filter(id => id !== actor.id));
   ui.notifications.info(t("Party.Removed", { name: actor.name }));
 }
 

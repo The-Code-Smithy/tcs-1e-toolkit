@@ -15,7 +15,6 @@ function defaults() {
       chance: wandering.chance, die: wandering.die, every: wandering.every, auto: true
     },
     lights: [],
-    party: [],
     picks: { reaction: null, checks: [], random: [], notes: [] },
     concealed: false,
     searchTakesTurn: true,
