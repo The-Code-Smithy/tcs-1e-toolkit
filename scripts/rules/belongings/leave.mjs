@@ -11,9 +11,12 @@ import { disguise } from "./disguise.mjs";
 /** What a character carries (not their class, spells, skills and so on). */
 const CARRIED = ["item", "armor", "container", "potion", "weapon", "currency"];
 
+/** ARS's "No-Drop" items are part of the character, not gear: Brawl, a spell's Produced Flame. */
+const NO_DROP = "noDrop";
+
 const ICON = "icons/containers/bags/pack-leather-brown.webp";
 
-export const belongingsOf = actor => actor.items.filter(item => CARRIED.includes(item.type));
+export const belongingsOf = actor => actor.items.filter(item => CARRIED.includes(item.type) && item.system.attributes?.type !== NO_DROP);
 
 /** The PC's token on the scene being viewed, if there is one. */
 export const fallenToken = actor => actor.getActiveTokens(false, true)[0] ?? null;
