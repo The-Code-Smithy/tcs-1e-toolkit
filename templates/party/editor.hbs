@@ -1,45 +1,74 @@
 <div class="tcs1e-party-editor-body">
   <div class="tcs1e-party-top">
     <input type="search" name="search" value="{{search}}" placeholder="{{localize 'TCS1E.Party.Search'}}" autocomplete="off">
+    <div class="tcs1e-party-folders">
+      {{#each folders}}
+      <label>{{label}}
+        <select name="folder" data-kind="{{kind}}">{{selectOptions ../folderChoices selected=value blank=(localize "TCS1E.Party.AllFolders")}}</select>
+      </label>
+      {{/each}}
+    </div>
     <p class="tcs1e-hint"><i class="fa-solid fa-hand-pointer"></i> {{localize "TCS1E.Party.DropHint"}}</p>
-    <p class="tcs1e-hint">{{localize "TCS1E.Party.IsTracker"}}</p>
   </div>
 
   <datalist id="tcs1e-companion-options">
-    {{#each companionOptions}}<option value="{{label}}"></option>{{/each}}
+    {{#each animalChoices}}<option value="{{label}}"></option>{{/each}}
   </datalist>
 
-  <ol class="tcs1e-party-rows">
-    {{#each rows}}
-    <li class="tcs1e-party-row" data-id="{{id}}" data-search="{{search}}">
-      <div class="tcs1e-party-line">
-        {{#if followsMaster}}<input type="checkbox" checked disabled data-tooltip="{{localize 'TCS1E.Party.Follows' name=masterName}}">{{else}}<input type="checkbox" name="inParty" {{checked inParty}} data-tooltip="TCS1E.Party.InParty">{{/if}}
-        <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}">
-        <div class="tcs1e-party-name">
-          <strong>{{name}}</strong>
-          <small>{{#if player}}{{localize "TCS1E.Party.Player"}}{{else}}{{localize "TCS1E.Party.NoPlayer"}}{{/if}}{{#if henchman}} · <i class="fa-solid fa-user-check"></i> {{localize "TCS1E.Party.Henchman"}}{{/if}}</small>
+  <div class="tcs1e-party-rows">
+    <h3>{{localize "TCS1E.Party.InParty"}} ({{memberRows.length}})</h3>
+    <ol>
+      {{#each memberRows}}
+      <li class="tcs1e-party-row" data-id="{{id}}" data-member data-search="{{search}}" style="margin-left: {{indent}}px">
+        <div class="tcs1e-party-line">
+          {{#if henchman}}<i class="fa-solid fa-user-check tcs1e-party-mark" data-tooltip="{{localize 'TCS1E.Party.HenchmanOf' name=masterName}}"></i>
+          {{else}}<input type="checkbox" name="inParty" checked data-tooltip="TCS1E.Party.Remove">{{/if}}
+          <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}">
+          <div class="tcs1e-party-name">
+            <strong>{{name}}</strong>
+            <small>{{#if henchman}}{{localize "TCS1E.Party.HenchmanOf" name=masterName}}{{else if player}}{{localize "TCS1E.Party.Player"}}{{else}}{{localize "TCS1E.Party.NoPlayer"}}{{/if}}</small>
+          </div>
+          {{#if henchman}}
+          <button type="button" data-action="release" data-tooltip="TCS1E.Party.ReleaseTip"><i class="fa-solid fa-handshake-slash"></i> {{localize "TCS1E.Party.Release"}}</button>
+          <button type="button" data-action="dismiss" data-tooltip="TCS1E.Party.DismissTip"><i class="fa-solid fa-door-open"></i> {{localize "TCS1E.Party.Dismiss"}}</button>
+          {{else if hireChoices.length}}
+          <select name="hire">{{selectOptions hireChoices blank=(localize "TCS1E.Party.AddHenchman")}}</select>
+          {{/if}}
         </div>
-        <label class="tcs1e-party-master">
-          {{localize "TCS1E.Party.WorksFor"}}
-          <select name="master">
-            {{selectOptions masters selected=masterId blank="—"}}
-          </select>
-        </label>
-      </div>
-      <div class="tcs1e-party-companions">
-        {{#each companions}}
-        <span class="tcs1e-companion">
-          <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}"> {{name}}
-          <a data-action="removeCompanion" data-id="{{id}}" data-tooltip="TCS1E.Party.RemoveCompanion"><i class="fa-solid fa-xmark"></i></a>
-        </span>
-        {{/each}}
-        <input type="text" name="addCompanion" list="tcs1e-companion-options" placeholder="{{localize 'TCS1E.Party.AddCompanion'}}" autocomplete="off">
-      </div>
-    </li>
-    {{/each}}
-  </ol>
+        <div class="tcs1e-party-companions">
+          {{#each companions}}
+          <span class="tcs1e-companion">
+            <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}"> {{name}}
+            <a data-action="removeCompanion" data-id="{{id}}" data-tooltip="TCS1E.Party.RemoveCompanion"><i class="fa-solid fa-xmark"></i></a>
+          </span>
+          {{/each}}
+          <input type="text" name="addCompanion" list="tcs1e-companion-options" placeholder="{{localize 'TCS1E.Party.AddCompanion'}}" autocomplete="off">
+        </div>
+      </li>
+      {{else}}
+      <li class="tcs1e-hint">{{localize "TCS1E.Party.NobodyIn"}}</li>
+      {{/each}}
+    </ol>
+
+    <h3>{{localize "TCS1E.Party.Others"}}</h3>
+    <ol>
+      {{#each otherRows}}
+      <li class="tcs1e-party-row" data-id="{{id}}" data-search="{{search}}">
+        <div class="tcs1e-party-line">
+          <input type="checkbox" name="inParty" data-tooltip="TCS1E.Party.Add">
+          <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}">
+          <div class="tcs1e-party-name">
+            <strong>{{name}}</strong>
+            <small>{{#if player}}{{localize "TCS1E.Party.Player"}}{{else}}{{localize "TCS1E.Party.NoPlayer"}}{{/if}}</small>
+          </div>
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+  </div>
 
   <footer class="tcs1e-party-footer">
+    <p class="tcs1e-hint">{{localize "TCS1E.Party.IsTracker"}}</p>
     <button type="button" data-action="done"><i class="fa-solid fa-check"></i> {{localize "TCS1E.Party.Done"}}</button>
   </footer>
 </div>

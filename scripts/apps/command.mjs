@@ -2,9 +2,11 @@
 import { advance, clockLabel, undo } from "../clock.mjs";
 import { MODULE, PATH, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
-import { acceptActorDrops, removeFromParty } from "../drop.mjs";
+import { acceptActorDrops } from "../drop.mjs";
+import { removeFromParty } from "../membership.mjs";
 import { party } from "../party.mjs";
 import { choices, inputValue, openSheet } from "./forms.mjs";
+import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
@@ -193,11 +195,13 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const input of this.element.querySelectorAll("[data-field]")) {
       input.addEventListener("change", event => this.#onField(event));
     }
-    // Drop an actor on a portrait to link it to that character, or anywhere else on the strip to add it
-    acceptActorDrops(this.element.querySelector(".tcs1e-party"), {
+    // A character dropped on the strip joins the party; an animal dropped on a portrait goes with that character
+    const strip = this.element.querySelector(".tcs1e-party");
+    acceptActorDrops(strip, {
       masterSelector: ".tcs1e-member",
       after: () => CommandApp.partyEditor?.rendered && CommandApp.partyEditor.render()
     });
+    memberMenu(strip);
   }
 
   #onField(event) {

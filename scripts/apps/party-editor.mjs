@@ -1,20 +1,35 @@
-/* Choose the party and link henchmen, animals and familiars to their masters. */
+/*
+ * The Party window: who is in the party (the ARS Party Tracker), their henchmen, animals and
+ * familiars, and everyone else from the GM's character folder who could join.
+ */
 import { MODULE, PATH, t } from "../config.mjs";
 import { acceptActorDrops } from "../drop.mjs";
-import { setTrackerMembers } from "../ars-party.mjs";
-import { baseParty, companionsOf, masterOf, partyActors, partyIds, serves, setMaster } from "../party.mjs";
+import { chooseFolder, FOLDER_KINDS, folderChoice, folderOptions, actorsFor } from "../folders.mjs";
+import { addToParty, dismiss, hire, release, removeFromParty } from "../membership.mjs";
+import { companionsOf, masterOf, partyActors, setMaster } from "../party.mjs";
 import { openSheet } from "./forms.mjs";
+import { animalChoices, henchmanChoices } from "./party-choices.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+
+/** How far a henchman is indented under their master, per level of service. */
+const INDENT = 26;
+
+const searchText = (...names) => names.filter(Boolean).join(" ").toLowerCase();
+
+/** Character portraits first by player, then by name. */
+const playersFirst = (a, b) => Number(b.hasPlayerOwner) - Number(a.hasPlayerOwner) || a.name.localeCompare(b.name);
 
 export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE}-party`,
     classes: ["tcs1e", "tcs1e-party-editor"],
     window: { title: "TCS1E.Party.Choose", icon: "fa-solid fa-users-gear", resizable: true },
-    position: { width: 520, height: 640 },
+    position: { width: 560, height: 680 },
     actions: {
       removeCompanion: PartyEditorApp.#onRemoveCompanion,
+      release: PartyEditorApp.#withActor(release),
+      dismiss: PartyEditorApp.#withActor(dismiss),
       openSheet,
       done: function () { return this.close(); }
     }
@@ -26,91 +41,89 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   search = "";
 
+  /** A row's actor, then re-draw. */
+  static #withActor(change) {
+    return async function (event, target) {
+      const actor = game.actors.get(target.closest("[data-id]").dataset.id);
+      if (actor) await change(actor);
+      this.render();
+    };
+  }
+
   async _prepareContext() {
-    const inParty = new Set(partyActors().map(actor => actor.id));
-    const base = new Set(baseParty().map(actor => actor.id));
-    const characters = game.actors.filter(actor => actor.type === "character")
-      .sort((a, b) => Number(b.hasPlayerOwner) - Number(a.hasPlayerOwner) || a.name.localeCompare(b.name));
+    const members = partyActors();
+    const inParty = new Set(members.map(actor => actor.id));
+    const depth = actor => {
+      let n = 0;
+      for (let master = masterOf(actor); master && inParty.has(master.id) && n < 10; master = masterOf(master)) n += 1;
+      return n;
+    };
 
-    // Anything that isn't already someone's companion can be added as one; names must be unique in the list
-    const linked = new Set(game.actors.contents.flatMap(actor => companionsOf(actor).map(c => c.id)));
-    const seenNames = new Map();
-    const companionOptions = game.actors
-      .filter(actor => actor.type !== "character" && !linked.has(actor.id))
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map(actor => {
-        const count = (seenNames.get(actor.name) ?? 0) + 1;
-        seenNames.set(actor.name, count);
-        return { id: actor.id, label: count > 1 ? `${actor.name} (${count})` : actor.name };
-      });
-    this.companionOptions = companionOptions;
-
-    const rows = characters.map(actor => {
+    const memberRows = members.map(actor => {
       const master = masterOf(actor);
+      const henchman = actor.type === "character" && !!master && inParty.has(master.id);
       const companions = companionsOf(actor).filter(c => c.type !== "character");
       return {
         id: actor.id,
         name: actor.name,
         img: actor.img,
         player: actor.hasPlayerOwner,
-        inParty: inParty.has(actor.id),
-        // A henchman travels with their master; untick the master instead
-        followsMaster: inParty.has(actor.id) && !base.has(actor.id) && !!master && inParty.has(master.id),
+        henchman,
         masterName: master?.name ?? "",
-        henchman: !!actor.getFlag("world", "henchman"),
-        masterId: master?.id ?? "",
-        masters: characters
-          .filter(other => other.id !== actor.id && !serves(other, actor))
-          .map(other => ({ value: other.id, label: other.name })),
+        indent: depth(actor) * INDENT,
+        hireChoices: henchman ? [] : henchmanChoices(actor),
         companions: companions.map(c => ({ id: c.id, name: c.name, img: c.img })),
-        search: [actor.name, master?.name, ...companions.map(c => c.name)].filter(Boolean).join(" ").toLowerCase()
+        search: searchText(actor.name, master?.name, ...companions.map(c => c.name))
       };
     });
 
+    const otherRows = actorsFor("characters")
+      .filter(actor => actor.type === "character" && !inParty.has(actor.id))
+      .sort(playersFirst)
+      .map(actor => ({ id: actor.id, name: actor.name, img: actor.img, player: actor.hasPlayerOwner, search: searchText(actor.name) }));
+
+    this.animalChoices = animalChoices();
     return {
-      rows,
       search: this.search,
-      companionOptions
+      folders: FOLDER_KINDS.map(kind => ({ kind, label: t(`Party.Folder.${kind}`), value: folderChoice(kind) })),
+      folderChoices: folderOptions(),
+      memberRows,
+      otherRows,
+      animalChoices: this.animalChoices
     };
   }
 
   _onRender(context, options) {
     super._onRender(context, options);
     const html = this.element;
-    const search = html.querySelector("[name=search]");
-    search.addEventListener("input", event => {
+    const on = (selector, handler) => html.querySelectorAll(selector).forEach(el => el.addEventListener("change", async event => {
+      const actor = game.actors.get(event.target.closest("[data-id]")?.dataset.id);
+      await handler(event.target, actor);
+      this.render();
+    }));
+
+    html.querySelector("[name=search]").addEventListener("input", event => {
       this.search = event.target.value;
       this.#applySearch();
     });
     this.#applySearch();
 
-    // Drop an actor on a row to link it to that character, or anywhere else to add it to the party
+    // A character dropped anywhere joins the party; an animal dropped on a row goes with that character
     acceptActorDrops(html.querySelector(".tcs1e-party-editor-body"), {
-      masterSelector: ".tcs1e-party-row",
+      masterSelector: ".tcs1e-party-row[data-member]",
       after: () => this.render()
     });
 
-    for (const box of html.querySelectorAll("input[name=inParty]")) {
-      box.addEventListener("change", event => this.#onToggle(event.target));
-    }
-
-    for (const select of html.querySelectorAll("select[name=master]")) {
-      select.addEventListener("change", async event => {
-        const actor = game.actors.get(event.target.closest("[data-id]").dataset.id);
-        await setMaster(actor, game.actors.get(event.target.value) ?? null);
-        this.render();
-      });
-    }
-
-    for (const input of html.querySelectorAll("input[name=addCompanion]")) {
-      input.addEventListener("change", async event => {
-        const option = this.companionOptions.find(o => o.label === event.target.value.trim());
-        if (!option) return;
-        const master = game.actors.get(event.target.closest("[data-id]").dataset.id);
-        await setMaster(game.actors.get(option.id), master);
-        this.render();
-      });
-    }
+    on("select[name=folder]", select => chooseFolder(select.dataset.kind, select.value));
+    on("input[name=inParty]", (box, actor) => (box.checked ? addToParty(actor) : removeFromParty(actor)));
+    on("select[name=hire]", (select, master) => {
+      const henchman = game.actors.get(select.value);
+      return henchman ? hire(master, henchman) : null;
+    });
+    on("input[name=addCompanion]", (input, master) => {
+      const choice = this.animalChoices.find(c => c.label === input.value.trim());
+      return choice ? hire(master, game.actors.get(choice.value)) : null;
+    });
   }
 
   /** Hide rows that don't match; the search also matches a row's companions and master. */
@@ -119,15 +132,6 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const row of this.element.querySelectorAll(".tcs1e-party-row")) {
       row.hidden = !!text && !row.dataset.search.includes(text);
     }
-  }
-
-  async #onToggle(target) {
-    const id = target.closest("[data-id]").dataset.id;
-    const on = target.checked;
-    const ids = partyIds().filter(other => other !== id);
-    if (on) ids.push(id);
-    await setTrackerMembers(ids);
-    this.render();
   }
 
   static async #onRemoveCompanion(event, target) {

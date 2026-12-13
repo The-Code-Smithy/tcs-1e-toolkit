@@ -165,7 +165,7 @@ export function describe(actor) {
     img: actor.img,
     hp,
     hpPct,
-    master: master ? { id: master.id, name: master.name } : null,
+    master: master ? { id: master.id, name: master.name, shortName: master.name.split(/\s+/)[0] } : null,
     henchman: !!actor.getFlag?.("world", "henchman") || master?.type === "character",
     pets,
     // ARS works armour class out into armorClass.display; attributes.ac is only the unarmoured base

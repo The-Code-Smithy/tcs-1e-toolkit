@@ -19,7 +19,7 @@
     {{#each members}}
     <figure class="tcs1e-member{{#if henchman}} tcs1e-henchman{{/if}}" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}{{#if master}}<br>{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}{{/if}}">
       <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
-        {{#if henchman}}<span class="tcs1e-badge"><i class="fa-solid fa-user-check"></i></span>{{/if}}
+        
         {{#if pets.length}}
         <span class="tcs1e-pets">
           {{#each pets}}<img class="tone-{{hpTone}}" src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}: {{hpLabel}} hp">{{/each}}
@@ -29,6 +29,7 @@
         <a class="tcs1e-remove" data-action="removeMember" data-tooltip="TCS1E.Party.Remove"><i class="fa-solid fa-xmark"></i></a>
       </div>
       <figcaption>{{shortName}}</figcaption>
+      {{#if henchman}}{{#if master}}<small class="tcs1e-master" data-tooltip="{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}"><i class="fa-solid fa-user-check"></i> {{master.shortName}}</small>{{/if}}{{/if}}
       <div class="tcs1e-hp"><span style="width:{{hpPct}}%"></span><em>{{hp.value}} / {{hp.max}}</em></div>
       <small data-tooltip="{{localize 'TCS1E.Party.AcTip' shieldless=acShieldless rear=acRear}}"><i class="fa-solid fa-shield"></i> {{localize "TCS1E.Party.Ac"}} {{ac}}</small>
     </figure>

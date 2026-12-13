@@ -1,7 +1,6 @@
-/* Drag actors from the sidebar (or a compendium) onto the party strip or the party editor. */
+/* Drag actors from the sidebar (or a compendium) onto the party strip or the Party window. */
 import { t } from "./config.mjs";
-import { masterOf, partyActors, partyIds, serves, setMaster } from "./party.mjs";
-import { setTrackerMembers } from "./ars-party.mjs";
+import { addToParty, hire } from "./membership.mjs";
 
 /** The world actor in a drop, importing it first if it came from a compendium. */
 async function droppedActor(event) {
@@ -15,39 +14,10 @@ async function droppedActor(event) {
   return imported;
 }
 
-/** Put a character in the party (the ARS Party Tracker). */
-export async function addToParty(actor) {
-  if (actor.type !== "character") return ui.notifications.warn(t("Party.DropOnMaster", { name: actor.name }));
-  const start = partyIds();
-  if (start.includes(actor.id)) return;
-  await setTrackerMembers([...start, actor.id]);
-  ui.notifications.info(t("Party.Added", { name: actor.name }));
-}
-
-/** Take a character out of the party (the ARS Party Tracker). */
-export async function removeFromParty(actor) {
-  // Henchmen come with their master, so they can't be removed on their own
-  const master = masterOf(actor);
-  if (master && actor.type === "character" && partyActors().some(member => member.id === master.id)) {
-    return ui.notifications.warn(t("Party.FollowsMaster", { name: actor.name, master: master.name }));
-  }
-  const start = partyIds();
-  if (!start.includes(actor.id)) return ui.notifications.warn(t("Party.NotInList", { name: actor.name }));
-  await setTrackerMembers(start.filter(id => id !== actor.id));
-  ui.notifications.info(t("Party.Removed", { name: actor.name }));
-}
-
-/** Link an actor to a master: characters become henchmen, anything else an animal or familiar. */
-export async function attachTo(master, actor) {
-  if (actor.id === master.id) return;
-  if (serves(master, actor)) return ui.notifications.warn(t("Party.Loop", { name: actor.name, master: master.name }));
-  await setMaster(actor, master);
-  ui.notifications.info(t(actor.type === "character" ? "Party.NowWorksFor" : "Party.NowWith", { name: actor.name, master: master.name }));
-}
-
 /**
- * Make `zone` accept dropped actors. Dropping on an element matching `masterSelector`
- * (with a data-id) links the actor to that character; anywhere else adds it to the party.
+ * Make `zone` accept dropped actors. A character joins the party wherever it lands; an animal or
+ * familiar dropped on an element matching `masterSelector` (with a data-id) goes with that character.
+ * Henchmen are hired from the strip's right-click menu, never by a drop.
  */
 export function acceptActorDrops(zone, { masterSelector, after } = {}) {
   if (!zone) return;
@@ -71,7 +41,7 @@ export function acceptActorDrops(zone, { masterSelector, after } = {}) {
     if (!actor) return;
     const masterId = masterSelector ? event.target.closest(masterSelector)?.dataset.id : null;
     const master = masterId ? game.actors.get(masterId) : null;
-    if (master) await attachTo(master, actor);
+    if (actor.type !== "character" && master) await hire(master, actor);
     else await addToParty(actor);
     after?.();
   });

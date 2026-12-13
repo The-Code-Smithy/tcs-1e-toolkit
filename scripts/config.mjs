@@ -25,6 +25,11 @@ export function registerSettings({ refresh }) {
     type: Number, default: 1, range: { min: 1, max: 24, step: 1 }
   });
 
+  // Hidden: the Actor folders the Party window lists people from ("" = every actor)
+  game.settings.register(MODULE, "folders", {
+    scope: "world", config: false, type: Object, default: { characters: "", henchmen: "", animals: "" }, onChange: refresh
+  });
+
   // Hidden: dashboard state, kept by the GM
   game.settings.register(MODULE, "state", {
     scope: "world", config: false, type: Object, default: {}, onChange: refresh
