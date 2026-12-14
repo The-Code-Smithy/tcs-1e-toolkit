@@ -113,6 +113,25 @@ export async function sell(item, gp) {
 /** Not party treasure after all (a gift, a GM's slip): it no longer waits. */
 export const ignore = item => mark(item, IGNORED);
 
+/**
+ * Can the GM count this item by hand? A magic item worth XP on a character that hasn't been counted
+ * yet: one from before the toolkit noted magic items, or one that came to someone outside the party
+ * (or that the GM took off the list).
+ */
+export const canCount = item => item.parent?.type === "character" && item.type !== "spell"
+  && !!item.system.attributes?.magic && [null, IGNORED].includes(markOf(item)) && itemXp(item) > 0;
+
+/**
+ * Count it now. Still in the dungeon: it waits for Back to safety like anything found. Already home:
+ * it pays its keeper now if identified, or the moment it is. Returns the XP paid now (0 if it waits).
+ */
+export async function count(item, { home }) {
+  if (!home) return mark(item, FOUND).then(() => 0);
+  if (isIdentified(item)) return pay(item);
+  await mark(item, HOME);
+  return 0;
+}
+
 /** createItem: a magic item arriving on a party member is marked found, unless it already carries a mark. */
 export function onMagicArrives(item) {
   const actor = item.parent;

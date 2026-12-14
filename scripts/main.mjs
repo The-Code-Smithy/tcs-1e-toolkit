@@ -19,6 +19,7 @@ import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
 import { onIdentified, onMagicArrives } from "./rules/treasure/magic-xp.mjs";
+import { countHeaderControl } from "./rules/treasure/magic-xp-menu.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
 let command;
@@ -75,6 +76,7 @@ Hooks.on("getHeaderControlsItemSheetV2", packHeaderControl);
 // A character's rations: set the food's condition, or Purify Food & Drink
 Hooks.on("getHeaderControlsItemSheetV2", rationHeaderControls);
 Hooks.on("getHeaderControlsItemSheetV2", appraisalHeaderControl);
+Hooks.on("getHeaderControlsItemSheetV2", countHeaderControl);
 // A fallen PC's gear and coins, left where they fell as an ARS loot pile
 Hooks.on("getHeaderControlsActorSheetV2", belongingsHeaderControl);
 

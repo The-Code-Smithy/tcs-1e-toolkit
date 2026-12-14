@@ -528,7 +528,17 @@
       "PaysNow": "{item}, kept by {name}: <strong>{xp} XP</strong>",
       "Waits": "{item}, kept by {name}: {xp} XP when it is identified",
       "Award": "{name} keeps {item}: {xp} XP",
-      "Banked": "Back to safety: {paid} magic item(s) paid their keepers; {waiting} wait to be identified."
+      "Banked": "Back to safety: {paid} magic item(s) paid their keepers; {waiting} wait to be identified.",
+      "CountMenu": "Count for XP",
+      "CountTitle": "Count for XP: {item}",
+      "CountIntro": "{item} hasn't been counted for experience. Kept, it is worth <strong>{xp} XP</strong> to {name} (half for a henchman).",
+      "CountIdentified": "It is identified. Already back to safety: it pays now. Still in the dungeon: it pays at the next Back to safety.",
+      "CountUnidentified": "It isn't identified yet, so either way it pays only once it is (tick Identified as usual), and not before the party is back to safety.",
+      "AlreadyHome": "Already back to safety",
+      "StillAway": "Still in the dungeon",
+      "CountedPaid": "{name} keeps {item}: {xp} XP into Un-Applied.",
+      "CountedWaits": "{item} will pay {name} when it is identified.",
+      "CountedFound": "{item} is in the Ledger's magic items and pays at Back to safety."
     }
   }
 }
