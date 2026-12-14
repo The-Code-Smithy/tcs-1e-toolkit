@@ -2,6 +2,7 @@
 import { DATA, rowFor } from "./data.mjs";
 import { pad2 } from "./format.mjs";
 import { trackerIds, trackerMembers } from "./ars-party.mjs";
+import { bandLimits } from "./rules/encumbrance.mjs";
 
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
 const num = value => {
@@ -176,6 +177,7 @@ export function describe(actor) {
     moveInches: Math.round(moveFeet / 10),
     encumbrance: actor.encumbrance ?? null,
     carried: num(actor.carriedweight),
+    loadLimits: bandLimits(actor),
     raceKey,
     raceName: raceItem?.name ?? "Human",
     classes,

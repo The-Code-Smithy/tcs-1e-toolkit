@@ -87,6 +87,7 @@
 .tcs1e-meter.low > span { background: var(--tcs-bad); }
 .tcs1e-meter.tone-good > span { background: var(--tcs-good); }
 .tcs1e-meter.tone-bad > span { background: var(--tcs-bad); }
+.tcs1e-load > i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0, 0, 0, 0.6); }
 
 /* Chips */
 .tcs1e-chips { display: flex; gap: 4px; flex-wrap: wrap; }

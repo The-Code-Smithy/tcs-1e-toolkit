@@ -373,7 +373,8 @@
     },
     "Encumbrance": {
       "Title": "Encumbrance",
-      "Hint": "Bands and weights come from ARS.",
+      "Hint": "Bands and weights come from ARS. Each bar is measured against that character's own Strength; the ticks mark where each band ends.",
+      "LimitsTip": "Band limits (lb): {limits}",
       "unencumbered": "Unencumbered",
       "light": "Light",
       "moderate": "Moderate",

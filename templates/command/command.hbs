@@ -237,7 +237,7 @@
             {{#each encumbrance}}
             <tr>
               <td>{{shortName}}</td>
-              <td><span class="tcs1e-meter tone-{{tone}}"><span style="width:{{pct}}%"></span></span></td>
+              <td><span class="tcs1e-meter tcs1e-load tone-{{tone}}" data-tooltip="{{localize 'TCS1E.Encumbrance.LimitsTip' limits=limitText}}"><span style="width:{{pct}}%"></span>{{#each ticks}}<i style="left:{{this}}%"></i>{{/each}}</span></td>
               <td class="tone-{{tone}}">{{band}}</td>
               <td class="tcs1e-num">{{carried}} lb</td>
             </tr>

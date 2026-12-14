@@ -14,6 +14,7 @@ import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
+import { loadBar } from "../rules/encumbrance.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
 import { convertToMeals, eat } from "../rules/provisions/meals.mjs";
@@ -174,7 +175,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         band: m.encumbrance ? t(`Encumbrance.${m.encumbrance}`) : "-",
         tone: ENCUMBRANCE_TONE[m.encumbrance] ?? "none",
         carried: Math.round(m.carried),
-        pct: Math.clamp(Math.round((m.carried / 150) * 100), 0, 100)
+        ...loadBar(m.carried, m.loadLimits)
       })),
       lights: lightView(members),
       lightKinds: Object.entries(DATA.config.lights).map(([key, def]) => ({ key, ...def })),
