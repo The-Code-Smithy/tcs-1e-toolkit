@@ -27,6 +27,30 @@
     <p class="tcs1e-hint">{{localize "TCS1E.Treasure.NoFinds"}}</p>
     {{/if}}
 
+    {{#if magic.length}}
+    <h3>{{localize "TCS1E.MagicXp.Heading"}}</h3>
+    <table class="tcs1e-table tcs1e-magic">
+      <thead><tr>
+        <th>{{localize "TCS1E.MagicXp.Item"}}</th><th>{{localize "TCS1E.MagicXp.Keeper"}}</th><th>XP</th><th>{{localize "TCS1E.MagicXp.Status"}}</th><th></th>
+      </tr></thead>
+      <tbody>
+        {{#each magic}}
+        <tr data-actor="{{actorId}}" data-item="{{itemId}}">
+          <td>{{name}}{{#if alias}} <small class="tcs1e-hint">({{localize "TCS1E.MagicXp.PlayersSee" alias=alias}})</small>{{/if}}</td>
+          <td>{{keeper}}</td>
+          <td>{{xp}}</td>
+          <td><small>{{status}}</small></td>
+          <td class="tcs1e-nowrap">
+            <a data-action="sellMagic" data-tooltip="TCS1E.MagicXp.SellTip"><i class="fa-solid fa-scale-balanced"></i></a>
+            <a data-action="ignoreMagic" data-tooltip="TCS1E.MagicXp.IgnoreTip"><i class="fa-solid fa-xmark"></i></a>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <p class="tcs1e-hint">{{localize "TCS1E.MagicXp.Hint"}}</p>
+    {{/if}}
+
     {{#if banked.length}}
     <h3>{{localize "TCS1E.Treasure.History"}}</h3>
     <ol class="tcs1e-banked">
@@ -39,6 +63,6 @@
 
   <footer class="tcs1e-treasure-footer">
     <p class="tcs1e-hint">{{localize "TCS1E.Treasure.Summary" gp=lootedGp finds=lootedFinds left=leftGp}}</p>
-    <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not lootedCount)}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
+    <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not (or lootedCount magicFoundCount))}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
   </footer>
 </div>

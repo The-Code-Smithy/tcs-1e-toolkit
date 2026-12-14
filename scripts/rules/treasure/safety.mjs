@@ -2,10 +2,12 @@
  * Back to safety: looted finds become experience. Each find is shared among the members who were
  * there when it was found (the GM can strike someone off); a henchman gets half a share, as ARS
  * does for its group awards. The experience goes straight into each character's Un-Applied box.
+ * Magic items found on the way pay their keepers too, or wait to be identified (magic-xp.mjs).
  */
 import { t } from "../../config.mjs";
 import { log } from "../../state.mjs";
 import { changeLedger, getLedger, stamp } from "./ledger.mjs";
+import { bringHome, homeOutcome, waitingItems } from "./magic-xp.mjs";
 import { findCount } from "./view.mjs";
 
 const isHenchman = actor => !!actor.getFlag("world", "henchman");
@@ -27,23 +29,47 @@ export function shares(finds) {
 
 const escape = foundry.utils.escapeHTML;
 
-/** Show the shares and, if the GM agrees, hand them out. */
-export async function backToSafety() {
-  const looted = getLedger().finds.filter(f => f.looted);
-  if (!looted.length) return ui.notifications.warn(t("Treasure.NothingLooted"));
-  const xp = shares(looted);
-  const total = looted.reduce((sum, f) => sum + f.gp, 0);
+function treasureSection(looted, xp, total) {
+  if (!looted.length) return "";
   const rows = [...xp].map(([id, n]) => {
     const actor = game.actors.get(id);
     return `<li>${escape(actor.name)}: <strong>${n.toLocaleString()} XP</strong>${isHenchman(actor) ? ` (${t("Treasure.HalfShare")})` : ""}</li>`;
   }).join("");
+  return `<p>${t("Treasure.SafetyIntro", { finds: findCount(looted.length), gp: total.toLocaleString() })}</p><ul>${rows}</ul>`;
+}
+
+function magicSection(magic) {
+  if (!magic.length) return "";
+  const rows = magic.map(m => {
+    const who = { item: escape(m.item.name), name: escape(m.keeper.name), xp: m.keeperXp.toLocaleString() };
+    return `<li>${t(m.now ? "MagicXp.PaysNow" : "MagicXp.Waits", who)}</li>`;
+  }).join("");
+  return `<p>${t("MagicXp.SafetyIntro")}</p><ul>${rows}</ul>`;
+}
+
+/** Show the shares and, if the GM agrees, hand them out. */
+export async function backToSafety() {
+  const looted = getLedger().finds.filter(f => f.looted);
+  const found = waitingItems();
+  const magic = homeOutcome(found);
+  if (!looted.length && !magic.length) return ui.notifications.warn(t("Treasure.NothingLooted"));
+  const xp = shares(looted);
+  const total = looted.reduce((sum, f) => sum + f.gp, 0);
 
   const ok = await foundry.applications.api.DialogV2.confirm({
     window: { title: t("Treasure.SafetyTitle"), icon: "fa-solid fa-house-flag" },
-    content: `<p>${t("Treasure.SafetyIntro", { finds: findCount(looted.length), gp: total.toLocaleString() })}</p><ul>${rows}</ul><p class="hint">${t("Treasure.SafetyHint")}</p>`
+    content: `${treasureSection(looted, xp, total)}${magicSection(magic)}<p class="hint">${t("Treasure.SafetyHint")}</p>`
   });
   if (!ok) return;
 
+  if (looted.length) await bankTreasure(looted, xp, total);
+  if (magic.length) {
+    const { paid, waiting } = await bringHome(found);
+    await log(t("MagicXp.Banked", { paid: paid.length, waiting: waiting.length }));
+  }
+}
+
+async function bankTreasure(looted, xp, total) {
   // ARS's own grant: adds to Un-Applied (and Total Earned) and posts its "Experience Awarded" card
   for (const [id, n] of xp) {
     const actor = game.actors.get(id);

@@ -452,7 +452,7 @@
       "BackToSafety": "Back to safety",
       "LootedGp": "gp looted, not yet home",
       "NotLootedGp": "gp on bodies not looted",
-      "Hint": "Coins, gems and jewellery on defeated monsters are noted when ARS marks them defeated. They start as looted: untick the bodies the party left behind. The XP counts once the party is back to safety, and goes into each character's Un-Applied box.",
+      "Hint": "Coins, gems and jewellery on defeated monsters are noted when ARS marks them defeated. They start as looted: untick the bodies the party left behind. Magic items are noted when they land on a party member. The XP counts once the party is back to safety, and goes into each character's Un-Applied box.",
       "NotHome": "Found, not yet back to safety",
       "Looted": "Looted",
       "LootedTip": "The party took this treasure",
@@ -466,7 +466,7 @@
       "NoFinds": "Nothing found yet. Coins, gems and jewellery on monsters are noted when ARS marks them defeated (with someone in the party).",
       "History": "Brought back to safety",
       "Summary": "{gp} gp looted from {finds}; {left} gp left on bodies not looted.",
-      "NothingLooted": "Nothing has been looted yet. Tick Looted on the finds the party took.",
+      "NothingLooted": "Nothing to bring home yet: tick Looted on the finds the party took. Magic items are noted when they land on a party member.",
       "SafetyTitle": "Back to safety",
       "SafetyIntro": "Treasure worth {gp} gp from {finds} becomes experience (1 XP per gp), shared among who was there for each find:",
       "SafetyHint": "Each share goes into the character's Un-Applied experience box, ready to apply from their sheet. Bodies not looted stay in the ledger.",
@@ -507,6 +507,28 @@
       "SetByGm": "Set by the GM",
       "Save": "Save",
       "Reroll": "Roll again"
+    },
+    "MagicXp": {
+      "Heading": "Magic items",
+      "Item": "Item",
+      "Keeper": "Kept by",
+      "Status": "Status",
+      "PlayersSee": "players see \"{alias}\"",
+      "NotHome": "Not home yet",
+      "AwaitingId": "Home: pays when identified",
+      "Hint": "A kept magic item is worth its XP to whoever holds it, once the party is back to safety and the item is identified (tick Identified on it as usual). Handing it to another PC is still keeping it. Sold, the price is shared like coins instead.",
+      "SellTip": "Sold: type the price, shared like coins at the next Back to safety",
+      "IgnoreTip": "Not party treasure: take it off this list",
+      "SellTitle": "Sold: {item}",
+      "SellIntro": "The price counts as treasure taken, shared among the party like coins at the next Back to safety. The item no longer pays its keeper.",
+      "Price": "Sold for (gp)",
+      "Sell": "Sold",
+      "SoldSource": "{item} (sold)",
+      "SafetyIntro": "Magic items kept:",
+      "PaysNow": "{item}, kept by {name}: <strong>{xp} XP</strong>",
+      "Waits": "{item}, kept by {name}: {xp} XP when it is identified",
+      "Award": "{name} keeps {item}: {xp} XP",
+      "Banked": "Back to safety: {paid} magic item(s) paid their keepers; {waiting} wait to be identified."
     }
   }
 }

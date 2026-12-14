@@ -81,6 +81,8 @@
 .tcs1e-table th { color: var(--tcs-dim); font-weight: normal; font-size: 0.8em; text-align: left; }
 .tcs1e-table td { padding: 2px 4px; border: none; }
 .tcs1e-table tr.tcs1e-hl td { color: var(--tcs-gold); }
+.tcs1e-nowrap { white-space: nowrap; }
+.tcs1e-nowrap a + a { margin-left: 6px; }
 .tcs1e-num { text-align: right; color: var(--tcs-dim); white-space: nowrap; }
 .tcs1e-meter { display: inline-block; position: relative; width: 60px; height: 6px; background: var(--tcs-line); border-radius: 3px; overflow: hidden; vertical-align: middle; }
 .tcs1e-meter > span { position: absolute; inset: 0 auto 0 0; background: var(--tcs-warn); }

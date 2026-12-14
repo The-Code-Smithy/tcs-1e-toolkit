@@ -1,14 +1,22 @@
 /* The Treasure window: what was found but not yet brought back to safety, and what has been banked. */
-import { MODULE, PATH } from "../config.mjs";
+import { MODULE, PATH, t } from "../config.mjs";
 import { coinText } from "../rules/treasure/coins.mjs";
 import { valueText } from "../rules/treasure/gem-value.mjs";
 import { getLedger, removeFind, updateFind } from "../rules/treasure/ledger.mjs";
+import { ignore, sell } from "../rules/treasure/magic-xp.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
-import { findCount, treasureView, when } from "../rules/treasure/view.mjs";
+import { findCount, magicView, treasureView, when } from "../rules/treasure/view.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const findId = target => target.closest("[data-find]").dataset.find;
+
+const magicItem = target => {
+  const row = target.closest("[data-item]");
+  return game.actors.get(row.dataset.actor)?.items.get(row.dataset.item);
+};
+
+const ITEM_HOOKS = ["createItem", "updateItem", "deleteItem"];
 
 export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -19,6 +27,8 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
     actions: {
       toggleAway: TreasureLedgerApp.#onToggleAway,
       removeFind: (event, target) => removeFind(findId(target)),
+      sellMagic: TreasureLedgerApp.#onSell,
+      ignoreMagic: (event, target) => { const item = magicItem(target); if (item) ignore(item); },
       backToSafety: () => backToSafety()
     }
   };
@@ -32,6 +42,7 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
     return {
       ...treasureView(),
       lootedFinds: findCount(finds.filter(f => f.looted).length),
+      magic: magicView(),
       finds: finds.map(f => ({
         ...f,
         coinText: coinText(f.coins),
@@ -54,11 +65,15 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     this.hook = Hooks.on("updateSetting", setting => { if (setting.key === `${MODULE}.treasure`) this.render(); });
+    // Magic items live on the characters, so a change to any item may change the list
+    const refresh = foundry.utils.debounce(() => this.render(), 200);
+    this.itemHooks = ITEM_HOOKS.map(hook => [hook, Hooks.on(hook, refresh)]);
   }
 
   _onClose(options) {
     super._onClose(options);
     Hooks.off("updateSetting", this.hook);
+    for (const [hook, id] of this.itemHooks ?? []) Hooks.off(hook, id);
   }
 
   _onRender(context, options) {
@@ -69,6 +84,19 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
     for (const input of this.element.querySelectorAll("input[name=gp]")) {
       input.addEventListener("change", () => updateFind(findId(input), find => { find.gp = Math.max(0, Math.floor(Number(input.value) || 0)); }));
     }
+  }
+
+  /** Sold for gold: ask the price, which is shared like coins at the next Back to safety. */
+  static async #onSell(event, target) {
+    const item = magicItem(target);
+    if (!item) return;
+    const gp = await foundry.applications.api.DialogV2.prompt({
+      window: { title: t("MagicXp.SellTitle", { item: item.name }), icon: "fa-solid fa-scale-balanced" },
+      content: `<p>${t("MagicXp.SellIntro")}</p><div class="form-group"><label>${t("MagicXp.Price")}</label><input type="number" name="gp" min="0" step="1" autofocus></div>`,
+      ok: { label: t("MagicXp.Sell"), callback: (ev, button) => button.form.elements.gp.valueAsNumber },
+      rejectClose: false
+    });
+    if (Number.isFinite(gp) && gp >= 0) await sell(item, Math.floor(gp));
   }
 
   /** Strike someone off a find (they weren't really there), or put them back. */

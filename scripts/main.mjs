@@ -18,6 +18,7 @@ import { belongingsHeaderControl } from "./rules/belongings/menu.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
+import { onIdentified, onMagicArrives } from "./rules/treasure/magic-xp.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
 let command;
@@ -139,6 +140,8 @@ Hooks.once("ready", async () => {
   watchDefeated();
   Hooks.on("createItem", onStoneChange);
   Hooks.on("updateItem", onStoneChange);
+  Hooks.on("createItem", onMagicArrives);
+  Hooks.on("updateItem", onIdentified);
   Hooks.on("updateSetting", onAwardsChanged);
   Hooks.on("createSetting", onAwardsChanged);
 
