@@ -46,11 +46,20 @@ async function appraiseOne(item) {
 /** What the stones in this item are worth: { gp, stones: [{ gp, working }] }, or null if not appraised. */
 export const appraisalOf = item => item.getFlag(MODULE, FLAG) ?? null;
 
+/** Appraisals under way, by item. */
+const rolling = new Map();
+
 /**
  * Appraise any stones in this item that haven't been yet (one roll per stone in the stack), and
  * keep the result on the item (a GM writes it). Returns the appraisal.
  */
-export async function appraise(item) {
+export function appraise(item) {
+  // Two callers at once share one roll
+  if (!rolling.has(item.uuid)) rolling.set(item.uuid, rollAppraisal(item).finally(() => rolling.delete(item.uuid)));
+  return rolling.get(item.uuid);
+}
+
+async function rollAppraisal(item) {
   if (!isStone(item)) return null;
   const known = appraisalOf(item);
   const stones = [...(known?.stones ?? [])].slice(0, quantity(item));
@@ -77,12 +86,17 @@ export function setValue(item, gp) {
   return item.setFlag(MODULE, FLAG, { gp, stones: Array.from({ length: quantity(item) }, () => ({ ...each })) });
 }
 
+/** An appraised stack as the ledger keeps it. */
+export const stoneEntry = (item, appraisal) => ({
+  name: item.name, quantity: quantity(item), gp: appraisal.gp, working: appraisal.stones.flatMap(s => s.working)
+});
+
 /** Appraise every stone an actor carries: [{ name, gp, working }] for those with a value. */
 export async function stonesOf(actor) {
   const found = [];
   for (const item of actor?.items ?? []) {
     const appraisal = await appraise(item);
-    if (appraisal) found.push({ name: item.name, quantity: quantity(item), gp: appraisal.gp, working: appraisal.stones.flatMap(s => s.working) });
+    if (appraisal) found.push(stoneEntry(item, appraisal));
   }
   return found;
 }

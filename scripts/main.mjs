@@ -18,6 +18,7 @@ import { belongingsHeaderControl } from "./rules/belongings/menu.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
+import { onLootTaken, onSplitCard, onSplitDone } from "./rules/treasure/loot.mjs";
 import { onIdentified, onMagicArrives } from "./rules/treasure/magic-xp.mjs";
 import { countHeaderControl } from "./rules/treasure/magic-xp-menu.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
@@ -143,6 +144,10 @@ Hooks.once("ready", async () => {
   Hooks.on("createItem", onStoneChange);
   Hooks.on("updateItem", onStoneChange);
   Hooks.on("createItem", onMagicArrives);
+  // Coins, gems and jewellery taken from a loot actor, or split with the party
+  Hooks.on("createItem", onLootTaken);
+  Hooks.on("createChatMessage", onSplitCard);
+  Hooks.on("deleteItem", onSplitDone);
   Hooks.on("updateItem", onIdentified);
   Hooks.on("updateSetting", onAwardsChanged);
   Hooks.on("createSetting", onAwardsChanged);

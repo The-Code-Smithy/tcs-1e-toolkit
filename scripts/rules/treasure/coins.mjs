@@ -8,19 +8,22 @@ export const rates = () => {
   return table[game.settings.get("ars", "systemVariant")] ?? table[0] ?? { cp: 1, sp: 10, ep: 100, gp: 200, pp: 1000 };
 };
 
-/** Coins by denomination: currency items, plus the older coin fields some sheets still carry. */
-export function coinsOf(actor) {
-  const coins = {};
-  const add = (denomination, amount) => {
+/** Two sets of coins together (anything that isn't a coin is left out). */
+export function addCoins(a, b) {
+  const coins = { ...a };
+  for (const [denomination, amount] of Object.entries(b ?? {})) {
     const n = Math.floor(Number(amount) || 0);
     if (DENOMINATIONS.includes(denomination) && n > 0) coins[denomination] = (coins[denomination] ?? 0) + n;
-  };
-  for (const item of actor?.items ?? []) {
-    if (item.type === "currency") add(item.system.cost?.currency, item.system.quantity);
   }
-  for (const [denomination, amount] of Object.entries(actor?.system?.currency ?? {})) add(denomination, amount);
   return coins;
 }
+
+/** Coins by denomination in a list of items. */
+export const coinsIn = items => [...items].filter(item => item.type === "currency")
+  .reduce((coins, item) => addCoins(coins, { [item.system.cost?.currency]: item.system.quantity }), {});
+
+/** Coins an actor carries: currency items, plus the older coin fields some sheets still carry. */
+export const coinsOf = actor => addCoins(coinsIn(actor?.items ?? []), actor?.system?.currency);
 
 /** Whole gold pieces the coins are worth. */
 export function gpValue(coins) {
@@ -28,6 +31,9 @@ export function gpValue(coins) {
   const copper = Object.entries(coins).reduce((sum, [denomination, n]) => sum + n * (rate[denomination] ?? 0), 0);
   return Math.floor(copper / rate.gp);
 }
+
+/** Whole gold pieces a find is worth: its coins and its appraised stones. */
+export const findWorth = ({ coins, stones }) => Math.floor(gpValue(coins) + stones.reduce((sum, s) => sum + s.gp, 0));
 
 /** "1,000 gp, 40 sp" */
 export const coinText = coins => DENOMINATIONS.filter(d => coins[d]).map(d => `${coins[d].toLocaleString()} ${d}`).join(", ");

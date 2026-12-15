@@ -7,7 +7,7 @@
 import { trackerMembers } from "../../ars-party.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { stonesOf } from "./appraisal.mjs";
-import { coinsOf, gpValue } from "./coins.mjs";
+import { coinsOf, findWorth } from "./coins.mjs";
 import { addFind, recorded } from "./ledger.mjs";
 
 const awardSources = () => new Set((game.settings.get("ars", "partyAwards") ?? []).map(a => a.sourceId).filter(Boolean));
@@ -33,7 +33,7 @@ export async function onAwardsChanged(setting) {
     if (!token?.actor || recorded(sourceId)) continue;
     const coins = coinsOf(token.actor);
     const stones = await stonesOf(token.actor);
-    const gp = Math.floor(gpValue(coins) + stones.reduce((sum, s) => sum + s.gp, 0));
+    const gp = findWorth({ coins, stones });
     if (gp < 1 && !stones.length) continue;
     await addFind({
       source: token.name, sourceId, coins, stones, gp,

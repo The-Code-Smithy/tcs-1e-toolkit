@@ -4,6 +4,7 @@
  * only a GM writes it.
  */
 import { getSetting, setSetting } from "../../config.mjs";
+import { addCoins, findWorth } from "./coins.mjs";
 
 export const getLedger = () => foundry.utils.mergeObject({ finds: [], banked: [] }, getSetting("treasure") ?? {}, { inplace: false });
 
@@ -30,6 +31,25 @@ export const stamp = () => ({ worldTime: game.time.worldTime, real: new Date().t
  */
 export const addFind = find => changeLedger(ledger => {
   ledger.finds.push({ id: foundry.utils.randomID(), looted: true, ...find, found: stamp() });
+});
+
+const sameParty = (a, b) => a.length === b.length && a.every(p => b.some(q => q.id === p.id));
+
+/**
+ * Record loot taken from a chest. More from the same chest, with the same party there, adds to the
+ * same find (and to any value the GM typed over it).
+ * @param {object} loot  { source, sourceId, coins, stones, present }, as for addFind
+ */
+export const addLoot = loot => changeLedger(ledger => {
+  const find = ledger.finds.find(f => f.sourceId === loot.sourceId && sameParty(f.present, loot.present));
+  if (!find) {
+    ledger.finds.push({ id: foundry.utils.randomID(), looted: true, ...loot, gp: findWorth(loot), found: stamp() });
+    return;
+  }
+  const before = findWorth(find);
+  find.coins = addCoins(find.coins, loot.coins);
+  find.stones = [...find.stones, ...loot.stones];
+  find.gp += findWorth(find) - before;
 });
 
 export const updateFind = (id, change) => changeLedger(ledger => {

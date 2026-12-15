@@ -5,7 +5,8 @@
  * disguise.mjs). Gems keep their GM-only appraisal. Nothing is added to the treasure ledger: this
  * treasure was already counted once.
  */
-import { t } from "../../config.mjs";
+import { MODULE, t } from "../../config.mjs";
+import { COUNTED_PILE } from "../treasure/loot.mjs";
 import { disguise } from "./disguise.mjs";
 
 /** What a character carries (not their class, spells, skills and so on). */
@@ -41,6 +42,7 @@ export async function leaveBelongings(actor) {
     type: "lootable",
     img: ICON,
     system: { lootable: true, attributes: { identified: true } },
+    flags: { [MODULE]: { [COUNTED_PILE]: true } },
     prototypeToken: { name, actorLink: true, texture: { src: ICON } }
   });
   await pile.createEmbeddedDocuments("Item", items.map(leftBehind), { keepId: true });
