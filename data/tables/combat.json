@@ -1,4 +1,26 @@
 {
+  "charge": {
+    "title": "Charging",
+    "category": "combat",
+    "source": "OSRIC, Combat Actions: Charge, Set Weapon Against Charge",
+    "columns": [
+      { "key": "label", "label": "Question" },
+      { "key": "value", "label": "Answer" }
+    ],
+    "rows": [
+      { "label": "Who strikes first?", "value": "The defender, if their weapon is longer (and they haven't acted yet this round). Otherwise the charger." },
+      { "label": "Move", "value": "Twice normal, ending within 10 ft of the target, then attack in the same round" },
+      { "label": "Charger's attack", "value": "+2 to hit", "tone": "good" },
+      { "label": "Charger's AC", "value": "No Dex bonus; 1 worse if they have none", "tone": "bad" },
+      { "label": "How often", "value": "Once every 10 rounds" },
+      { "label": "Too loaded?", "value": "No charging on foot at the heaviest encumbrance" },
+      { "label": "Set spear, pole arm, trident", "value": "Double damage against a charger. No attack that round unless someone charges." }
+    ],
+    "notes": [
+      "Initiative still decides which side acts first in the round. When the charge lands, length decides who hits first, not weapon speed.",
+      "Claws and teeth are the GM's call. Suggested: count them as short, unless the monster is large."
+    ]
+  },
   "situational": {
     "title": "Situational Modifiers",
     "category": "combat",

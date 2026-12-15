@@ -5,7 +5,7 @@
       "id": "combat",
       "label": "Combat",
       "icon": "fa-solid fa-swords",
-      "tables": ["combat.roundSequence", "combat.situational", "combat.concealmentCover", "combat.attacksPerRound", "combat.twoWeapon"]
+      "tables": ["combat.roundSequence", "combat.charge", "combat.situational", "combat.concealmentCover", "combat.attacksPerRound", "combat.twoWeapon"]
     },
     {
       "id": "reactions",
