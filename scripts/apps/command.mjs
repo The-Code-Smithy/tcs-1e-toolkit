@@ -1,7 +1,7 @@
 /* The GM's command dashboard. */
 import { campaignView } from "../campaign-day.mjs";
 import { advance, clockLabel, undo } from "../clock.mjs";
-import { MODULE, PATH, t } from "../config.mjs";
+import { getSetting, MODULE, PATH, setSetting, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { acceptActorDrops } from "../drop.mjs";
 import { removeFromParty } from "../membership.mjs";
@@ -13,7 +13,7 @@ import { PartyEditorApp } from "./party-editor.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
-import { dress, findSecret, hearNoise, openDoor, randomMember, readDressing, track } from "../rules/checks.mjs";
+import { dress, findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
@@ -84,7 +84,6 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       randomPc: CommandApp.#onRandom,
       dress: (event, target) => dress([target.dataset.key]),
       fullRoom: () => dress(DATA.config.compendium.fullRoom),
-      readDressing: () => readDressing(getState().dressing),
       editParty: CommandApp.#onEditParty,
       openSheet,
       campaignStart: () => chooseCampaignStart(),
@@ -94,6 +93,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       },
       backToSafety: () => backToSafety(),
       clearLog: () => updateState(state => { state.log = []; }),
+      toggleLog: () => setSetting("logOpen", !getSetting("logOpen")),
       openScreen: () => game.modules.get(MODULE).api.openScreen(),
       removeMember: (event, target) => {
         const actor = game.actors.get(target.closest("[data-id]")?.dataset.id);
@@ -199,6 +199,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         chips: chips("notes", noteIds),
         members: members.filter(m => noteIds.includes(m.id) && m.notes.length)
       },
+      logOpen: getSetting("logOpen"),
       log: state.log.map(entry => ({ ...entry, time: clockLabel(entry.worldTime).time }))
     };
   }

@@ -391,8 +391,6 @@
     "Dressing": {
       "Title": "Dungeon Dressing",
       "FullRoom": "Full room",
-      "Read": "Read to players",
-      "ReadTitle": "You see...",
       "NoTables": "No dungeon dressing tables found. Is the OSRIC Compendium enabled?",
       "air": "Air",
       "odour": "Smell",
@@ -425,6 +423,8 @@
     "Log": {
       "Title": "Log",
       "Clear": "Clear",
+      "Hide": "Hide the log",
+      "Show": "Show the log",
       "Empty": "Nothing yet."
     },
     "Campaign": {

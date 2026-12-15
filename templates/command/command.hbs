@@ -256,7 +256,7 @@
         </div>
         <div class="tcs1e-treasure-buttons">
           <button type="button" data-action="openTreasure"><i class="fa-solid fa-book-open"></i> {{localize "TCS1E.Treasure.Open"}}</button>
-          <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not treasure.lootedCount)}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
+          <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not (or treasure.lootedCount treasure.magicFoundCount))}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
         </div>
         <p class="tcs1e-hint">{{localize "TCS1E.Treasure.Hint"}}</p>
       </section>
@@ -282,7 +282,6 @@
         <ul class="tcs1e-dressing">
           {{#each dressing.current}}<li><b>{{label}}</b> {{text}}</li>{{/each}}
         </ul>
-        {{#if dressing.current.length}}<a data-action="readDressing"><i class="fa-solid fa-bullhorn"></i> {{localize "TCS1E.Dressing.Read"}}</a>{{/if}}
         {{else}}
         <p class="tcs1e-warn">{{localize "TCS1E.Wandering.NeedOsric"}}</p>
         {{/if}}
@@ -302,11 +301,20 @@
     </div>
 
     {{!-- Log --}}
+    {{#if logOpen}}
     <aside class="tcs1e-log">
-      <h3><i class="fa-solid fa-book"></i> {{localize "TCS1E.Log.Title"}} <a data-action="clearLog">{{localize "TCS1E.Log.Clear"}}</a></h3>
+      <h3>
+        <span><a data-action="toggleLog" data-tooltip="TCS1E.Log.Hide"><i class="fa-solid fa-angles-right"></i></a> {{localize "TCS1E.Log.Title"}}</span>
+        <a data-action="clearLog">{{localize "TCS1E.Log.Clear"}}</a>
+      </h3>
       <ol class="tcs1e-log-list">
         {{#each log}}<li class="kind-{{kind}}"><time>{{time}}</time> {{text}}</li>{{else}}<li class="tcs1e-hint">{{localize "TCS1E.Log.Empty"}}</li>{{/each}}
       </ol>
     </aside>
+    {{else}}
+    <aside class="tcs1e-log tcs1e-closed">
+      <a data-action="toggleLog" data-tooltip="TCS1E.Log.Show"><i class="fa-solid fa-book"></i></a>
+    </aside>
+    {{/if}}
   </div>
 </div>

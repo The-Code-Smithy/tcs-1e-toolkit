@@ -41,6 +41,11 @@ export function registerSettings({ refresh }) {
     scope: "world", config: false, type: Object, default: {}, onChange: refresh
   });
 
+  // Hidden: whether the dashboard's log is showing, remembered on this browser
+  game.settings.register(MODULE, "logOpen", {
+    scope: "client", config: false, type: Boolean, default: true, onChange: refresh
+  });
+
   // Hidden: dashboard state, kept by the GM
   game.settings.register(MODULE, "state", {
     scope: "world", config: false, type: Object, default: {}, onChange: refresh

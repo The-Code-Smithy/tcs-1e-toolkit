@@ -20,7 +20,8 @@ export async function advance(turns, { rest = false } = {}) {
   const longRest = turns >= getSetting("longRestHours") * 6;
 
   await updateState(state => {
-    const { undo, log, ...snapshot } = foundry.utils.deepClone(state);
+    // The log and the GM's notes are never wound back
+    const { undo, log, notes, ...snapshot } = foundry.utils.deepClone(state);
     state.undo = { state: snapshot, seconds: turns * turnSeconds() };
 
     const from = state.turn;

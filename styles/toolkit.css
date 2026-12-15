@@ -59,7 +59,7 @@
 .tcs1e-grid { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; overflow-y: auto; align-content: start; }
 .tcs1e-panel { background: var(--tcs-panel); border: 1px solid var(--tcs-line); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 .tcs1e-panel.tcs1e-tall { grid-row: span 2; }
-.tcs1e-panel.tcs1e-wide { grid-column: span 2; }
+.tcs1e-panel.tcs1e-wide { grid-column: 1 / -1; }
 .tcs1e-panel h3 { margin: 0 0 4px; border-bottom: 1px solid var(--tcs-line); padding-bottom: 4px; color: var(--tcs-gold); font-size: 1em; text-transform: uppercase; letter-spacing: 0.05em; }
 .tcs1e-panel p { margin: 0; }
 .tcs1e-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -127,6 +127,7 @@
 .tcs1e-log { width: 260px; flex: 0 0 260px; border-left: 1px solid var(--tcs-line); display: flex; flex-direction: column; padding: 8px; }
 .tcs1e-log h3 { color: var(--tcs-gold); margin: 0 0 6px; font-size: 1em; display: flex; justify-content: space-between; text-transform: uppercase; border: none; }
 .tcs1e-log h3 a { font-size: 0.8em; }
+.tcs1e-log.tcs1e-closed { width: 32px; flex-basis: 32px; padding: 8px 0; align-items: center; }
 .tcs1e-log-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
 .tcs1e-log-list li { border-left: 3px solid var(--tcs-line); padding: 2px 6px; margin-bottom: 4px; font-size: 0.9em; }
 .tcs1e-log-list li.kind-warn { border-color: var(--tcs-warn); }

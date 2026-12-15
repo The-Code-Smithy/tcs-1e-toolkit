@@ -1,5 +1,5 @@
 /* Exploration checks for chosen party members: listening, doors, secret doors, tracking, picking someone. */
-import { announce, postCard, roll } from "../chat.mjs";
+import { postCard, roll } from "../chat.mjs";
 import { t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { addLog, log, updateState } from "../state.mjs";
@@ -94,11 +94,4 @@ export async function dress(keys) {
   });
   if (!found.length) ui.notifications.warn(t("Dressing.NoTables"));
   return found;
-}
-
-/** Read the current dressing out to the players. */
-export function readDressing(dressing) {
-  if (!dressing.length) return;
-  const body = `<ul>${dressing.map(d => `<li><strong>${d.label}:</strong> ${d.text}</li>`).join("")}</ul>`;
-  return announce(t("Dressing.ReadTitle"), body);
 }
