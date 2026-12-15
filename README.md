@@ -70,7 +70,10 @@ To try changes, link the repo into Foundry's modules folder:
 New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\FoundryVTT\Data\modules\tcs-1e-toolkit" -Target "C:\code\tcs-1e-toolkit"
 ```
 
-Releases: push a `v*` tag. The workflow checks, builds `module.zip` and publishes a GitHub release.
+Releases: every push to `main` that changes the module publishes one. The workflow checks, numbers it
+(major.minor from `module.json`, then the run number), builds `module.zip` and publishes a GitHub
+release. To install or update in Foundry, use this manifest URL:
+`https://github.com/The-Code-Smithy/tcs-1e-toolkit/releases/latest/download/module.json`
 
 ## Roadmap
 
