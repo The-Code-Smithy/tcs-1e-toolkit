@@ -15,10 +15,10 @@ export function watchFamiliars() {
     }
     settleSoon();
   });
-  Hooks.on("updateToken", (token, changes) => { if ("x" in changes || "y" in changes) settleSoon(); });
+  Hooks.on("updateToken", (token, changes) => { if ("x" in changes || "y" in changes) settleAll(); });
   Hooks.on("updateScene", (scene, changes) => { if ("active" in changes) settleSoon(); });
-  // Tokens put down or taken away, and the dead marker
-  for (const hook of ["createToken", "deleteToken", "createActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, settleSoon);
+  // Tokens put down or taken away, the dead marker, and the circle's distance
+  for (const hook of ["createToken", "deleteToken", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, settleSoon);
 
   Hooks.on("createChatMessage", onDamageCard);
   Hooks.on("deleteCombat", onCombatEnd);

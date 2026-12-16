@@ -503,7 +503,7 @@
       "MakeTip": "Make this a familiar, which adds its HP to its master's",
       "IsTip": "Familiar with {hp} HP. Click to change it.",
       "Title": "Familiar: {familiar}",
-      "Intro": "{familiar}'s HP are added to {master}'s while they are within 120 feet of each other. They show as temporary HP, and damage comes off them first.",
+      "Intro": "{familiar}'s HP are added to {master}'s while {familiar} is in the faint circle around {master} (120 feet). They show as temporary HP, and damage comes off them first.",
       "FullHp": "{familiar}'s full HP",
       "FullHpHint": "0 makes it an ordinary animal again.",
       "Left": "Bonus HP left",
@@ -512,6 +512,8 @@
       "OnlyOne": "{master} already has a familiar: {familiar}.",
       "Gained": "{master} has {n} more bonus HP from {familiar}.",
       "Gone": "{master} loses {n} bonus HP: {familiar} is out of range or has fallen.",
+      "AuraName": "Familiar: {familiar}",
+      "AuraHint": "The circle shows how far the familiar's HP bonus reaches. Switch this off to hide the circle; the bonus stays.",
       "FallenTitle": "{familiar} has fallen",
       "Fallen": "{master} no longer gets {familiar}'s HP. If {familiar} is dead, the rules say {master} permanently loses double its HP: <strong>{loss}</strong>. Nothing on the sheet has been changed for that; it's your call."
     },

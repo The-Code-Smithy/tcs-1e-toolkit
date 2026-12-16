@@ -9,6 +9,7 @@ import { MODULE, t } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { serialQueue } from "../../queue.mjs";
 import { log } from "../../state.mjs";
+import { keepAura } from "./aura.mjs";
 import { wasWiped } from "./hits.mjs";
 import { familiarHp, familiarOf } from "./link.mjs";
 import { areTogether, hasFallen } from "./range.mjs";
@@ -70,6 +71,7 @@ async function settle(master, { quiet = false } = {}) {
   const before = stateOf(master);
   if (!familiar) {
     if (!before.familiarId) return;
+    await keepAura(master, null, {});
     await write(master, FRESH);
     return;
   }
@@ -78,6 +80,7 @@ async function settle(master, { quiet = false } = {}) {
   state.lost = Math.min(state.lost, full);
   state.fallen = hasFallen(familiar);
   state.given = !state.fallen && areTogether(master, familiar) ? full - state.lost : 0;
+  await keepAura(master, familiar, { fallen: state.fallen, wasFallen: before.fallen });
   if (foundry.utils.equals(state, before)) return;
   await write(master, state);
   if (!quiet && state.given !== before.given) await logChange(master, familiar, before.given, state.given);
