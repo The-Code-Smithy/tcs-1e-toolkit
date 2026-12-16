@@ -15,8 +15,15 @@ const LOOK = { shape: "circle", color: "#feb500", opacity: 0.1, permission: "own
 
 const auraOf = master => master.effects.find(effect => effect.getFlag(MODULE, FLAG));
 
-/** How far the bonus reaches: the circle's own distance, so what is drawn is what counts. */
-const reachOf = master => auraOf(master)?.system.aura.distance ?? RANGE;
+/** What ARS draws when the GM clears the distance box. */
+const ARS_DISTANCE = 10;
+
+/** The aura's own distance and shape, so what is drawn is what counts. */
+function reachOf(master) {
+  const aura = auraOf(master)?.system.aura;
+  if (!aura) return { distance: RANGE, shape: LOOK.shape };
+  return { distance: Math.max(1, aura.distance ?? ARS_DISTANCE), shape: aura.shape };
+}
 
 /** Draw the circle while there is a living familiar. Only switched when it falls or recovers, so the GM can switch it off. */
 export async function keepAura(master, familiar, { fallen, wasFallen }) {
@@ -36,12 +43,16 @@ export async function keepAura(master, familiar, { fallen, wasFallen }) {
 /** Where a token is going: while it slides, its own x and y are still on the way there. */
 const centre = token => token.getCenterPoint(token._source);
 
-/** Whether one token stands in the other's circle, drawn the way ARS does: from the token's edge. */
-export function inCircle(master, masterToken, familiarToken) {
+/** Whether the familiar's token stands in the master's aura, measured the way ARS draws it: from the token's edge. */
+export function inAura(master, masterToken, familiarToken) {
   const { size, distance } = masterToken.parent.dimensions;
   const { width, height } = masterToken._source;
-  const radius = reachOf(master) * size / distance + Math.max(width, height) * size / 2;
+  const reach = reachOf(master);
+  const pixels = reach.distance * size / distance;
   const a = centre(masterToken);
   const b = centre(familiarToken);
-  return Math.hypot(a.x - b.x, a.y - b.y) <= radius;
+  const dx = Math.abs(a.x - b.x);
+  const dy = Math.abs(a.y - b.y);
+  if (reach.shape === "rectangle") return dx <= pixels + width * size / 2 && dy <= pixels + height * size / 2;
+  return Math.hypot(dx, dy) <= pixels + Math.max(width, height) * size / 2;
 }

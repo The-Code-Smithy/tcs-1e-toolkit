@@ -3,7 +3,7 @@
  * together unless both have a token there and the familiar is outside the circle, so nobody loses
  * HP because a token wasn't put down.
  */
-import { inCircle } from "./aura.mjs";
+import { inAura } from "./aura.mjs";
 
 const tokensOf = actor => game.scenes.active?.tokens.filter(token => token.actorId === actor.id) ?? [];
 
@@ -11,7 +11,7 @@ export function areTogether(master, familiar) {
   const masters = tokensOf(master);
   const familiars = tokensOf(familiar);
   if (!masters.length || !familiars.length) return true;
-  return masters.some(a => familiars.some(b => inCircle(master, a, b)));
+  return masters.some(a => familiars.some(b => inAura(master, a, b)));
 }
 
 const isDead = actor => actor.hasStatusEffect("dead");
