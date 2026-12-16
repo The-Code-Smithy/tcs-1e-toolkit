@@ -149,6 +149,23 @@
 .tcs1e-ref tr.tone-worst td { background: rgba(217, 83, 79, 0.3); color: var(--tcs-text); }
 .tcs1e-ref .tcs1e-hint { padding: 0 8px; }
 .tcs1e-ref footer { padding: 2px 8px 0; color: var(--tcs-dim); font-size: 0.75em; text-align: right; }
+.tcs1e .tcs1e-spell-level h4 { margin: 8px 0 6px; padding: 4px 8px; background: #23404a; color: #fff; border: none; border-radius: 4px; text-align: center; font-style: italic; text-transform: uppercase; font-size: 0.9em; }
+.tcs1e-spell { background: var(--tcs-panel); border: 1px solid var(--tcs-line); border-radius: 4px; margin-bottom: 6px; padding: 5px 8px; }
+.tcs1e a.tcs1e-spell-head { display: flex; align-items: center; gap: 6px; color: var(--tcs-text); }
+.tcs1e-spell-head i { width: 12px; color: var(--tcs-dim); }
+.tcs1e-spell-head img { width: 24px; height: 24px; border: none; border-radius: 3px; }
+.tcs1e-spell-head small { color: var(--tcs-dim); }
+.tcs1e-spell-save { margin-left: auto; padding: 0 8px; border: 1px solid var(--tcs-line); border-radius: 10px; color: var(--tcs-dim); font-size: 0.9em; }
+.tcs1e-spell-save.tcs1e-has-save { border-color: var(--tcs-warn); color: var(--tcs-warn); }
+.tcs1e-spell dl { display: grid; grid-template-columns: 2fr 1fr 1.5fr 1fr; gap: 2px 12px; margin: 4px 0; font-size: 0.9em; }
+.tcs1e-spell dt { color: var(--tcs-dim); font-size: 0.85em; font-weight: normal; }
+.tcs1e-spell dd { margin: 0; }
+.tcs1e-spell-casters { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: 0.85em; color: var(--tcs-dim); }
+.tcs1e-spell-casters .tcs1e-ready { color: var(--tcs-gold); }
+.tcs1e-spell-text { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--tcs-line); }
+.tcs1e .tcs1e-spell-text :is(h1, h2, h3, h4, h5) { margin: 8px 0 2px; border: none; color: var(--tcs-gold); font-family: inherit; font-size: 1.05em; }
+.tcs1e-spell-text p { margin: 0 0 4px; }
+.tcs1e-spell-text p:empty { display: none; }
 .tcs1e-widget { background: var(--tcs-panel); border: 1px solid #4b3f7a; border-radius: 4px; padding: 6px 8px; margin-bottom: 10px; }
 .tcs1e .tcs1e-widget h4 { margin: 0 0 6px; color: #c6b8ff; border: none; font-size: 1em; font-family: inherit; text-transform: uppercase; }
 .tcs1e-widget button { width: auto; padding: 0 10px; }

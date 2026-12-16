@@ -31,6 +31,8 @@ const refresh = foundry.utils.debounce(() => {
   if (command?.rendered) command.render();
 }, 150);
 
+const refreshSpells = foundry.utils.debounce(() => screen?.refreshSpells(), 250);
+
 function openCommand() {
   if (!game.user.isGM) return ui.notifications.warn(t("GmOnly"));
   command ??= new CommandApp();
@@ -50,7 +52,8 @@ Hooks.once("init", () => {
   for (const hook of ["calendaria.ready", "calendaria.calendarSwitched"]) Hooks.on(hook, refresh);
 
   foundry.applications.handlebars.loadTemplates({
-    chips: `${PATH}/templates/command/chips.hbs`
+    chips: `${PATH}/templates/command/chips.hbs`,
+    tcs1eSpells: `${PATH}/templates/screen/spells.hbs`
   });
 
   game.keybindings.register(MODULE, "command", {
@@ -137,6 +140,10 @@ Hooks.once("ready", async () => {
     Hooks.on(hook, refresh);
   }
   Hooks.on("canvasReady", () => { syncTokenLights(); refresh(); });
+  // The DM screen's Spells tab follows the scene: who is in it, their spells and what they have memorized
+  for (const hook of ["canvasReady", "createToken", "deleteToken", "updateActor", "createItem", "updateItem", "deleteItem"]) {
+    Hooks.on(hook, refreshSpells);
+  }
   // The party is the ARS Party Tracker: redraw when it changes there
   Hooks.on("updateSetting", setting => { if (setting.key === "ars.partyMembers") refresh(); });
   // Treasure: note what each monster ARS marks as defeated carries; appraise gems as they turn up

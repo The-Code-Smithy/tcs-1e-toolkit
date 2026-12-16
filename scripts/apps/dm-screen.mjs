@@ -5,6 +5,7 @@ import { party } from "../party.mjs";
 import { signed } from "../format.mjs";
 import { hitDiceOf, morale, reaction, surprise, turnUndead } from "../rules/encounter.mjs";
 import { inputValue } from "./forms.mjs";
+import { viewSpells } from "./spells-view.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -24,6 +25,9 @@ function viewTable(ref) {
   return { ref, title: tbl.title, source: tbl.source, columns: tbl.columns, rows, notes: tbl.notes ?? [], text };
 }
 
+/** Players can open the screen too, but not the tabs that would give the GM's side away. */
+const tabsForUser = () => DATA.screen.tabs.filter(tab => game.user.isGM || !tab.gmOnly);
+
 export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE}-screen`,
@@ -32,6 +36,7 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
     position: { width: 820, height: 760 },
     actions: {
       screenTab: DmScreenApp.#onTab,
+      toggleSpell: DmScreenApp.#onToggleSpell,
       reaction: DmScreenApp.#onReaction,
       morale: DmScreenApp.#onMorale,
       moraleFromToken: DmScreenApp.#onMoraleToken,
@@ -46,11 +51,14 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   tab = "combat";
   filter = "";
+  /** Spells whose description is showing. */
+  #openSpells = new Set();
 
   async _prepareContext() {
-    const tabs = DATA.screen.tabs.map(tab => ({ ...tab, active: tab.id === this.tab }));
+    const available = tabsForUser();
+    const tabs = available.map(tab => ({ ...tab, active: tab.id === this.tab }));
     const searching = this.filter.trim().length > 0;
-    const shownTabs = searching ? DATA.screen.tabs : DATA.screen.tabs.filter(tab => tab.id === this.tab);
+    const shownTabs = searching ? available : available.filter(tab => tab.id === this.tab);
     const refs = [...new Set(shownTabs.flatMap(tab => tab.tables ?? []))];
     const widgets = searching ? [] : (shownTabs[0]?.widgets ?? []);
     const members = party();
@@ -59,6 +67,7 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
       filter: this.filter,
       searching,
       tables: refs.map(viewTable).filter(Boolean),
+      spells: shownTabs.some(tab => tab.id === "spells") ? await viewSpells(canvas.scene, this.#openSpells) : null,
       widgets: Object.fromEntries(widgets.map(w => [w, true])),
       members,
       moraleRows: table("encounters.moraleModifiers").rows,
@@ -80,12 +89,20 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.filter) this.#applyFilter();
   }
 
-  /** Hide tables whose text doesn't contain every filter word. */
+  /** Rebuild the Spells tab when the scene or its actors change; the other tabs don't depend on them. */
+  refreshSpells() {
+    if (this.rendered && this.tab === "spells") this.render();
+  }
+
+  /** Hide tables and spells whose text doesn't contain every filter word. */
   #applyFilter() {
     const words = this.filter.toLowerCase().split(/\s+/).filter(Boolean);
     for (const section of this.element.querySelectorAll("[data-text]")) {
       const text = section.dataset.text;
       section.hidden = !words.every(word => text.includes(word));
+    }
+    for (const level of this.element.querySelectorAll(".tcs1e-spell-level")) {
+      level.hidden = !level.querySelector(".tcs1e-spell:not([hidden])");
     }
   }
 
@@ -96,6 +113,12 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onTab(event, target) {
     this.tab = target.dataset.tab;
     this.filter = "";
+    return this.render();
+  }
+
+  static #onToggleSpell(event, target) {
+    const { key } = target.dataset;
+    if (!this.#openSpells.delete(key)) this.#openSpells.add(key);
     return this.render();
   }
 

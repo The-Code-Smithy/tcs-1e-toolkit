@@ -61,6 +61,9 @@
     </section>
     {{/if}}
 
+    {{#if spells}}{{> tcs1eSpells}}{{/if}}
+
+    {{#if (or tables.length (not spells))}}
     <div class="tcs1e-tables">
       {{#each tables}}
       <section class="tcs1e-ref" data-text="{{text}}">
@@ -78,6 +81,7 @@
       <p class="tcs1e-empty">{{localize "TCS1E.Screen.NoMatch"}}</p>
       {{/each}}
     </div>
+    {{/if}}
   </div>
 
   <nav class="tcs1e-tabs">

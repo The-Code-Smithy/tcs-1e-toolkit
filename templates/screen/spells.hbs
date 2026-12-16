@@ -1,0 +1,31 @@
+{{#unless searching}}
+<p class="tcs1e-hint">{{localize "TCS1E.Spells.Hint" scene=spells.scene}}</p>
+{{/unless}}
+{{#each spells.levels}}
+<section class="tcs1e-spell-level">
+  <h4>{{title}}</h4>
+  {{#each spells}}
+  <article class="tcs1e-spell" data-text="{{text}}">
+    <a class="tcs1e-spell-head" data-action="toggleSpell" data-key="{{key}}" data-tooltip="TCS1E.Spells.ToggleTip">
+      <i class="fa-solid {{#if isOpen}}fa-chevron-down{{else}}fa-chevron-right{{/if}}"></i>
+      <img src="{{img}}" alt="">
+      <strong>{{name}}</strong>
+      <small>{{type}}</small>
+      <span class="tcs1e-spell-save {{#if hasSave}}tcs1e-has-save{{/if}}">{{localize "TCS1E.Spells.Save"}}: {{save}}</span>
+    </a>
+    <dl>
+      <div><dt>{{localize "TCS1E.Spells.Area"}}</dt><dd>{{area}}</dd></div>
+      <div><dt>{{localize "TCS1E.Spells.Range"}}</dt><dd>{{range}}</dd></div>
+      <div><dt>{{localize "TCS1E.Spells.Duration"}}</dt><dd>{{duration}}</dd></div>
+      <div><dt>{{localize "TCS1E.Spells.Casting"}}</dt><dd>{{castingTime}}</dd></div>
+    </dl>
+    <p class="tcs1e-spell-casters">
+      {{#each casters}}<span class="{{#if ready}}tcs1e-ready{{/if}}">{{name}}{{#if ready}} <b data-tooltip="TCS1E.Spells.ReadyTip">×{{ready}}</b>{{/if}}</span>{{/each}}
+    </p>
+    {{#if isOpen}}<div class="tcs1e-spell-text">{{{description}}}</div>{{/if}}
+  </article>
+  {{/each}}
+</section>
+{{else}}
+{{#unless searching}}<p class="tcs1e-empty">{{localize "TCS1E.Spells.None"}}</p>{{/unless}}
+{{/each}}

@@ -33,6 +33,19 @@
       "NoMatch": "No tables match.",
       "RollD100": "Roll d100"
     },
+    "Spells": {
+      "Hint": "Spells of everyone in {scene}. A gold name has the spell memorized, and the number is how many castings are left. Click a spell for its full description.",
+      "None": "Nobody in this scene has any spells.",
+      "Level": "Level {level}",
+      "Save": "Save",
+      "SaveBlank": "not given",
+      "Area": "Area",
+      "Range": "Range",
+      "Duration": "Lasts",
+      "Casting": "Cast time",
+      "ToggleTip": "Show or hide the full description",
+      "ReadyTip": "Castings still memorized"
+    },
     "Party": {
       "Empty": "No party yet. Click Party to choose one (it is the ARS Party Tracker).",
       "Choose": "Party and companions",

@@ -37,8 +37,12 @@ Rolls go to the GM only unless the **Roll in secret** setting is off.
 ## DM screen
 
 Open it from the token controls (book icon) or with **Shift+S**. Tabs: combat, reactions and
-morale, surprise, abilities, undead, exploration, gear. The filter box searches every table.
+morale, surprise, abilities, undead, exploration, gear, spells. The filter box searches every table.
 The reaction, morale, surprise and turning tabs have roll widgets.
+
+The **Spells** tab (GM only) lists the spells of everyone with a token in the scene, by level: saving
+throw, area, range, duration, casting time, who has it and how many castings they have left. Click a
+spell for its full description. It is read from the actors' sheets and follows the scene you view.
 
 ## Rules data
 

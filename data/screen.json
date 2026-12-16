@@ -1,5 +1,5 @@
 {
-  "_note": "DM Screen layout. Each tab lists tables as file.tableId (from data/tables) and optional roll widgets.",
+  "_note": "DM Screen layout. Each tab lists tables as file.tableId (from data/tables) and optional roll widgets. The spells tab is built from the scene's actors.",
   "tabs": [
     {
       "id": "combat",
@@ -45,6 +45,12 @@
       "label": "Gear",
       "icon": "fa-solid fa-sack",
       "tables": ["exploration.lightSources", "exploration.encumbrance"]
+    },
+    {
+      "id": "spells",
+      "label": "Spells",
+      "icon": "fa-solid fa-wand-sparkles",
+      "gmOnly": true
     }
   ]
 }
