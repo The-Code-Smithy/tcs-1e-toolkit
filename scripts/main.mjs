@@ -22,6 +22,7 @@ import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
 import { onLootTaken, onSplitCard, onSplitDone } from "./rules/treasure/loot.mjs";
 import { onIdentified, onMagicArrives } from "./rules/treasure/magic-xp.mjs";
 import { countHeaderControl } from "./rules/treasure/magic-xp-menu.mjs";
+import { watchUnidentified } from "./rules/unidentified/mask.mjs";
 import { check, rerollEncounter } from "./rules/wandering.mjs";
 
 let command;
@@ -162,6 +163,9 @@ Hooks.once("ready", async () => {
 
   // A familiar's HP are added to its master's while they are together
   watchFamiliars();
+
+  // Unidentified items show a plain picture until they are identified
+  watchUnidentified();
 
   // Rations: keep each item's batches in step, and roll spoilage as the days go by
   Hooks.on("createItem", item => onItemChange(item, true));
