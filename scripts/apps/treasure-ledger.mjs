@@ -6,6 +6,7 @@ import { getLedger, removeFind, updateFind } from "../rules/treasure/ledger.mjs"
 import { ignore, sell } from "../rules/treasure/magic-xp.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { findCount, magicView, treasureView, when } from "../rules/treasure/view.mjs";
+import { addWhoWasThere } from "./who-was-there.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -26,6 +27,7 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
     position: { width: 720, height: 560 },
     actions: {
       toggleAway: TreasureLedgerApp.#onToggleAway,
+      addThere: TreasureLedgerApp.#onAddThere,
       removeFind: (event, target) => removeFind(findId(target)),
       sellMagic: TreasureLedgerApp.#onSell,
       ignoreMagic: (event, target) => { const item = magicItem(target); if (item) ignore(item); },
@@ -97,6 +99,11 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
       rejectClose: false
     });
     if (Number.isFinite(gp) && gp >= 0) await sell(item, Math.floor(gp));
+  }
+
+  static #onAddThere(event, target) {
+    const find = getLedger().finds.find(f => f.id === findId(target));
+    return find && addWhoWasThere(find);
   }
 
   /** Strike someone off a find (they weren't really there), or put them back. */

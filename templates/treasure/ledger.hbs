@@ -17,6 +17,7 @@
           <td><small>{{when}}</small></td>
           <td class="tcs1e-there">
             {{#each present}}<a class="tcs1e-there-chip{{#if away}} tcs1e-away{{/if}}" data-action="toggleAway" data-id="{{id}}" data-tooltip="{{#if away}}{{localize 'TCS1E.Treasure.PutBack' name=name}}{{else}}{{localize 'TCS1E.Treasure.StrikeOff' name=name}}{{/if}}">{{shortName}}</a>{{/each}}
+            <a class="tcs1e-there-chip" data-action="addThere" data-tooltip="TCS1E.Treasure.AddThere"><i class="fa-solid fa-plus"></i></a>
           </td>
           <td><a data-action="removeFind" data-tooltip="TCS1E.Treasure.Remove"><i class="fa-solid fa-trash"></i></a></td>
         </tr>
