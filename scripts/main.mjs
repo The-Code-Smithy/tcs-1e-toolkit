@@ -15,6 +15,7 @@ import { expireSickness, keepSickness, onSicknessSwitchedOn } from "./rules/sick
 import { isActiveGM } from "./gm.mjs";
 import { party } from "./party.mjs";
 import { belongingsHeaderControl } from "./rules/belongings/menu.mjs";
+import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
@@ -158,6 +159,9 @@ Hooks.once("ready", async () => {
   Hooks.on("updateItem", onIdentified);
   Hooks.on("updateSetting", onAwardsChanged);
   Hooks.on("createSetting", onAwardsChanged);
+
+  // A familiar's HP are added to its master's while they are together
+  watchFamiliars();
 
   // Rations: keep each item's batches in step, and roll spoilage as the days go by
   Hooks.on("createItem", item => onItemChange(item, true));

@@ -50,6 +50,7 @@
 .tcs1e-move { position: absolute; right: 3px; bottom: 3px; background: rgba(10, 30, 45, 0.85); color: var(--tcs-accent); font-size: 0.75em; padding: 0 4px; border-radius: 3px; }
 .tcs1e-member figcaption { font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tcs1e-member small { color: var(--tcs-dim); }
+.tcs1e-temp-hp { color: var(--tcs-gold); }
 .tcs1e-hp { position: relative; height: 16px; background: #3a1a1a; border-radius: 2px; overflow: hidden; }
 .tcs1e-hp span { position: absolute; inset: 0 auto 0 0; background: #2e7d32; }
 .tcs1e-hp em { position: relative; font-size: calc(0.7em + 4px); font-weight: 600; font-style: normal; line-height: 16px; color: #fff; text-shadow: 0 0 2px #000; }
@@ -227,6 +228,8 @@
 .tcs1e-party-name small { color: var(--tcs-dim); }
 .tcs1e-party-companions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 0 30px; }
 .tcs1e-companion { display: inline-flex; align-items: center; gap: 4px; background: #263042; border-radius: 12px; padding: 1px 8px 1px 2px; font-size: 0.85em; }
+.tcs1e a.tcs1e-familiar { color: var(--tcs-dim); }
+.tcs1e a.tcs1e-familiar.tcs1e-on { color: var(--tcs-gold); }
 .tcs1e-companion img { width: 20px; height: 20px; border: none; border-radius: 50%; object-fit: cover; object-position: top; cursor: pointer; }
 .tcs1e-party-companions input { flex: 0 1 180px; height: 24px; font-size: 0.85em; }
 .tcs1e-party-footer { padding: 8px 10px; border-top: 1px solid var(--tcs-line); display: flex; align-items: center; justify-content: flex-end; gap: 10px; }

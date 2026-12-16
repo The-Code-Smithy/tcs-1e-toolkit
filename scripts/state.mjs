@@ -1,6 +1,7 @@
 /* Dashboard state, stored in one hidden world setting. Only a GM writes it. */
 import { getSetting, setSetting } from "./config.mjs";
 import { DATA } from "./data.mjs";
+import { serialQueue } from "./queue.mjs";
 
 const LOG_LIMIT = 60;
 
@@ -32,20 +33,19 @@ export function getState() {
   return foundry.utils.mergeObject(defaults(), getSetting("state") ?? {}, { inplace: false });
 }
 
-let queue = Promise.resolve();
+const enqueue = serialQueue("state update");
 
 /**
  * Change the state. Calls run one after another, so quick clicks don't overwrite each other.
  * @param {(state: object) => void|Promise<void>} change  Edits the state in place.
  */
 export function updateState(change) {
-  queue = queue.then(async () => {
+  return enqueue(async () => {
     if (!game.user.isGM) return;
     const state = getState();
     await change(state);
     await setSetting("state", state);
-  }).catch(err => console.error("TCS 1e Toolkit | state update failed", err));
-  return queue;
+  });
 }
 
 /** Add a line to the dashboard log (inside an updateState change). */

@@ -128,7 +128,7 @@ function skillChance(actor, pattern) {
 }
 
 const hpOf = actor => {
-  const hp = { value: num(actor.system?.attributes?.hp?.value), max: num(actor.system?.attributes?.hp?.max) };
+  const hp = { value: num(actor.system?.attributes?.hp?.value), max: num(actor.system?.attributes?.hp?.max), temp: num(actor.system?.attributes?.hp?.temp?.hp?.value) };
   return { hp, hpPct: hp.max > 0 ? Math.clamp(Math.round((hp.value / hp.max) * 100), 0, 100) : 0 };
 };
 const hpTone = pct => (pct > 50 ? "good" : pct > 25 ? "warn" : "bad");

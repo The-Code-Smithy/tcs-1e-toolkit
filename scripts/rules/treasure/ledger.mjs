@@ -4,21 +4,21 @@
  * only a GM writes it.
  */
 import { getSetting, setSetting } from "../../config.mjs";
+import { serialQueue } from "../../queue.mjs";
 import { addCoins, findWorth } from "./coins.mjs";
 
 export const getLedger = () => foundry.utils.mergeObject({ finds: [], banked: [] }, getSetting("treasure") ?? {}, { inplace: false });
 
-let queue = Promise.resolve();
+const enqueue = serialQueue("treasure ledger update");
 
 /** Change the ledger; calls run one after another so quick clicks don't overwrite each other. */
 export function changeLedger(change) {
-  queue = queue.then(async () => {
+  return enqueue(async () => {
     if (!game.user.isGM) return;
     const ledger = getLedger();
     await change(ledger);
     await setSetting("treasure", ledger);
-  }).catch(err => console.error("TCS 1e Toolkit | treasure ledger update failed", err));
-  return queue;
+  });
 }
 
 /** When something happened: world time (shown as a calendar date and campaign day) and the real date. */

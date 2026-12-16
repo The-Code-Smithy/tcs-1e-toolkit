@@ -7,6 +7,8 @@ import { acceptActorDrops } from "../drop.mjs";
 import { chooseFolder, FOLDER_KINDS, folderChoice, folderOptions, actorsFor } from "../folders.mjs";
 import { addToParty, dismiss, hire, release, removeFromParty } from "../membership.mjs";
 import { companionsOf, masterOf, partyActors } from "../party.mjs";
+import { familiarHp } from "../rules/familiar/link.mjs";
+import { editFamiliar } from "./familiar-dialog.mjs";
 import { openSheet } from "./forms.mjs";
 import { animalChoices, henchmanChoices } from "./party-choices.mjs";
 
@@ -29,6 +31,7 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       release: PartyEditorApp.#withActor(release),
       removeCompanion: PartyEditorApp.#withActor(release),
+      familiar: PartyEditorApp.#withActor(editFamiliar),
       dismiss: PartyEditorApp.#withActor(dismiss),
       openSheet,
       done: function () { return this.close(); }
@@ -72,7 +75,7 @@ export class PartyEditorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         masterName: master?.name ?? "",
         indent: depth(actor) * INDENT,
         hireChoices: henchman ? [] : henchmanChoices(actor),
-        companions: companions.map(c => ({ id: c.id, name: c.name, img: c.img })),
+        companions: companions.map(c => ({ id: c.id, name: c.name, img: c.img, familiarHp: familiarHp(c) })),
         search: searchText(actor.name, master?.name, ...companions.map(c => c.name))
       };
     });

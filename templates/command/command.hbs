@@ -34,7 +34,7 @@
       </div>
       <figcaption>{{shortName}}</figcaption>
       {{#if henchman}}{{#if master}}<small class="tcs1e-master" data-tooltip="{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}"><i class="fa-solid fa-user-check"></i> {{master.shortName}}</small>{{/if}}{{/if}}
-      <div class="tcs1e-hp"><span style="width:{{hpPct}}%"></span><em>{{hp.value}} / {{hp.max}}</em></div>
+      <div class="tcs1e-hp"><span style="width:{{hpPct}}%"></span><em>{{hp.value}}{{#if hp.temp}} <b class="tcs1e-temp-hp" data-tooltip="TCS1E.Party.TempHp">+{{hp.temp}}</b>{{/if}} / {{hp.max}}</em></div>
       <small data-tooltip="{{localize 'TCS1E.Party.AcTip' shieldless=acShieldless rear=acRear}}"><i class="fa-solid fa-shield"></i> {{localize "TCS1E.Party.Ac"}} {{ac}}</small>
     </figure>
     {{else}}
