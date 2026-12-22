@@ -6,7 +6,7 @@
  * treasure was already counted once.
  */
 import { MODULE, t } from "../../config.mjs";
-import { COUNTED_PILE } from "../treasure/loot.mjs";
+import { COUNTED_PILE } from "../treasure/claimed.mjs";
 import { disguise } from "./disguise.mjs";
 
 /** What a character carries (not their class, spells, skills and so on). */
