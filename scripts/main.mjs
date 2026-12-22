@@ -22,6 +22,7 @@ import { watchArsLootXp } from "./rules/treasure/ars-loot-xp.mjs";
 import { stampClaimed } from "./rules/treasure/claimed.mjs";
 import { noteLootedGear, watchGearStacks } from "./rules/treasure/gear.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
+import { ARS_AWARDS } from "./rules/treasure/ars-awards.mjs";
 import { onLootTaken, onSplitCard, onSplitDone } from "./rules/treasure/loot.mjs";
 import { onIdentified, onMagicArrives } from "./rules/treasure/magic-xp.mjs";
 import { countHeaderControl } from "./rules/treasure/magic-xp-menu.mjs";
@@ -150,8 +151,14 @@ Hooks.once("ready", async () => {
   for (const hook of ["canvasReady", "createToken", "deleteToken", "updateActor", "createItem", "updateItem", "deleteItem"]) {
     Hooks.on(hook, refreshSpells);
   }
-  // The party is the ARS Party Tracker: redraw when it changes there
-  Hooks.on("updateSetting", setting => { if (setting.key === "ars.partyMembers") refresh(); });
+  // The party is the ARS Party Tracker: redraw when it changes there (someone joins, leaves, is away)
+  Hooks.on("updateSetting", setting => {
+    if (setting.key !== "ars.partyMembers") return;
+    refresh();
+    if (screen?.rendered) screen.render();
+  });
+  // ARS's waiting awards show on the XP Ledger panel
+  Hooks.on("updateSetting", setting => { if (setting.key === ARS_AWARDS) refresh(); });
   // Treasure: note what each monster ARS marks as defeated carries; appraise gems as they turn up
   watchDefeated();
   Hooks.on("createItem", onStoneChange);

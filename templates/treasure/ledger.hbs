@@ -1,5 +1,18 @@
 <div class="tcs1e-treasure-layout">
   <div class="tcs1e-treasure-body">
+    <h3>{{localize "TCS1E.Awards.Heading"}}</h3>
+    {{#if awards.length}}
+    <table class="tcs1e-table tcs1e-magic">
+      <thead><tr><th>{{localize "TCS1E.Awards.For"}}</th><th>XP</th><th>{{localize "TCS1E.Awards.To"}}</th></tr></thead>
+      <tbody>
+        {{#each awards}}<tr><td>{{text}}</td><td>{{xp}}</td><td>{{to}}</td></tr>{{/each}}
+      </tbody>
+    </table>
+    <p class="tcs1e-hint">{{localize "TCS1E.Awards.Hint"}}</p>
+    {{else}}
+    <p class="tcs1e-hint">{{localize "TCS1E.Awards.None"}}</p>
+    {{/if}}
+
     <h3>{{localize "TCS1E.Treasure.NotHome"}}</h3>
     {{#if finds.length}}
     <table class="tcs1e-table tcs1e-finds">
@@ -86,7 +99,7 @@
   </div>
 
   <footer class="tcs1e-treasure-footer">
-    <p class="tcs1e-hint">{{localize "TCS1E.Treasure.Summary" gp=lootedGp finds=lootedFinds left=leftGp}}</p>
-    <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not (or lootedCount magicFoundCount))}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
+    <p class="tcs1e-hint">{{localize "TCS1E.Treasure.Summary" gp=lootedGp finds=lootedFinds left=leftGp}} {{localize "TCS1E.Awards.Summary" xp=awardsXp}}</p>
+    <button type="button" class="tcs1e-primary" data-action="backToSafety" {{disabled (not anyXp)}}><i class="fa-solid fa-house-flag"></i> {{localize "TCS1E.Treasure.BackToSafety"}}</button>
   </footer>
 </div>

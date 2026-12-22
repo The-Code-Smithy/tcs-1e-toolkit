@@ -1,7 +1,8 @@
-/* What the Treasure panel and window show. */
+/* What the XP Ledger panel and window show. */
 import { campaignDay } from "../../campaign-day.mjs";
 import { clockLabel } from "../../clock.mjs";
 import { t } from "../../config.mjs";
+import { arsAwards, arsAwardsXp } from "./ars-awards.mjs";
 import { priceGp } from "./coins.mjs";
 import { lootedCount, lootedGear } from "./gear.mjs";
 import { valueText } from "./gem-value.mjs";
@@ -22,9 +23,15 @@ export function treasureView() {
   const { finds } = getLedger();
   const sum = list => list.reduce((n, f) => n + f.gp, 0);
   const looted = finds.filter(f => f.looted);
+  const magicFoundCount = waitingItems().filter(m => m.state === FOUND).length;
+  const awardsCount = arsAwards().length;
   return {
     lootedCount: looted.length,
-    magicFoundCount: waitingItems().filter(m => m.state === FOUND).length,
+    magicFoundCount,
+    awardsCount,
+    awardsXp: arsAwardsXp().toLocaleString(),
+    // Something for Back to safety to hand out
+    anyXp: looted.length + magicFoundCount + awardsCount > 0,
     lootedGp: sum(looted).toLocaleString(),
     leftGp: sum(finds.filter(f => !f.looted)).toLocaleString()
   };

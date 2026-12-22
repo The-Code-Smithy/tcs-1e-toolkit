@@ -3,9 +3,12 @@
  * there when it was found (the GM can strike someone off); a henchman gets half a share, as ARS
  * does for its group awards. The experience goes straight into each character's Un-Applied box.
  * Magic items found on the way pay their keepers too, or wait to be identified (magic-xp.mjs).
+ * Then ARS grants its own waiting awards (monsters and the like) its own way, so all experience is
+ * handed out from the one button.
  */
 import { t } from "../../config.mjs";
 import { log } from "../../state.mjs";
+import { arsAwards, arsAwardsXp, grantArsAwards } from "./ars-awards.mjs";
 import { changeLedger, getLedger, stamp } from "./ledger.mjs";
 import { bringHome, homeOutcome, waitingItems } from "./magic-xp.mjs";
 import { findCount } from "./view.mjs";
@@ -47,18 +50,25 @@ function magicSection(magic) {
   return `<p>${t("MagicXp.SafetyIntro")}</p><ul>${rows}</ul>`;
 }
 
+function awardsSection(awards) {
+  if (!awards.length) return "";
+  const rows = awards.map(a => `<li>${escape(a.text)}: <strong>${(Number(a.xp) || 0).toLocaleString()} XP</strong></li>`).join("");
+  return `<p>${t("Awards.SafetyIntro", { count: awards.length, xp: arsAwardsXp().toLocaleString() })}</p><ul>${rows}</ul>`;
+}
+
 /** Show the shares and, if the GM agrees, hand them out. */
 export async function backToSafety() {
   const looted = getLedger().finds.filter(f => f.looted);
   const found = waitingItems();
   const magic = homeOutcome(found);
-  if (!looted.length && !magic.length) return ui.notifications.warn(t("Treasure.NothingLooted"));
+  const awards = arsAwards();
+  if (!looted.length && !magic.length && !awards.length) return ui.notifications.warn(t("Treasure.NothingLooted"));
   const xp = shares(looted);
   const total = looted.reduce((sum, f) => sum + f.gp, 0);
 
   const ok = await foundry.applications.api.DialogV2.confirm({
     window: { title: t("Treasure.SafetyTitle"), icon: "fa-solid fa-house-flag" },
-    content: `${treasureSection(looted, xp, total)}${magicSection(magic)}<p class="hint">${t("Treasure.SafetyHint")}</p>`
+    content: `${awardsSection(awards)}${treasureSection(looted, xp, total)}${magicSection(magic)}<p class="hint">${t("Treasure.SafetyHint")}</p>`
   });
   if (!ok) return;
 
@@ -67,6 +77,8 @@ export async function backToSafety() {
     const { paid, waiting } = await bringHome(found);
     await log(t("MagicXp.Banked", { paid: paid.length, waiting: waiting.length }));
   }
+  // Last, as ARS asks its own question and may leave some waiting (nobody here to receive them)
+  if (awards.length) await grantArsAwards();
 }
 
 async function bankTreasure(looted, xp, total) {

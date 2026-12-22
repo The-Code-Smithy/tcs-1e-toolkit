@@ -1,5 +1,10 @@
-/* The Treasure window: what was found but not yet brought back to safety, and what has been banked. */
+/*
+ * The XP Ledger: all experience waiting for Back to safety, in one place. ARS's own awards (monsters
+ * and the like), treasure found but not yet brought home, magic items and looted gear, and what has
+ * been banked.
+ */
 import { MODULE, PATH, t } from "../config.mjs";
+import { ARS_AWARDS, arsAwardsView } from "../rules/treasure/ars-awards.mjs";
 import { coinText } from "../rules/treasure/coins.mjs";
 import { valueText } from "../rules/treasure/gem-value.mjs";
 import { getLedger, removeFind, updateFind } from "../rules/treasure/ledger.mjs";
@@ -69,6 +74,7 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
     return {
       ...treasureView(),
       lootedFinds: findCount(finds.filter(f => f.looted).length),
+      awards: arsAwardsView(),
       magic: magicView(),
       gear: gearView(),
       finds: finds.map(f => ({
@@ -92,7 +98,9 @@ export class TreasureLedgerApp extends HandlebarsApplicationMixin(ApplicationV2)
 
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
-    this.hook = Hooks.on("updateSetting", setting => { if (setting.key === `${MODULE}.treasure`) this.render(); });
+    // The ledger, and ARS's awards (it adds one when a monster is defeated, and empties them when granted)
+    const watched = [`${MODULE}.treasure`, ARS_AWARDS];
+    this.hook = Hooks.on("updateSetting", setting => { if (watched.includes(setting.key)) this.render(); });
     // Magic items live on the characters, so a change to any item may change the list
     const refresh = foundry.utils.debounce(() => this.render(), 200);
     this.itemHooks = ITEM_HOOKS.map(hook => [hook, Hooks.on(hook, refresh)]);
