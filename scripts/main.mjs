@@ -45,6 +45,7 @@ function openCommand() {
 }
 
 function openScreen() {
+  if (!game.user.isGM) return ui.notifications.warn(t("GmOnly"));
   screen ??= new DmScreenApp();
   return screen.render({ force: true });
 }
@@ -70,6 +71,7 @@ Hooks.once("init", () => {
   game.keybindings.register(MODULE, "screen", {
     name: "TCS1E.Keys.Screen",
     editable: [{ key: "KeyS", modifiers: ["Shift"] }],
+    restricted: true,
     onDown: () => { openScreen(); return true; }
   });
   game.keybindings.register(MODULE, "turn", {
@@ -116,12 +118,11 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 Hooks.on("getSceneControlButtons", controls => {
   const tokens = controls.tokens;
   if (!tokens) return;
-  if (game.user.isGM) {
-    tokens.tools.tcs1eCommand = {
-      name: "tcs1eCommand", title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook",
-      button: true, order: 90, onChange: () => openCommand()
-    };
-  }
+  if (!game.user.isGM) return;
+  tokens.tools.tcs1eCommand = {
+    name: "tcs1eCommand", title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook",
+    button: true, order: 90, onChange: () => openCommand()
+  };
   tokens.tools.tcs1eScreen = {
     name: "tcs1eScreen", title: "TCS1E.Screen.Title", icon: "fa-solid fa-book-open",
     button: true, order: 91, onChange: () => openScreen()

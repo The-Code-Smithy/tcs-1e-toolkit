@@ -39,11 +39,16 @@ Rolls go to the GM only unless the **Roll in secret** setting is off.
 
 ## DM screen
 
-Open it from the token controls (book icon) or with **Shift+S**. Tabs: combat, reactions and
-morale, surprise, abilities, undead, exploration, gear, spells. The filter box searches every table.
+The GM opens it from the token controls (book icon) or with **Shift+S**; players don't see it. Tabs:
+combat, reactions and morale, surprise, abilities, undead, exploration, gear, thieves, spells. The
+filter box searches every table.
 The reaction, morale, surprise and turning tabs have roll widgets.
 
-The **Spells** tab (GM only) lists the spells of everyone with a token in the scene, by level: saving
+The **Thieves** tab shows the thief skills of everyone in the party who has them (thieves,
+assassins, multi-class), read from their ARS sheets with race, Dexterity and level included, plus a
+line on each skill at the table (how long it takes, what failure means) and the backstab multipliers.
+
+The **Spells** tab lists the spells of everyone with a token in the scene, by level: saving
 throw, area, range, duration, casting time, who has it and how many castings they have left. Click a
 spell for its full description. It is read from the actors' sheets and follows the scene you view.
 
@@ -88,7 +93,7 @@ release. To install or update in Foundry, use this manifest URL:
 ## Roadmap
 
 - DM screen tabs still to add: weapons, to-hit matrices, saves, item saves, initiative, wounds,
-  magic, thief and assassin tables, travel, monsters.
+  magic, assassin tables, travel, monsters.
 - Overland mode: hour and day cadence, wilderness encounters and distance tables.
 - Combat panel tied to the ARS combat tracker.
 - Henchman loyalty and morale.

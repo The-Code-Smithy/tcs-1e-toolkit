@@ -33,6 +33,31 @@
       "NoMatch": "No tables match.",
       "RollD100": "Roll d100"
     },
+    "Thieves": {
+      "Title": "The party's thief skills",
+      "Hint": "From each character's ARS sheet, with race, Dexterity and level included. A d100 roll of this or less succeeds; the GM rolls Hear Noise in secret. Hover a heading for the skill's name.",
+      "None": "Nobody in the party has thief skills. Thieves and assassins show here when they're in the ARS Party Tracker.",
+      "Short": {
+        "climb": "CW",
+        "findTraps": "FT",
+        "hear": "HN",
+        "hide": "HS",
+        "move": "MQ",
+        "locks": "OL",
+        "pockets": "PP",
+        "read": "RL"
+      },
+      "Full": {
+        "climb": "Climb Walls",
+        "findTraps": "Find Traps",
+        "hear": "Hear Noise",
+        "hide": "Hide in Shadows",
+        "move": "Move Quietly",
+        "locks": "Open Locks/Disarm Traps",
+        "pockets": "Pick Pockets",
+        "read": "Read Languages"
+      }
+    },
     "Spells": {
       "Hint": "Spells of everyone in {scene}. A gold name has the spell memorized, and the number is how many castings are left. Click a spell for its full description.",
       "None": "Nobody in this scene has any spells.",

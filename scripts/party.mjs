@@ -117,6 +117,18 @@ function strengthOf(str) {
   return pct >= 100 ? { value: 19, label: "18/00" } : { value: 18 + pct / 100, label: `18/${pad2(pct)}` };
 }
 
+/** OSRIC's thief skills, by the names ARS gives the skill items on a thief's sheet. */
+const THIEF_SKILLS = [
+  ["climb", /climb\s*walls/i],
+  ["findTraps", /find\s*traps/i],
+  ["hear", /hear\s*noise/i],
+  ["hide", /hide\s*in\s*shadows/i],
+  ["move", /move\s*quietly/i],
+  ["locks", /open\s*locks/i],
+  ["pockets", /pick\s*pockets/i],
+  ["read", /read\s*languages/i]
+];
+
 /** Chance for an ARS skill item rolled on d%, or null. */
 function skillChance(actor, pattern) {
   const skill = actor.items.find(item => item.type === "skill" && pattern.test(item.name));
@@ -154,7 +166,8 @@ export function describe(actor) {
   });
   const moveFeet = moveToFeet(actor.movement ?? system.attributes?.movement?.value);
   // Every ARS character carries a flat Hear Noise skill; only a thief's or assassin's can beat the race chance
-  const hearSkill = classDefs.some(def => def.skills) ? skillChance(actor, /hear\s*noise/i) : null;
+  const hasThiefSkills = classDefs.some(def => def.skills);
+  const hearSkill = hasThiefSkills ? skillChance(actor, /hear\s*noise/i) : null;
   const hearRace = race.hearNoise ?? 10;
   const hearNoise = Math.max(hearSkill ?? 0, hearRace);
 
@@ -189,6 +202,8 @@ export function describe(actor) {
     cha: rowFor("abilities.charisma", abilities.cha),
     hearNoise,
     hearNoiseFromSkill: hearSkill !== null && hearSkill > hearRace,
+    // A thief's or assassin's chances as their sheet has them (race, Dexterity and level included)
+    thiefSkills: hasThiefSkills ? THIEF_SKILLS.map(([key, pattern]) => ({ key, chance: skillChance(actor, pattern) })) : null,
     secretDoor: race.secretDoor ?? 1,
     surprisedOn: Math.min(...classDefs.map(def => def.surprisedOn ?? 2), 2),
     surprisesOthers: Math.max(...classDefs.map(def => def.surprisesOthers ?? 2), race.surprisesOthers ?? 2),
