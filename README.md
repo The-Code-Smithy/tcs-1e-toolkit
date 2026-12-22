@@ -4,7 +4,9 @@ A Foundry VTT module for running first edition games (OSRIC) on the
 [ARS system](https://github.com/adndmike/advanced-roleplay-system). It gives the GM a command
 dashboard for dungeon book-keeping and a DM screen of rules tables.
 
-Requires Foundry 14 and ARS. The [OSRIC Compendium](https://github.com/69bossmustang/osric-compendium)
+Requires Foundry 14 and **ARS 2026.12.20 or later**. That ARS release rewrote its Party Tracker, and
+the toolkit (from 0.2.0) works with the new one only. On an older ARS, use a 0.1.x release of the
+toolkit, or update ARS. The [OSRIC Compendium](https://github.com/69bossmustang/osric-compendium)
 is recommended: wandering monster and dungeon dressing rolls draw from its roll tables.
 
 ## Command dashboard (GM)
@@ -101,4 +103,4 @@ release. To install or update in Foundry, use this manifest URL:
 ## Known issues
 
 - Undo restores the dashboard and clock, but not inventory used (torches, oil, rations).
-- Tested on Foundry 14.371, ARS 2026.11.30 and the OSRIC Compendium, with Calendaria.
+- Tested on Foundry 14.371, ARS 2026.12.20 and the OSRIC Compendium, with Calendaria.

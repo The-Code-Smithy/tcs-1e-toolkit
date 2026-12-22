@@ -3,39 +3,50 @@
  * does itself, so the two always agree (ARS only times out effects on its own party's members).
  */
 
-/** The tracker's members, in its order. */
-export function trackerMembers() {
+/** The tracker's saved list: [{ id, uuid, name, away? }], in its order. */
+function trackerEntries() {
   try {
-    return (game.settings.get("ars", "partyMembers") ?? []).map(entry => game.actors.get(entry.id)).filter(Boolean);
+    return game.settings.get("ars", "partyMembers") ?? [];
   } catch {
     return [];
   }
 }
 
+/** The tracker's members, in its order, also those marked as away. */
+export const trackerMembers = () => trackerEntries().map(entry => game.actors.get(entry.id)).filter(Boolean);
+
 export const trackerIds = () => trackerMembers().map(actor => actor.id);
+
+/** True if the GM marked this member as away in the tracker (not with the party, no shares). */
+export const isAway = id => trackerEntries().some(entry => entry.id === id && entry.away);
+
+/** Who was there for a find, to share it out; those away start struck off. @returns {Array<{id, name, away?}>} */
+export const whoIsThere = () => trackerMembers().map(actor => ({
+  id: actor.id, name: actor.name, ...(isAway(actor.id) ? { away: true } : {})
+}));
 
 /**
  * Make the tracker hold exactly these characters, logging each change in the tracker's own log.
  * @param {string[]} ids  Actor ids, in order
  */
 export async function setTrackerMembers(ids) {
-  const tracker = game.party;
-  if (!tracker?.members) return;
+  // The ARS setting is the only copy of the list; the tracker redraws itself when it changes
+  const current = trackerEntries();
+  const byId = new Map(current.map(entry => [entry.id, entry]));
   const wanted = new Set(ids);
   const log = [];
-  for (const [id, actor] of [...tracker.members]) {
-    if (wanted.has(id)) continue;
-    tracker.members.delete(id);
-    log.push(`Removed ${actor?.name ?? id} from Party-Tracker`);
+  for (const entry of current) {
+    if (!wanted.has(entry.id)) log.push(game.i18n.format("ARS.party.log.memberRemoved", { name: entry.name }));
   }
-  for (const id of ids) {
+  const list = [];
+  for (const id of new Set(ids)) {
     const actor = game.actors.get(id);
-    if (!actor || tracker.members.has(id)) continue;
-    tracker.members.set(id, actor);
-    log.push(`Added ${actor.name} to Party-Tracker`);
+    if (!actor) continue;
+    // Keep what ARS stores with a member (such as being away)
+    list.push(byId.get(id) ?? { id, uuid: actor.uuid, name: actor.name });
+    if (!byId.has(id)) log.push(game.i18n.format("ARS.party.log.memberAdded", { name: actor.name }));
   }
   if (!log.length) return;
-  await tracker.setMembers();
-  for (const line of log) await tracker.addLogEntry?.(line);
-  if (tracker.rendered) tracker.render();
+  await game.settings.set("ars", "partyMembers", list);
+  for (const line of log) await game.party?.addLogEntry?.(line);
 }
