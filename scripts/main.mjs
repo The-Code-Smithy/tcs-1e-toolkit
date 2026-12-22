@@ -18,6 +18,9 @@ import { belongingsHeaderControl } from "./rules/belongings/menu.mjs";
 import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
+import { watchArsLootXp } from "./rules/treasure/ars-loot-xp.mjs";
+import { stampClaimed } from "./rules/treasure/claimed.mjs";
+import { noteLootedGear, watchGearStacks } from "./rules/treasure/gear.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
 import { onLootTaken, onSplitCard, onSplitDone } from "./rules/treasure/loot.mjs";
 import { onIdentified, onMagicArrives } from "./rules/treasure/magic-xp.mjs";
@@ -153,13 +156,22 @@ Hooks.once("ready", async () => {
   Hooks.on("createItem", onStoneChange);
   Hooks.on("updateItem", onStoneChange);
   Hooks.on("createItem", onMagicArrives);
-  // Coins, gems and jewellery taken from a loot actor, or split with the party
+  // Coins, gems and jewellery taken from a loot actor, or split with the party, counted only the
+  // first time: whatever lands on a party member is claimed. Gear new to the party is marked looted
+  // first, while the item still says whether the party had it before.
+  Hooks.on("preCreateItem", item => {
+    noteLootedGear(item);
+    stampClaimed(item);
+  });
+  watchGearStacks();
   Hooks.on("createItem", onLootTaken);
   Hooks.on("createChatMessage", onSplitCard);
   Hooks.on("deleteItem", onSplitDone);
   Hooks.on("updateItem", onIdentified);
   Hooks.on("updateSetting", onAwardsChanged);
   Hooks.on("createSetting", onAwardsChanged);
+  // ARS's own Loot XP Awards would count the same treasure a second time
+  watchArsLootXp();
 
   // A familiar's HP are added to its master's while they are together
   watchFamiliars();

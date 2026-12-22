@@ -463,6 +463,11 @@
     "Treasure": {
       "Title": "Treasure",
       "Open": "Ledger",
+      "SellTitle": "Sold: {item}",
+      "Price": "Sold for (gp)",
+      "Sell": "Sold",
+      "SoldSource": "{item} (sold)",
+      "ArsLootXpOn": "ARS's Loot XP Awards setting is on, so treasure the party loots earns XP twice: once in the ARS Party Tracker and once from the toolkit's treasure ledger. Switch it off in ARS's Misc settings.",
       "BackToSafety": "Back to safety",
       "LootedGp": "gp looted, not yet home",
       "NotLootedGp": "gp on bodies not looted",
@@ -559,11 +564,7 @@
       "Hint": "A kept magic item is worth its XP to whoever holds it, once the party is back to safety and the item is identified (tick Identified on it as usual). Handing it to another PC is still keeping it. Sold, the price is shared like coins instead.",
       "SellTip": "Sold: type the price, shared like coins at the next Back to safety",
       "IgnoreTip": "Not party treasure: take it off this list",
-      "SellTitle": "Sold: {item}",
-      "SellIntro": "The price counts as treasure taken, shared among the party like coins at the next Back to safety. The item no longer pays its keeper.",
-      "Price": "Sold for (gp)",
-      "Sell": "Sold",
-      "SoldSource": "{item} (sold)",
+      "SellIntro": "The price counts as treasure taken, shared among the party like coins at the next Back to safety. The item leaves its keeper's inventory and no longer pays them.",
       "SafetyIntro": "Magic items kept:",
       "PaysNow": "{item}, kept by {name}: <strong>{xp} XP</strong>",
       "Waits": "{item}, kept by {name}: {xp} XP when it is identified",
@@ -579,6 +580,15 @@
       "CountedPaid": "{name} keeps {item}: {xp} XP into Un-Applied.",
       "CountedWaits": "{item} will pay {name} when it is identified.",
       "CountedFound": "{item} is in the Ledger's magic items and pays at Back to safety."
+    },
+    "Gear": {
+      "Heading": "Looted gear",
+      "Holder": "Held by",
+      "Listed": "Listed price (each)",
+      "Hint": "Ordinary gear taken from monsters, chests and NPCs is worth no XP kept. Sold, the price counts as treasure taken (DMG p. 85), shared like coins at the next Back to safety. Sell it before the party's XP is handed out.",
+      "SellTip": "Sold: type the price, shared like coins at the next Back to safety",
+      "KeepTip": "Kept, or not worth selling: take it off this list",
+      "SellIntro": "The price counts as treasure taken, shared among the party like coins at the next Back to safety. Type what the party was paid for the looted ones, not the listed price. They leave the holder's inventory; any of the same they had of their own stay."
     }
   }
 }

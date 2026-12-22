@@ -7,33 +7,22 @@
  * chest it left. "Split with party" doesn't: it posts a card per share, then deletes the stack from
  * the chest, so there the whole stack is noted as it goes.
  *
- * Counted once: what has been noted is marked, and the mark goes with it when it's traded or put
- * back. Nothing counts from a fallen PC's belongings or from things dropped on the map.
+ * Counted once: anything that has been on a party member is claimed (claimed.mjs), so what a PC
+ * dropped, put back or traded, or left in their belongings, is never counted again.
  */
 import { trackerIds, trackerMembers } from "../../ars-party.mjs";
-import { MODULE, t } from "../../config.mjs";
+import { t } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { log } from "../../state.mjs";
 import { appraisalOf, appraise, isStone, stoneEntry } from "./appraisal.mjs";
+import { wasWithParty } from "./claimed.mjs";
 import { coinText, coinsIn } from "./coins.mjs";
 import { addLoot } from "./ledger.mjs";
 
-const NOTED = "lootNoted";
-
-/** Set on a loot actor whose contents were already counted (a fallen PC's belongings). */
-export const COUNTED_PILE = "countedPile";
-
 const isTreasure = item => item.type === "currency" || isStone(item);
 
-const isFromCharacter = item => /^Actor\./.test(item.system.sourceUuid ?? "")
-  && fromUuidSync(item.system.sourceUuid.split(".").slice(0, 2).join("."))?.type === "character";
-
 /** Is this treasure the party hasn't had before, lying in a loot actor? */
-function isFreshLoot(item) {
-  const pile = item?.parent;
-  return pile?.type === "lootable" && isTreasure(item) && !item.getFlag(MODULE, NOTED) && !isFromCharacter(item)
-    && !pile.getFlag(MODULE, COUNTED_PILE) && !pile.getFlag("ars", "droppedItem");
-}
+const isFreshLoot = item => item?.parent?.type === "lootable" && isTreasure(item) && !wasWithParty(item, item.parent);
 
 async function note(pile, item, appraisal) {
   const coins = coinsIn([item]);
@@ -50,14 +39,10 @@ async function note(pile, item, appraisal) {
 /** createItem: a party member took coins or stones out of a chest. */
 export async function onLootTaken(item) {
   const taker = item.parent;
-  if (!isActiveGM() || taker?.type !== "character" || !isTreasure(item) || item.getFlag(MODULE, NOTED)) return;
+  if (!isActiveGM() || taker?.type !== "character" || !isTreasure(item)) return;
   if (!trackerIds().includes(taker.id)) return;
   const left = item.system.sourceUuid ? fromUuidSync(item.system.sourceUuid, { strict: false }) : null;
-  if (!isFreshLoot(left)) return;
-  const pile = left.parent;
-  await note(pile, item, await appraise(item));
-  // ARS may already have added it to a stack they carry
-  if (taker.items.has(item.id)) await item.setFlag(MODULE, NOTED, true).catch(() => null);
+  if (isFreshLoot(left)) await note(left.parent, item, await appraise(item));
 }
 
 /** Stacks being split among the party, by their id in the chest. */

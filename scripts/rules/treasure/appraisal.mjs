@@ -10,7 +10,7 @@
  */
 import { MODULE, t } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
-import { rates } from "./coins.mjs";
+import { priceGp } from "./coins.mjs";
 import { valueText, varyGem } from "./gem-value.mjs";
 
 const FLAG = "appraisal";
@@ -20,13 +20,6 @@ const KINDS = ["gem", "jewelry"];
 export const isStone = item => KINDS.includes(item.system?.attributes?.type) && !item.system.attributes.magic;
 
 const quantity = item => Math.max(1, Math.floor(Number(item.system.quantity) || 1));
-
-/** The price typed on the item, in gp (0 when none). */
-function price(item) {
-  const cost = item.system.cost ?? {};
-  const rate = rates();
-  return ((Number(cost.value) || 0) * (rate[cost.currency] ?? rate.gp)) / rate.gp;
-}
 
 /** Appraise one stone: { gp, working }, or null when nothing says what it's worth. */
 async function appraiseOne(item) {
@@ -38,7 +31,7 @@ async function appraiseOne(item) {
     const roll = await new Roll(dice[1]).evaluate();
     return { gp: roll.total, working: [`${roll.formula} = ${valueText(roll.total)}`] };
   }
-  const typed = price(item);
+  const typed = priceGp(item);
   if (!typed) return null;
   return item.system.attributes.type === "gem" ? varyGem(typed) : { gp: typed, working: [] };
 }

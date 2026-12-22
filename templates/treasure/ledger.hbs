@@ -52,6 +52,29 @@
     <p class="tcs1e-hint">{{localize "TCS1E.MagicXp.Hint"}}</p>
     {{/if}}
 
+    {{#if gear.length}}
+    <h3>{{localize "TCS1E.Gear.Heading"}}</h3>
+    <table class="tcs1e-table tcs1e-magic">
+      <thead><tr>
+        <th>{{localize "TCS1E.MagicXp.Item"}}</th><th>{{localize "TCS1E.Gear.Holder"}}</th><th>{{localize "TCS1E.Gear.Listed"}}</th><th></th>
+      </tr></thead>
+      <tbody>
+        {{#each gear}}
+        <tr data-actor="{{actorId}}" data-item="{{itemId}}">
+          <td>{{#if (gt quantity 1)}}{{quantity}} × {{/if}}{{name}}</td>
+          <td>{{holder}}</td>
+          <td>{{listed}}</td>
+          <td class="tcs1e-nowrap">
+            <a data-action="sellGear" data-tooltip="TCS1E.Gear.SellTip"><i class="fa-solid fa-scale-balanced"></i></a>
+            <a data-action="keepGear" data-tooltip="TCS1E.Gear.KeepTip"><i class="fa-solid fa-xmark"></i></a>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <p class="tcs1e-hint">{{localize "TCS1E.Gear.Hint"}}</p>
+    {{/if}}
+
     {{#if banked.length}}
     <h3>{{localize "TCS1E.Treasure.History"}}</h3>
     <ol class="tcs1e-banked">

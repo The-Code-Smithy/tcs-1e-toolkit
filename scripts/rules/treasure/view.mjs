@@ -2,6 +2,9 @@
 import { campaignDay } from "../../campaign-day.mjs";
 import { clockLabel } from "../../clock.mjs";
 import { t } from "../../config.mjs";
+import { priceGp } from "./coins.mjs";
+import { lootedCount, lootedGear } from "./gear.mjs";
+import { valueText } from "./gem-value.mjs";
 import { getLedger } from "./ledger.mjs";
 import { FOUND, isIdentified, waitingItems } from "./magic-xp.mjs";
 
@@ -26,6 +29,16 @@ export function treasureView() {
     leftGp: sum(finds.filter(f => !f.looted)).toLocaleString()
   };
 }
+
+/** Looted gear not yet sold, for the Treasure window, with its list price to go by. */
+export const gearView = () => lootedGear().map(item => ({
+  actorId: item.parent.id,
+  itemId: item.id,
+  name: item.name,
+  quantity: lootedCount(item),
+  holder: item.parent.name,
+  listed: priceGp(item) > 0 ? valueText(priceGp(item)) : "—"
+}));
 
 /** Magic items waiting to pay their keepers, for the Treasure window. */
 export const magicView = () => waitingItems().map(({ item, state, xp }) => ({

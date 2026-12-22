@@ -3,7 +3,8 @@
  * safety ("finds"), and what has been brought home ("banked"). Kept in one hidden world setting;
  * only a GM writes it.
  */
-import { getSetting, setSetting } from "../../config.mjs";
+import { trackerMembers } from "../../ars-party.mjs";
+import { getSetting, setSetting, t } from "../../config.mjs";
 import { serialQueue } from "../../queue.mjs";
 import { addCoins, findWorth } from "./coins.mjs";
 
@@ -50,6 +51,15 @@ export const addLoot = loot => changeLedger(ledger => {
   find.coins = addCoins(find.coins, loot.coins);
   find.stones = [...find.stones, ...loot.stones];
   find.gp += findWorth(find) - before;
+});
+
+/**
+ * Something the party sold: the price counts as treasure taken (DMG p. 85), a looted find shared
+ * among the party at the next Back to safety.
+ */
+export const addSale = (item, gp) => addFind({
+  source: t("Treasure.SoldSource", { item: item.name }), sourceId: null, coins: {}, stones: [], gp,
+  present: trackerMembers().map(actor => ({ id: actor.id, name: actor.name }))
 });
 
 export const updateFind = (id, change) => changeLedger(ledger => {

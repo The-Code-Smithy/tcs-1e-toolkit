@@ -32,6 +32,13 @@ export function gpValue(coins) {
   return Math.floor(copper / rate.gp);
 }
 
+/** The price typed on one of an item, in gp (0 when none). */
+export function priceGp(item) {
+  const cost = item.system.cost ?? {};
+  const rate = rates();
+  return ((Number(cost.value) || 0) * (rate[cost.currency] ?? rate.gp)) / rate.gp;
+}
+
 /** Whole gold pieces a find is worth: its coins and its appraised stones. */
 export const findWorth = ({ coins, stones }) => Math.floor(gpValue(coins) + stones.reduce((sum, s) => sum + s.gp, 0));
 
