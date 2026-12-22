@@ -3,7 +3,7 @@
  * safety ("finds"), and what has been brought home ("banked"). Kept in one hidden world setting;
  * only a GM writes it.
  */
-import { trackerMembers } from "../../ars-party.mjs";
+import { whoIsThere } from "../../ars-party.mjs";
 import { getSetting, setSetting, t } from "../../config.mjs";
 import { serialQueue } from "../../queue.mjs";
 import { addCoins, findWorth } from "./coins.mjs";
@@ -59,7 +59,7 @@ export const addLoot = loot => changeLedger(ledger => {
  */
 export const addSale = (item, gp) => addFind({
   source: t("Treasure.SoldSource", { item: item.name }), sourceId: null, coins: {}, stones: [], gp,
-  present: trackerMembers().map(actor => ({ id: actor.id, name: actor.name }))
+  present: whoIsThere()
 });
 
 export const updateFind = (id, change) => changeLedger(ledger => {

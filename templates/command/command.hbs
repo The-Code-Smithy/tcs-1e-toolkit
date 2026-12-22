@@ -20,8 +20,8 @@
 
   {{!-- Party strip --}}
   <section class="tcs1e-party">
-    {{#each members}}
-    <figure class="tcs1e-member{{#if henchman}} tcs1e-henchman{{/if}}" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}{{#if master}}<br>{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}{{/if}}">
+    {{#each strip}}
+    <figure class="tcs1e-member{{#if henchman}} tcs1e-henchman{{/if}}{{#if away}} tcs1e-member-away{{/if}}" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}{{#if master}}<br>{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}{{/if}}{{#if away}}<br>{{localize 'TCS1E.Party.Away'}}{{/if}}">
       <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
         
         {{#if pets.length}}

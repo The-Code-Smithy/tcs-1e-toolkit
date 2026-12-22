@@ -204,6 +204,7 @@
 .tcs1e .tcs1e-party-edit i { font-size: 1.6em; margin: 0; }
 .tcs1e .tcs1e-party-edit:hover { border-color: var(--tcs-gold); color: var(--tcs-gold); }
 .tcs1e-henchman .tcs1e-portrait { border-color: var(--tcs-dim); }
+.tcs1e-member-away { opacity: 0.45; filter: grayscale(1); }
 .tcs1e-pets { position: absolute; left: 3px; bottom: 3px; display: flex; gap: 2px; }
 .tcs1e-pets img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--tcs-good); background: #000; }
 .tcs1e-pets img.tone-warn { border-color: var(--tcs-warn); }

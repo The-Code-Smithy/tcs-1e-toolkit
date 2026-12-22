@@ -1,7 +1,7 @@
 /* What the dashboard needs to know about each party member, read from ARS. */
 import { DATA, rowFor } from "./data.mjs";
 import { pad2 } from "./format.mjs";
-import { trackerIds, trackerMembers } from "./ars-party.mjs";
+import { isAway, trackerIds, trackerMembers } from "./ars-party.mjs";
 import { bandLimits } from "./rules/encumbrance.mjs";
 
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
@@ -181,6 +181,8 @@ export function describe(actor) {
     hpPct,
     master: master ? { id: master.id, name: master.name, shortName: master.name.split(/\s+/)[0] } : null,
     henchman: !!actor.getFlag?.("world", "henchman") || master?.type === "character",
+    // Marked as away in the ARS Party Tracker: on the strip, but left out of everything the party does
+    away: isAway(actor.id),
     pets,
     // ARS works armour class out into armorClass.display; attributes.ac is only the unarmoured base
     ac: system.armorClass?.display?.normal ?? system.attributes?.ac?.value ?? "-",
@@ -212,7 +214,11 @@ export function describe(actor) {
   };
 }
 
-export const party = () => partyActors().map(describe);
+/** Everyone in the party, also those marked as away (for the party strip). */
+export const wholeParty = () => partyActors().map(describe);
+
+/** The party that is here: everyone not marked as away. Panels, the DM screen and rations use this. */
+export const party = () => wholeParty().filter(member => !member.away);
 
 /** Party members paired with their actors, skipping any whose actor has gone. */
 export const membersWithActors = members => members

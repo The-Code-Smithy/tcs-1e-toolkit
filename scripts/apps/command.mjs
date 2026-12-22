@@ -5,7 +5,7 @@ import { getSetting, MODULE, PATH, setSetting, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { acceptActorDrops } from "../drop.mjs";
 import { removeFromParty } from "../membership.mjs";
-import { party } from "../party.mjs";
+import { party, wholeParty } from "../party.mjs";
 import { chooseCampaignStart } from "./campaign-start.mjs";
 import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
@@ -130,7 +130,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       state,
       terrains: choices(DATA.config.compendium.terrains),
       canUndo: !!state.undo,
-      members,
+      // The strip shows those marked away too, greyed out; the panels leave them out
+      strip: wholeParty(),
       rest: {
         since: state.sinceRest,
         every: restEvery,
