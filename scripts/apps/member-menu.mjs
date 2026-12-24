@@ -1,4 +1,8 @@
-/* Right-click a portrait on the party strip: hire a henchman, release or dismiss one, or leave the party. */
+/*
+ * Right-click a portrait on the party strip: hire a henchman, release or dismiss one, mark someone
+ * away or back (as in the ARS Party Tracker), or leave the party.
+ */
+import { isAway, trackerIds } from "../ars-party.mjs";
 import { t } from "../config.mjs";
 import { dismiss, release, removeFromParty } from "../membership.mjs";
 import { masterOf } from "../party.mjs";
@@ -9,7 +13,15 @@ const actorOf = target => game.actors.get(target.closest("[data-id]")?.dataset.i
 /** A character serving another character. */
 const isHenchman = actor => actor?.type === "character" && masterOf(actor)?.type === "character";
 
+/** In the ARS tracker itself (henchmen are too), so ARS can mark them away. */
+const inTracker = actor => !!actor && trackerIds().includes(actor.id);
+
+/** ARS marks them and logs it; its tracker and our strip redraw when the setting changes. */
+const toggleAway = actor => game.party?.toggleAway?.(actor);
+
 const ENTRIES = [
+  { label: "Party.MarkAway", icon: "fa-person-walking-arrow-right", visible: actor => inTracker(actor) && !isAway(actor.id), run: toggleAway },
+  { label: "Party.MarkBack", icon: "fa-person-walking-arrow-loop-left", visible: actor => inTracker(actor) && isAway(actor.id), run: toggleAway },
   { label: "Party.AddHenchman", icon: "fa-user-plus", visible: actor => !isHenchman(actor), run: chooseHenchman },
   { label: "Party.Remove", icon: "fa-xmark", visible: actor => !isHenchman(actor), run: removeFromParty },
   { label: "Party.MenuRelease", icon: "fa-handshake-slash", visible: isHenchman, run: release },

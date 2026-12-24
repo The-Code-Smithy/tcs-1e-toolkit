@@ -24,12 +24,35 @@ export function packOf(item) {
  */
 export function arrivalPackOf(item) {
   if (["food", "batches", "skin"].some(key => item.getFlag(MODULE, key))) return null;
-  const sources = provisions().packSources ?? {};
-  for (const uuid of [item.system?.sourceUuid, item._stats?.compendiumSource]) {
-    const pack = uuid && sources[uuid];
-    if (pack?.meals > 0) return pack;
+  return configuredPack(item) ?? (isWaterskin(item) ? { meals: 1, kind: "water" } : null);
+}
+
+/** The last part of a uuid: the item's own id. */
+const idOf = uuid => (typeof uuid === "string" ? uuid.split(".").pop() : null);
+
+/** How many hands an item may have passed through on its way here (pack, NPC, loot pile, PC). */
+const MAX_HOPS = 5;
+
+/**
+ * The configured pack an item came from. ARS records where each copy came from in
+ * system.sourceUuid, but not always as the full compendium uuid: contents unpacked from an
+ * equipment pack are recorded as "Item.<id>", and loot taken from an NPC points at the NPC's copy.
+ * So the item is followed back, copy by copy, and matched on the compendium item's id.
+ */
+function configuredPack(item) {
+  const byId = new Map(Object.entries(provisions().packSources ?? {})
+    .filter(([, pack]) => pack?.meals > 0)
+    .map(([uuid, pack]) => [idOf(uuid), pack]));
+  let current = item;
+  for (let hop = 0; current && hop < MAX_HOPS; hop++) {
+    for (const uuid of [current.system?.sourceUuid, current._stats?.compendiumSource]) {
+      const pack = byId.get(idOf(uuid));
+      if (pack) return pack;
+    }
+    const from = current.system?.sourceUuid;
+    current = from ? fromUuidSync(from, { strict: false }) : null;
   }
-  return isWaterskin(item) ? { meals: 1, kind: "water" } : null;
+  return null;
 }
 
 /** "Rations (Standard, 1 Day)" → "Rations (Standard)"; only a suggestion the GM can change. */

@@ -1,7 +1,7 @@
 /* Loads the rules data that ships in data/. Everything else reads it from here. */
 import { PATH } from "./config.mjs";
 
-const TABLE_FILES = ["abilities", "encounters", "exploration", "combat", "undead"];
+const TABLE_FILES = ["abilities", "encounters", "exploration", "combat", "undead", "thieves"];
 
 export const DATA = { tables: {}, characters: null, config: null, screen: null, plainIcons: null };
 

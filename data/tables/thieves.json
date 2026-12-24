@@ -1,0 +1,45 @@
+{
+  "skills": {
+    "title": "Thief Skills",
+    "category": "thieves",
+    "source": "OSRIC, Thief",
+    "columns": [
+      { "key": "label", "label": "Skill" },
+      { "key": "rule", "label": "At the table" }
+    ],
+    "rows": [
+      { "label": "Climb Walls", "rule": "Roll for every 10 ft climbed. Sheer walls, even ceilings. Anyone else needs a rope or magic to climb any wall or cliff." },
+      { "label": "Find Traps", "rule": "A full turn (10 minutes) of close inspection of an area. Disarming is Open Locks/Disarm Traps." },
+      { "label": "Hear Noise", "rule": "GM rolls in secret. Each try takes a round; after 3 tries, no more until the character rests a turn. Everyone else: 10% (elf, gnome, halfling, half-orc 15%). Some monsters, such as bugbears, can't be heard. Describe the sound, not the monster." },
+      { "label": "Hide in Shadows", "rule": "Needs some shadow, or a crowd to blend into. Effectively invisible until they attack or leave the shadows." },
+      { "label": "Move Quietly", "rule": "Silent, even over squeaky floors." },
+      { "label": "Open Locks/Disarm Traps", "rule": "Thieves only: other classes can't. Disarms without springing the trap. Setting a trap uses the same chance." },
+      { "label": "Pick Pockets", "rule": "Rolling 20 or more over the chance gets them caught, and the victim almost always turns hostile." },
+      { "label": "Read Languages", "rule": "Non-magical languages and ciphers only." },
+      { "label": "Read Scrolls (10th level)", "rule": "Can cast from magic-user and illusionist scrolls, rolling against Intelligence as a magic-user does. A failure doesn't cast, perhaps with an unexpected effect (GM's choice)." }
+    ],
+    "notes": [
+      "Assassins use thief skills as a thief two levels lower: 1st level skills until 4th level.",
+      "Thieves wear leather or studded leather only, and no shield."
+    ]
+  },
+  "backstab": {
+    "title": "Backstab",
+    "category": "thieves",
+    "source": "OSRIC, Backstab",
+    "columns": [
+      { "key": "label", "label": "Level" },
+      { "key": "multiplier", "label": "Weapon damage" }
+    ],
+    "rows": [
+      { "label": "1-4", "multiplier": "x2" },
+      { "label": "5-8", "multiplier": "x3" },
+      { "label": "9-12", "multiplier": "x4" },
+      { "label": "13+", "multiplier": "x5" }
+    ],
+    "notes": [
+      "Thieves and assassins: approach unobserved and strike with a melee weapon for +4 to hit.",
+      "Only the weapon's dice are multiplied, not Strength or magic bonuses."
+    ]
+  }
+}

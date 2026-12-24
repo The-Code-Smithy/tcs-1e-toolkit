@@ -1,7 +1,8 @@
 name: Release
 
 # Every push to main that changes the module itself publishes a release. The version is the
-# major.minor from module.json plus this workflow's run number: 0.1.1, 0.1.2, ...
+# major.minor from module.json plus how many releases that major.minor already has: the first
+# 0.2 release is 0.2.0, then 0.2.1, ...
 on:
   push:
     branches: [main]
@@ -39,7 +40,8 @@ jobs:
 
       - name: Set version and links
         run: |
-          version="$(jq -r '.version | split(".")[:2] | join(".")' module.json).${GITHUB_RUN_NUMBER}"
+          minor="$(jq -r '.version | split(".")[:2] | join(".")' module.json)"
+          version="$minor.$(git tag -l "v$minor.*" | wc -l | tr -d ' ')"
           releases="https://github.com/${GITHUB_REPOSITORY}/releases"
           jq --arg version "$version" \
              --arg download "$releases/download/v$version/module.zip" \

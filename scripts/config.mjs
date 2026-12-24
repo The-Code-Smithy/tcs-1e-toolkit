@@ -41,6 +41,11 @@ export function registerSettings({ refresh }) {
     scope: "world", config: false, type: Object, default: {}, onChange: refresh
   });
 
+  // Hidden: the party's belongings from before items were stamped as claimed have been stamped
+  game.settings.register(MODULE, "claimedHoldings", {
+    scope: "world", config: false, type: Boolean, default: false
+  });
+
   // Hidden: whether the dashboard's log is showing, remembered on this browser
   game.settings.register(MODULE, "logOpen", {
     scope: "client", config: false, type: Boolean, default: true, onChange: refresh

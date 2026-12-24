@@ -61,6 +61,25 @@
     </section>
     {{/if}}
 
+    {{#if widgets.thieves}}
+    <section class="tcs1e-widget">
+      <h4><i class="fa-solid fa-mask"></i> {{localize "TCS1E.Thieves.Title"}}</h4>
+      {{#if thieves.rows.length}}
+      <table class="tcs1e-thieves">
+        <thead><tr><th></th>{{#each thieves.columns}}<th data-tooltip="{{full}}">{{short}}</th>{{/each}}</tr></thead>
+        <tbody>
+          {{#each thieves.rows}}
+          <tr><td>{{name}} <small class="tcs1e-hint">{{classLabel}}</small></td>{{#each cells}}<td class="tcs1e-num">{{this}}</td>{{/each}}</tr>
+          {{/each}}
+        </tbody>
+      </table>
+      <p class="tcs1e-hint">{{localize "TCS1E.Thieves.Hint"}}</p>
+      {{else}}
+      <p class="tcs1e-hint">{{localize "TCS1E.Thieves.None"}}</p>
+      {{/if}}
+    </section>
+    {{/if}}
+
     {{#if spells}}{{> tcs1eSpells}}{{/if}}
 
     {{#if (or tables.length (not spells))}}

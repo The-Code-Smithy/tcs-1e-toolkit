@@ -10,7 +10,7 @@
  * Counted once: anything that has been on a party member is claimed (claimed.mjs), so what a PC
  * dropped, put back or traded, or left in their belongings, is never counted again.
  */
-import { trackerIds, trackerMembers } from "../../ars-party.mjs";
+import { trackerIds, whoIsThere } from "../../ars-party.mjs";
 import { t } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { log } from "../../state.mjs";
@@ -31,7 +31,7 @@ async function note(pile, item, appraisal) {
   const source = pile.token?.name ?? pile.name;
   await addLoot({
     source, sourceId: pile.uuid, coins, stones,
-    present: trackerMembers().map(actor => ({ id: actor.id, name: actor.name }))
+    present: whoIsThere()
   });
   await log(t("Treasure.LootedLog", { what: coinText(coins) || `${item.system.quantity} × ${item.name}`, source }));
 }

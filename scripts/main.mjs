@@ -19,9 +19,10 @@ import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
 import { watchArsLootXp } from "./rules/treasure/ars-loot-xp.mjs";
-import { stampClaimed } from "./rules/treasure/claimed.mjs";
+import { stampClaimed, stampOldHoldings } from "./rules/treasure/claimed.mjs";
 import { noteLootedGear, watchGearStacks } from "./rules/treasure/gear.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
+import { ARS_AWARDS } from "./rules/treasure/ars-awards.mjs";
 import { onLootTaken, onSplitCard, onSplitDone } from "./rules/treasure/loot.mjs";
 import { onIdentified, onMagicArrives } from "./rules/treasure/magic-xp.mjs";
 import { countHeaderControl } from "./rules/treasure/magic-xp-menu.mjs";
@@ -45,6 +46,7 @@ function openCommand() {
 }
 
 function openScreen() {
+  if (!game.user.isGM) return ui.notifications.warn(t("GmOnly"));
   screen ??= new DmScreenApp();
   return screen.render({ force: true });
 }
@@ -70,6 +72,7 @@ Hooks.once("init", () => {
   game.keybindings.register(MODULE, "screen", {
     name: "TCS1E.Keys.Screen",
     editable: [{ key: "KeyS", modifiers: ["Shift"] }],
+    restricted: true,
     onDown: () => { openScreen(); return true; }
   });
   game.keybindings.register(MODULE, "turn", {
@@ -116,12 +119,11 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 Hooks.on("getSceneControlButtons", controls => {
   const tokens = controls.tokens;
   if (!tokens) return;
-  if (game.user.isGM) {
-    tokens.tools.tcs1eCommand = {
-      name: "tcs1eCommand", title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook",
-      button: true, order: 90, onChange: () => openCommand()
-    };
-  }
+  if (!game.user.isGM) return;
+  tokens.tools.tcs1eCommand = {
+    name: "tcs1eCommand", title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook",
+    button: true, order: 90, onChange: () => openCommand()
+  };
   tokens.tools.tcs1eScreen = {
     name: "tcs1eScreen", title: "TCS1E.Screen.Title", icon: "fa-solid fa-book-open",
     button: true, order: 91, onChange: () => openScreen()
@@ -149,8 +151,14 @@ Hooks.once("ready", async () => {
   for (const hook of ["canvasReady", "createToken", "deleteToken", "updateActor", "createItem", "updateItem", "deleteItem"]) {
     Hooks.on(hook, refreshSpells);
   }
-  // The party is the ARS Party Tracker: redraw when it changes there
-  Hooks.on("updateSetting", setting => { if (setting.key === "ars.partyMembers") refresh(); });
+  // The party is the ARS Party Tracker: redraw when it changes there (someone joins, leaves, is away)
+  Hooks.on("updateSetting", setting => {
+    if (setting.key !== "ars.partyMembers") return;
+    refresh();
+    if (screen?.rendered) screen.render();
+  });
+  // ARS's waiting awards show on the XP Ledger panel
+  Hooks.on("updateSetting", setting => { if (setting.key === ARS_AWARDS) refresh(); });
   // Treasure: note what each monster ARS marks as defeated carries; appraise gems as they turn up
   watchDefeated();
   Hooks.on("createItem", onStoneChange);
@@ -172,6 +180,8 @@ Hooks.once("ready", async () => {
   Hooks.on("createSetting", onAwardsChanged);
   // ARS's own Loot XP Awards would count the same treasure a second time
   watchArsLootXp();
+  // Once per world: what the party already had before items were stamped counts as theirs
+  if (isActiveGM()) stampOldHoldings();
 
   // A familiar's HP are added to its master's while they are together
   watchFamiliars();
