@@ -13,7 +13,7 @@ import { PartyEditorApp } from "./party-editor.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
 import { carriersWith, leaveParty } from "../rules/carriers/carrier.mjs";
-import { encumbranceRows, stripView, withLoad } from "../rules/carriers/view.mjs";
+import { encumbranceRows, mounted, stripView, withLoad } from "../rules/carriers/view.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
@@ -123,9 +123,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const noteIds = pickedIds(state, "notes", members);
     const speaker = members.find(m => m.id === state.picks.reaction) ?? members[0] ?? null;
 
-    // Pack animals and carts with the party slow it down too; an overloaded one stops it
+    // Pack animals and carts with the party slow it down too; an overloaded one, or a cart with nothing
+    // hitched to it, stops it. Someone riding goes at their mount's pace.
     const carriers = carriersWith(members);
-    const movers = [...members.filter(m => m.moveFeet > 0), ...carriers.filter(c => c.baseFeet > 0)];
+    const walkers = mounted(members, carriers);
+    const movers = [...walkers.filter(m => m.moveFeet > 0 || m.riding), ...carriers.filter(c => c.baseFeet > 0 || c.pulled)];
     const slowest = movers.reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
     const strip = stripView(wholeParty());
     const restEvery = DATA.config.rest.every;
@@ -181,7 +183,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         party: slowest?.moveFeet ?? 0,
         slowest,
         rows: [
-          ...members.map(m => ({ ...m, familiar: m.moveFeet * 5, slowest: m.id === slowest?.id })),
+          ...walkers.map(m => ({ ...m, familiar: m.moveFeet * 5, slowest: m.id === slowest?.id })),
           ...carriers.map(c => ({ ...withLoad(c), carrier: true, slowest: c.id === slowest?.id }))
         ]
       },

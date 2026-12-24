@@ -213,6 +213,8 @@
 .tcs1e-pets img.tcs1e-carrier.carry-warn { box-shadow: 0 0 0 2px var(--tcs-warn); }
 .tcs1e-pets img.tcs1e-carrier.carry-bad { box-shadow: 0 0 0 2px var(--tcs-bad); }
 .tcs1e-cart .tcs1e-portrait { border-style: dashed; }
+.tcs1e-pets img.tcs1e-hitched { border-style: dashed; }
+.tcs1e-riding { position: absolute; left: 3px; top: 3px; background: rgba(10, 30, 45, 0.85); color: var(--tcs-gold); font-size: 0.75em; padding: 1px 4px; border-radius: 3px; }
 /* On the carrier's ARS sheet (outside the toolkit's windows, so plain colours) */
 .tcs1e-carrier-limits.carry-good { color: #5fbf6a; }
 .tcs1e-carrier-limits.carry-warn { color: #e6a23c; }
