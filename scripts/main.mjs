@@ -19,7 +19,7 @@ import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
 import { watchArsLootXp } from "./rules/treasure/ars-loot-xp.mjs";
-import { stampClaimed } from "./rules/treasure/claimed.mjs";
+import { stampClaimed, stampOldHoldings } from "./rules/treasure/claimed.mjs";
 import { noteLootedGear, watchGearStacks } from "./rules/treasure/gear.mjs";
 import { onAwardsChanged, watchDefeated } from "./rules/treasure/defeated.mjs";
 import { ARS_AWARDS } from "./rules/treasure/ars-awards.mjs";
@@ -180,6 +180,8 @@ Hooks.once("ready", async () => {
   Hooks.on("createSetting", onAwardsChanged);
   // ARS's own Loot XP Awards would count the same treasure a second time
   watchArsLootXp();
+  // Once per world: what the party already had before items were stamped counts as theirs
+  if (isActiveGM()) stampOldHoldings();
 
   // A familiar's HP are added to its master's while they are together
   watchFamiliars();
