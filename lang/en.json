@@ -425,6 +425,7 @@
       "Joined": "{name} travels with the party.",
       "Remove": "Leave this behind (its capacity is kept)",
       "LootGroup": "Pack animals and carts",
+      "SheetLimits": "Normal {normal} · Max {max} ({band})",
       "LoadTip": "Carrying {load} lb (full speed up to {normal}, half speed up to {max}): {band}",
       "Band": {
         "full": "Full speed",

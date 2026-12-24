@@ -213,6 +213,10 @@
 .tcs1e-pets img.tcs1e-carrier.carry-warn { box-shadow: 0 0 0 2px var(--tcs-warn); }
 .tcs1e-pets img.tcs1e-carrier.carry-bad { box-shadow: 0 0 0 2px var(--tcs-bad); }
 .tcs1e-cart .tcs1e-portrait { border-style: dashed; }
+/* On the carrier's ARS sheet (outside the toolkit's windows, so plain colours) */
+.tcs1e-carrier-limits.carry-good { color: #5fbf6a; }
+.tcs1e-carrier-limits.carry-warn { color: #e6a23c; }
+.tcs1e-carrier-limits.carry-bad { color: #d9534f; }
 .tcs1e-load-bar span { background: var(--tcs-good); }
 .tcs1e-load-bar.tone-warn span { background: var(--tcs-warn); }
 .tcs1e-load-bar.tone-bad span { background: var(--tcs-bad); }
