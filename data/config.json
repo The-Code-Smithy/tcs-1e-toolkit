@@ -175,6 +175,10 @@
       "halfling"
     ]
   },
+  "carriers": {
+    "_note": "Pack animals and carts. OSRIC (Horse, Cart): a normal draft horse carries 400 lb at normal speed, or up to twice that at half speed. The GM sets each carrier's own numbers.",
+    "default": { "normal": 400, "max": 800 }
+  },
   "provisions": {
     "_note": "Rations are counted by the meal, and each meal comes with one full waterskin. The numbers are the DM's ruling; the Wilderness Survival Guide was used for ideas only.",
     "mealsPerDay": 3,

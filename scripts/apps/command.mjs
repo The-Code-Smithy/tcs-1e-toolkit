@@ -12,6 +12,8 @@ import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
+import { carriersWith, leaveParty } from "../rules/carriers/carrier.mjs";
+import { encumbranceRows, stripView, withLoad } from "../rules/carriers/view.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { dress, findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
@@ -95,6 +97,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       clearLog: () => updateState(state => { state.log = []; }),
       toggleLog: () => setSetting("logOpen", !getSetting("logOpen")),
       openScreen: () => game.modules.get(MODULE).api.openScreen(),
+      removeCart: (event, target) => {
+        const actor = game.actors.get(target.closest("[data-id]")?.dataset.id);
+        return actor ? leaveParty(actor) : null;
+      },
       removeMember: (event, target) => {
         const actor = game.actors.get(target.closest("[data-id]")?.dataset.id);
         return actor ? removeFromParty(actor) : null;
@@ -117,7 +123,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const noteIds = pickedIds(state, "notes", members);
     const speaker = members.find(m => m.id === state.picks.reaction) ?? members[0] ?? null;
 
-    const slowest = members.filter(m => m.moveFeet > 0).reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
+    // Pack animals and carts with the party slow it down too; an overloaded one stops it
+    const carriers = carriersWith(members);
+    const movers = [...members.filter(m => m.moveFeet > 0), ...carriers.filter(c => c.baseFeet > 0)];
+    const slowest = movers.reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
+    const strip = stripView(wholeParty());
     const restEvery = DATA.config.rest.every;
     const wandering = state.wandering;
     const nextCheck = wandering.every > 0 ? wandering.every - (state.turn % wandering.every) : null;
@@ -131,7 +141,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       terrains: choices(DATA.config.compendium.terrains),
       canUndo: !!state.undo,
       // The strip shows those marked away too, greyed out; the panels leave them out
-      strip: wholeParty(),
+      strip: strip.members,
+      carts: strip.carts,
       rest: {
         since: state.sinceRest,
         every: restEvery,
@@ -169,15 +180,18 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       movement: {
         party: slowest?.moveFeet ?? 0,
         slowest,
-        rows: members.map(m => ({ ...m, familiar: m.moveFeet * 5, slowest: m.id === slowest?.id }))
+        rows: [
+          ...members.map(m => ({ ...m, familiar: m.moveFeet * 5, slowest: m.id === slowest?.id })),
+          ...carriers.map(c => ({ ...withLoad(c), carrier: true, slowest: c.id === slowest?.id }))
+        ]
       },
-      encumbrance: members.map(m => ({
+      encumbrance: [...members.map(m => ({
         ...m,
         band: m.encumbrance ? t(`Encumbrance.${m.encumbrance}`) : "-",
         tone: ENCUMBRANCE_TONE[m.encumbrance] ?? "none",
         carried: Math.round(m.carried),
         ...loadBar(m.carried, m.loadLimits)
-      })),
+      })), ...encumbranceRows(carriers)],
       lights: lightView(members),
       lightKinds: Object.entries(DATA.config.lights).map(([key, def]) => ({ key, ...def })),
       reaction: { speaker, chips: chips("reaction", speaker ? [speaker.id] : []) },
@@ -214,7 +228,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     // A character dropped on the strip joins the party; an animal dropped on a portrait goes with that character
     const strip = this.element.querySelector(".tcs1e-party");
     acceptActorDrops(strip, {
-      masterSelector: ".tcs1e-member",
+      masterSelector: ".tcs1e-member:not(.tcs1e-cart)",
+      strip: true,
       after: () => CommandApp.partyEditor?.rendered && CommandApp.partyEditor.render()
     });
     memberMenu(strip);

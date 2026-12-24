@@ -413,6 +413,33 @@
       "PickSomeone": "Pick at least one character first.",
       "Hint": "Hear noise 10% (15% elf, gnome, half-orc, halfling; thieves use their skill). Doors by Strength. Secret doors 1 in 6 (2 in 6 elf, half-elf) per 10 x 10 ft."
     },
+    "Carrier": {
+      "Menu": "Carrying capacity…",
+      "Title": "Carrying capacity: {name}",
+      "Intro": "A pack animal, cart or wagon: how much it carries before it slows down. Up to its normal load it moves at full speed, up to its maximum load at half speed, and beyond that it can't move. OSRIC: a normal draft horse carries 400 lb at normal speed, or up to twice that at half speed. Set a normal load of 0 for one that doesn't carry for the party.",
+      "Normal": "Normal load (lb), full speed",
+      "Max": "Maximum load (lb), half speed",
+      "Party": "Belongs to the whole party (a cart, a wagon or a shared animal)",
+      "PartyHint": "It gets a tile of its own on the party strip. A cart moves at its own Movement on its sheet, so set that to the animal pulling it. An animal that belongs to one character needs no tick: drop it on their portrait and it carries for them. For players to load it themselves, give them Owner permission on it.",
+      "Save": "Save",
+      "Joined": "{name} travels with the party.",
+      "Remove": "Leave this behind (its capacity is kept)",
+      "LootGroup": "Pack animals and carts",
+      "LoadTip": "Carrying {load} lb (full speed up to {normal}, half speed up to {max}): {band}",
+      "Band": {
+        "full": "Full speed",
+        "half": "Half speed",
+        "over": "Overloaded, can't move"
+      }
+    },
+    "Transfer": {
+      "Title": "Move {item} to {to}",
+      "HowMany": "How many (up to {max})",
+      "Move": "Move",
+      "Container": "{item} holds other things. Take them out first, or move it from the sheet.",
+      "Done": "Moved {n} × {item} from {from} to {to}.",
+      "NotOwned": "Drag an item from a sheet, a loot pile or a dropped item. Items from the sidebar or a compendium go onto a sheet."
+    },
     "Encumbrance": {
       "Title": "Encumbrance",
       "Hint": "Bands and weights come from ARS. Each bar is measured against that character's own Strength; the ticks mark where each band ends.",

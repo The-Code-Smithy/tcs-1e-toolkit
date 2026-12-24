@@ -31,7 +31,7 @@ const ENTRIES = [
 /** Attach the menu to the strip's portraits. */
 export function memberMenu(strip) {
   if (!strip) return;
-  new foundry.applications.ux.ContextMenu(strip, ".tcs1e-member", ENTRIES.map(entry => ({
+  new foundry.applications.ux.ContextMenu(strip, ".tcs1e-member:not(.tcs1e-cart)", ENTRIES.map(entry => ({
     label: t(entry.label),
     icon: `<i class="fa-solid ${entry.icon}"></i>`,
     visible: target => entry.visible(actorOf(target)),

@@ -209,6 +209,13 @@
 .tcs1e-pets img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--tcs-good); background: #000; }
 .tcs1e-pets img.tone-warn { border-color: var(--tcs-warn); }
 .tcs1e-pets img.tone-bad { border-color: var(--tcs-bad); }
+/* Carriers: a pack animal's load as a ring outside its HP border, and a cart's own tile */
+.tcs1e-pets img.tcs1e-carrier.carry-warn { box-shadow: 0 0 0 2px var(--tcs-warn); }
+.tcs1e-pets img.tcs1e-carrier.carry-bad { box-shadow: 0 0 0 2px var(--tcs-bad); }
+.tcs1e-cart .tcs1e-portrait { border-style: dashed; }
+.tcs1e-load-bar span { background: var(--tcs-good); }
+.tcs1e-load-bar.tone-warn span { background: var(--tcs-warn); }
+.tcs1e-load-bar.tone-bad span { background: var(--tcs-bad); }
 
 /* Party editor */
 .tcs1e-party-editor-body { display: flex; flex-direction: column; height: 100%; }
