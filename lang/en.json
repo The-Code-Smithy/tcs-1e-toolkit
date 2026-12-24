@@ -443,6 +443,8 @@
       "Unhitched": "Nothing is hitched to it: it can't move",
       "NotHitched": "Not hitched",
       "TooBulky": "Too bulky: {n} bulky items, {max} at most",
+      "NoCart": "No cart with the party can be pulled yet. In the cart's Carrying capacity…, tick \"A cart or wagon, pulled by an animal\".",
+      "NoMount": "Nothing with the party can be ridden yet: give an animal or a cart a carrying capacity first.",
       "LootGroup": "Pack animals and carts",
       "SheetLimits": "Normal {normal} · Max {max} ({band})",
       "LoadTip": "Carrying {load} lb (full speed up to {normal}, half speed up to {max}): {band}",
