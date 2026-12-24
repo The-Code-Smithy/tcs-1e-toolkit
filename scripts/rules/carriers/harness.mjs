@@ -20,8 +20,21 @@ export const mountOf = actor => game.actors.get(flagOf(actor, RIDING)) ?? null;
 /** Those riding on (or in) this carrier. */
 export const ridersOf = carrier => withFlag(RIDING, carrier.id);
 
-export const ride = (rider, mount) => rider.setFlag(MODULE, RIDING, mount.id);
-export const dismount = rider => rider.unsetFlag(MODULE, RIDING);
+/** Redraw a mount's open sheet: its load changes when someone gets on or off. */
+const redraw = actor => actor?.sheet?.rendered && actor.sheet.render();
+
+export async function ride(rider, mount) {
+  const before = mountOf(rider);
+  await rider.setFlag(MODULE, RIDING, mount.id);
+  redraw(before);
+  redraw(mount);
+}
+
+export async function dismount(rider) {
+  const mount = mountOf(rider);
+  await rider.unsetFlag(MODULE, RIDING);
+  redraw(mount);
+}
 
 /** The cart this animal is hitched to, or null. */
 export const cartOf = animal => game.actors.get(flagOf(animal, HITCHED)) ?? null;

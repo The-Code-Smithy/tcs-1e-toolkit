@@ -447,6 +447,7 @@
       "NoMount": "Nothing with the party can be ridden yet: give an animal or a cart a carrying capacity first.",
       "LootGroup": "Pack animals and carts",
       "SheetLimits": "Normal {normal} · Max {max} ({band})",
+      "SheetTotal": "Total {load} (riders {riders})",
       "LoadTip": "Carrying {load} lb (full speed up to {normal}, half speed up to {max}): {band}",
       "Band": {
         "full": "Full speed",

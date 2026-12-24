@@ -2,7 +2,8 @@
  * A carrier on its own ARS sheet. ARS works out an NPC's weight allowance as if it were a person (its
  * Strength allowance plus 150, so "Max 150" on a horse), with a Strength-based encumbrance label. On
  * a carrier, the sheet's footer shows the GM's limits and its speed instead, so a player can see
- * where their animal stands. ARS's Total is left as it is: that is the load we read too.
+ * where their animal stands. ARS's Total counts only the items on the sheet; with someone riding, it
+ * shows the whole load, riders included.
  *
  * ARS also hands over weapons and armour as Equipped (an item dropped on the map is equipped in its
  * pile, and looting keeps that), and on a horse equipped armour could slow it as if it wore it.
@@ -32,5 +33,11 @@ export function showCapacity(app, element) {
     footer.textContent = t("Carrier.SheetLimits", { normal: shown.normal, max: shown.max, band: shown.bandLabel });
     footer.dataset.tooltip = shown.loadTip;
     footer.classList.add("tcs1e-carrier-limits", `carry-${shown.tone}`);
+  }
+  if (!shown.riders.length) return;
+  const riders = shown.riders.reduce((sum, rider) => sum + rider.weight, 0);
+  for (const total of element.querySelectorAll(".carried-weight-total")) {
+    total.textContent = t("Carrier.SheetTotal", { load: shown.load, riders });
+    total.dataset.tooltip = shown.loadTip;
   }
 }
