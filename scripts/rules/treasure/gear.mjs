@@ -45,7 +45,7 @@ export function noteLootedGear(item) {
 }
 
 /** Looted gear the party still holds, not yet sold or kept. */
-export const lootedGear = () => game.actors.filter(actor => actor.type === "character")
+export const lootedGear = () => game.actors.filter(isPartyHolder)
   .flatMap(actor => actor.items.filter(isLooted));
 
 /**
@@ -76,7 +76,7 @@ function onQuantityChange(item, change) {
 
 async function onLootedDeleted(item) {
   const actor = item.parent;
-  if (!isActiveGM() || actor?.type !== "character" || !isLooted(item)) return;
+  if (!isActiveGM() || !isPartyHolder(actor) || !isLooted(item)) return;
   const joined = actor.items.find(other => other.type === item.type && sameName(other, item)
     && Date.now() - (grown.get(other.id) ?? 0) < JUST_NOW_MS);
   if (!joined) return;

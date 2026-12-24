@@ -16,6 +16,7 @@ import { isActiveGM } from "./gm.mjs";
 import { party } from "./party.mjs";
 import { belongingsHeaderControl } from "./rules/belongings/menu.mjs";
 import { carrierHeaderControl } from "./rules/carriers/menu.mjs";
+import { offerCarriers } from "./rules/carriers/loot-picker.mjs";
 import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
@@ -93,6 +94,7 @@ Hooks.on("getHeaderControlsItemSheetV2", countHeaderControl);
 // A fallen PC's gear and coins, left where they fell as an ARS loot pile
 Hooks.on("getHeaderControlsActorSheetV2", belongingsHeaderControl);
 Hooks.on("getHeaderControlsActorSheetV2", carrierHeaderControl);
+Hooks.on("renderDialogV2", offerCarriers);
 
 // Food sickness: stages run their course as game time passes and stay on the sheet, switched off;
 // the GM can switch one on again. The GM's roll button on bad-meal cards.

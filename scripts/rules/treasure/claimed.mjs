@@ -10,6 +10,7 @@
  */
 import { trackerIds } from "../../ars-party.mjs";
 import { MODULE, getSetting, setSetting } from "../../config.mjs";
+import { carriesFor, PARTY } from "../carriers/carrier.mjs";
 
 const CLAIMED = "claimed";
 
@@ -19,8 +20,17 @@ const NOTED = "lootNoted";
 /** Set on a loot actor whose contents were already counted (a fallen PC's belongings). */
 export const COUNTED_PILE = "countedPile";
 
-/** Any character, or anyone in the ARS Party Tracker (a henchman can be an NPC). */
-export const isPartyHolder = actor => actor?.type === "character" || trackerIds().includes(actor?.id);
+const isMember = actor => actor?.type === "character" || trackerIds().includes(actor?.id);
+
+/**
+ * Any character, anyone in the ARS Party Tracker (a henchman can be an NPC), or a pack animal or cart
+ * carrying for them: the party's own, or the animal of one of them.
+ */
+export function isPartyHolder(actor) {
+  if (isMember(actor)) return true;
+  const forWhom = carriesFor(actor);
+  return forWhom === PARTY || isMember(forWhom);
+}
 
 /** Has this item been on a party member since items were claimed? */
 export const isClaimed = item => !!item?.getFlag(MODULE, CLAIMED);
