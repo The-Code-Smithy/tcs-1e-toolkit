@@ -15,7 +15,7 @@ import { trackerIds } from "../../ars-party.mjs";
 import { MODULE, t } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { sourceActorOf } from "./claimed.mjs";
-import { quantityOf, removeSold } from "./inventory.mjs";
+import { quantityOf, takeOff } from "./inventory.mjs";
 import { addSale } from "./ledger.mjs";
 
 const FLAG = "magicXp";
@@ -105,7 +105,7 @@ export const homeOutcome = entries => entries.filter(e => e.state === FOUND)
  */
 export async function sell(item, gp) {
   await addSale(item, gp);
-  await removeSold(item, quantityOf(item));
+  await takeOff(item, quantityOf(item));
 }
 
 /** Not party treasure after all (a gift, a GM's slip): it no longer waits. */

@@ -15,7 +15,7 @@ import { MODULE } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { isStone } from "./appraisal.mjs";
 import { isPartyHolder, sourceActorOf, wasWithParty } from "./claimed.mjs";
-import { quantityOf, removeSold } from "./inventory.mjs";
+import { quantityOf, takeOff } from "./inventory.mjs";
 import { addSale } from "./ledger.mjs";
 
 const FLAG = "lootedGear";
@@ -54,7 +54,7 @@ export const lootedGear = () => game.actors.filter(actor => actor.type === "char
  */
 export async function sellGear(item, gp) {
   await addSale(item, gp);
-  await removeSold(item, lootedCount(item), markData({ state: KEPT }));
+  await takeOff(item, lootedCount(item), markData({ state: KEPT }));
 }
 
 /** The party keeps it (or it was never worth selling): it leaves the list. */
