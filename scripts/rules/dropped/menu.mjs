@@ -38,8 +38,17 @@ async function chooseWhere(tokens) {
   return value === PILE ? PILE : game.actors.get(value) ?? null;
 }
 
-/** Gather the dropped piles on the scene being viewed. */
+/** Gather the dropped piles on the scene being viewed; anything that goes wrong is said, not just logged. */
 export async function gatherDropped() {
+  try {
+    await gatherHere();
+  } catch (error) {
+    console.error(error);
+    ui.notifications.error(t("Gather.Failed", { error: error.message }));
+  }
+}
+
+async function gatherHere() {
   const scene = canvas.scene;
   const tokens = droppedPiles(scene);
   if (!tokens.length) return ui.notifications.info(t("Gather.None"));
@@ -51,7 +60,7 @@ export async function gatherDropped() {
     return ui.notifications.info(t("Gather.DonePile", { items: count, piles: piles - 1 }));
   }
   const count = await gatherOnto(tokens, where);
-  if (!count) return;
+  if (!count) return ui.notifications.warn(t("Gather.Nothing", { to: where.name }));
   const text = t("Gather.Done", { items: count, piles, to: where.name, scene: scene.name });
   ui.notifications.info(text);
   await log(text);

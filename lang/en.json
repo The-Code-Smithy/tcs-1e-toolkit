@@ -636,7 +636,9 @@
       "Gather": "Gather",
       "PileName": "Dropped items",
       "DonePile": "Gathered {items} item(s) from {piles} other pile(s) into one.",
-      "Done": "Gathered {items} dropped item(s) from {piles} pile(s) on {scene} onto {to}."
+      "Done": "Gathered {items} dropped item(s) from {piles} pile(s) on {scene} onto {to}.",
+      "Nothing": "Nothing could be put on {to}, so the piles were left as they were.",
+      "Failed": "Gathering the dropped items went wrong, and the piles were left as they were: {error}"
     },
     "Gems": {
       "Base": "Base value {value}",

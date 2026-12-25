@@ -23,7 +23,7 @@ const listedId = entry => entry.id || entry.uuid?.split(".").pop();
 
 /** The items in a pile that aren't inside another item there. */
 function looseItems(actor) {
-  const inside = new Set(actor.items.flatMap(item => (item.system.itemList ?? []).map(listedId)));
+  const inside = new Set(actor.items.contents.flatMap(item => (item.system.itemList ?? []).map(listedId)));
   return actor.items.filter(item => !inside.has(item.id));
 }
 
