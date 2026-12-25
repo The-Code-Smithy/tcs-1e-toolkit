@@ -8,11 +8,11 @@
  */
 import { t } from "../../config.mjs";
 import { party } from "../../party.mjs";
-import { canPull, carrierOf, carriersWith } from "./carrier.mjs";
+import { canPull, carrierActorsWith, carrierOf } from "./carrier.mjs";
 import { cartOf, dismount, hitch, mountOf, ride, unhitch } from "./harness.mjs";
 import { editCarrier } from "./menu.mjs";
 
-const withParty = () => carriersWith(party()).map(carrier => game.actors.get(carrier.id)).filter(Boolean);
+const withParty = () => carrierActorsWith(party());
 
 /** What a member can ride: any carrier with the party except an animal in harness, and not themselves. */
 const mountsFor = rider => withParty().filter(actor => actor.id !== rider.id && !cartOf(actor));

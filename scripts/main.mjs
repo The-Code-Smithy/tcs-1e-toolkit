@@ -17,6 +17,7 @@ import { party } from "./party.mjs";
 import { belongingsHeaderControl } from "./rules/belongings/menu.mjs";
 import { carrierHeaderControl } from "./rules/carriers/menu.mjs";
 import { offerCarriers } from "./rules/carriers/loot-picker.mjs";
+import { gatherDropped } from "./rules/dropped/menu.mjs";
 import { showCapacity, stowOnCarrier } from "./rules/carriers/sheet.mjs";
 import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
@@ -134,6 +135,10 @@ Hooks.on("getSceneControlButtons", controls => {
   tokens.tools.tcs1eScreen = {
     name: "tcs1eScreen", title: "TCS1E.Screen.Title", icon: "fa-solid fa-book-open",
     button: true, order: 91, onChange: () => openScreen()
+  };
+  tokens.tools.tcs1eGather = {
+    name: "tcs1eGather", title: "TCS1E.Gather.Button", icon: "fa-solid fa-hand-holding",
+    button: true, order: 92, onChange: () => gatherDropped()
   };
 });
 

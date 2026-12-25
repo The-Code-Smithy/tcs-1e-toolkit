@@ -139,10 +139,13 @@ export function describeCarrier(actor) {
   };
 }
 
-/** The animals carrying for these members, and the party's own carriers: everything that travels with the party. */
-export function carriersWith(members) {
+/** The animals carrying for these members, and the party's own carriers: every carrier actor that travels with the party. */
+export function carrierActorsWith(members) {
   const animals = members.flatMap(member => member.pets.map(pet => game.actors.get(pet.id)));
-  const actors = [...animals, ...partyCarriers()].filter(actor => actor && !isAway(actor.id));
+  const actors = [...animals, ...partyCarriers()].filter(actor => actor && !isAway(actor.id) && carrierOf(actor));
   const seen = new Set();
-  return actors.filter(actor => !seen.has(actor.id) && seen.add(actor.id)).map(describeCarrier).filter(Boolean);
+  return actors.filter(actor => !seen.has(actor.id) && seen.add(actor.id));
 }
+
+/** The same carriers, described for display. */
+export const carriersWith = members => carrierActorsWith(members).map(describeCarrier);

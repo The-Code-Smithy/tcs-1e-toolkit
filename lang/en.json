@@ -623,6 +623,21 @@
       "Done": "{name}'s belongings are left where they fell, as {pile}.",
       "DoneNoToken": "{name}'s belongings are in {pile}. Drag it onto the map where they fell."
     },
+    "Gather": {
+      "Button": "Gather dropped items",
+      "Title": "Gather dropped items",
+      "None": "There are no dropped items on this scene.",
+      "NoOne": "There is only one dropped pile here and nobody in the party to give it to.",
+      "Found": "{piles} dropped pile(s) on this scene, holding {items} item(s).",
+      "Where": "Gather them",
+      "OnePile": "Into one pile (the players take from it)",
+      "Party": "Party",
+      "Hint": "Gathered onto someone counts as the party taking them: coins and items the GM added to a pile count as treasure, and the party's own things don't. Unidentified items stay unidentified. The empty piles are removed.",
+      "Gather": "Gather",
+      "PileName": "Dropped items",
+      "DonePile": "Gathered {items} item(s) from {piles} other pile(s) into one.",
+      "Done": "Gathered {items} dropped item(s) from {piles} pile(s) on {scene} onto {to}."
+    },
     "Gems": {
       "Base": "Base value {value}",
       "StepUp": "d10 {roll}: up a step, {value}",

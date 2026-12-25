@@ -58,7 +58,7 @@ export const wasWithParty = (item, holder) => isClaimed(item) || !!item.getFlag(
   || (isDroppedPile(holder) && !cameFromOutside(item));
 
 /** One of ARS's "Dropped Item" piles. */
-const isDroppedPile = actor => !!actor?.getFlag("ars", "droppedItem");
+export const isDroppedPile = actor => !!actor?.getFlag("ars", "droppedItem");
 
 /**
  * Did this item come from outside the party: a compendium, the Items sidebar, or an actor that isn't a
