@@ -14,6 +14,10 @@ import { provisions } from "./rations.mjs";
 
 const CHANNEL = `module.${MODULE}`;
 const EAT = "eat";
+const HEARD = "eatHeard";
+// The GM's game says it heard within this time, or the player is told nothing happened
+const ANSWER_MS = 5000;
+const waiting = new Map();
 const BUTTONS = "tcs1e-sheet-meals";
 
 /** The users who see the card: the character's owners and the GMs. */
@@ -45,12 +49,25 @@ async function eatFor(actor, meals) {
 async function eatFromSheet(actor, meals) {
   if (game.user.isGM) return eatFor(actor, meals);
   if (!game.users.activeGM) return ui.notifications.warn(t("Rations.NoGM"));
-  game.socket.emit(CHANNEL, { action: EAT, actorId: actor.id, meals, userId: game.user.id });
+  const requestId = foundry.utils.randomID();
+  waiting.set(requestId, setTimeout(() => {
+    waiting.delete(requestId);
+    ui.notifications.warn(t("Rations.NoAnswer"), { permanent: true });
+  }, ANSWER_MS));
+  game.socket.emit(CHANNEL, { action: EAT, actorId: actor.id, meals, userId: game.user.id, requestId });
 }
 
-/** The module's socket, on the active GM's game: eat for a player who owns the character. */
+/**
+ * The module's socket. On the active GM's game: say it was heard, and eat for a player who owns the
+ * character. On the player's game: the GM's game heard.
+ */
 function onSocket(data) {
+  if (data?.action === HEARD && waiting.has(data.requestId)) {
+    clearTimeout(waiting.get(data.requestId));
+    return waiting.delete(data.requestId);
+  }
   if (data?.action !== EAT || !isActiveGM()) return;
+  game.socket.emit(CHANNEL, { action: HEARD, requestId: data.requestId });
   const actor = game.actors.get(data.actorId);
   const user = game.users.get(data.userId);
   if (actor?.type !== "character" || !user || !actor.testUserPermission(user, "OWNER")) return;

@@ -187,6 +187,7 @@
       "CardShort": "Only {n} of {meals} meals: not enough food.",
       "CardThirsty": "Not enough water: {n} full waterskin(s) short.",
       "NoGM": "A GM has to be connected to eat from the sheet.",
+      "NoAnswer": "The GM's game didn't answer, so nothing was eaten. If the 1e Toolkit was just updated, the GM has to restart Foundry (not just refresh the page).",
       "LogDayOne": "{name} eats for the day ({n} meals)",
       "LogShort": "Not enough food: {names}.",
       "LogThirsty": "Not enough water: {names}.",
