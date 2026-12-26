@@ -6,7 +6,7 @@
  */
 import { MODULE, t } from "../../config.mjs";
 import { PROVISIONS_TYPE, quantity, twoPlaces } from "../../items.mjs";
-import { KEEPS, batchesOf, freshBatch, keepsOf, provisions } from "./rations.mjs";
+import { KEEPS, batchesOf, freshBatch, keepsOf, provisions, rationsOf } from "./rations.mjs";
 import { isWaterskin, skinData, skinsOf } from "./water.mjs";
 
 const share = (value, count) => twoPlaces((Number(value) || 0) / count);
@@ -26,6 +26,9 @@ export function arrivalPackOf(item) {
   if (["food", "batches", "skin"].some(key => item.getFlag(MODULE, key))) return null;
   return configuredPack(item) ?? (isWaterskin(item) ? { meals: 1, kind: "water" } : null);
 }
+
+/** An actor's rations counted in meals: a pack not yet opened is counted in days, so it is left out. */
+export const mealsOf = actor => rationsOf(actor).filter(item => !packOf(item) && !arrivalPackOf(item));
 
 /** The last part of a uuid: the item's own id. */
 const idOf = uuid => (typeof uuid === "string" ? uuid.split(".").pop() : null);

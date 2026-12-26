@@ -6,6 +6,7 @@ import { dayOf } from "../../clock.mjs";
 import { MODULE } from "../../config.mjs";
 import { DATA } from "../../data.mjs";
 import { quantity } from "../../items.mjs";
+import { carrierOf } from "../carriers/carrier.mjs";
 
 /** The provisions settings in data/config.json. */
 export const provisions = () => DATA.config.provisions;
@@ -15,6 +16,9 @@ export const isRation = item => item.type !== "spell"
   && (!!item.getFlag(MODULE, "food") || new RegExp(provisions().rationPattern, "i").test(item.name));
 
 export const rationsOf = actor => (actor?.items ?? []).filter(isRation);
+
+/** Characters keep their food in meals, and so do carts and pack animals carrying it for them. */
+export const keepsFood = actor => actor?.type === "character" || !!carrierOf(actor);
 
 /** The keeping rules in config: standard rations go off in days, iron rations last for months. */
 export const KEEPS = ["standard", "iron"];

@@ -1,4 +1,6 @@
 /* The party's food and water, summed up for the dashboard. */
+import { carrierActorsWith } from "../carriers/carrier.mjs";
+import { mealsOf } from "./packs.mjs";
 import { batchesOf, mealsIn, provisions, rationsOf } from "./rations.mjs";
 import { skinCount } from "./water.mjs";
 
@@ -20,13 +22,22 @@ function memberProvisions(member) {
   };
 }
 
+/** Food going bad on the carts and animals travelling with the party; their meals aren't the party's to eat yet. */
+function carrierFood(members) {
+  return carrierActorsWith(members).map(actor => {
+    const batches = mealsOf(actor).flatMap(item => batchesOf(item));
+    return { shortName: actor.name, tainted: mealsIn(batches, "tainted"), spoiled: mealsIn(batches, "spoiled") };
+  });
+}
+
 /** Dashboard view of the party's food and water. */
 export function rationView(members) {
   const perDay = provisions().mealsPerDay;
   const rows = members.map(memberProvisions);
   const meals = sum(rows, "meals");
   const full = sum(rows, "full");
-  const counted = key => rows.filter(r => r[key]).map(r => `${r.shortName} ${r[key]}`).join(", ");
+  const going = [...rows, ...carrierFood(members)];
+  const counted = key => going.filter(r => r[key]).map(r => `${r.shortName} ${r[key]}`).join(", ");
   return {
     members: rows,
     meals,
@@ -42,6 +53,6 @@ export function rationView(members) {
     noSkins: names(rows.filter(r => !r.skins)),
     tainted: counted("tainted"),
     spoiled: counted("spoiled"),
-    anySpoiled: rows.some(r => r.spoiled)
+    anySpoiled: going.some(r => r.spoiled)
   };
 }

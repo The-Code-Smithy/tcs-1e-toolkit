@@ -147,7 +147,7 @@
     "Rations": {
       "PackMenu": "Ration pack…",
       "PackTitle": "Pack: {name}",
-      "PackHint": "When a character gets this item, open it into meals of food or full waterskins. Set the number to 0 to make it an ordinary item again.",
+      "PackHint": "When a character or a carrier (a cart or pack animal with a capacity) gets this item, open it into meals of food or full waterskins. Set the number to 0 to make it an ordinary item again.",
       "PackMeals": "How many in each",
       "PackAs": "Opens as",
       "PackWeight": "Give this item the weight and cost of the whole pack: for food, the food (a day of standard rations is 2 lb); for water, the empty skins (3 skins are 3 lb). The toolkit adds the water's weight. Each meal or skin gets its share.",
