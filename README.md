@@ -25,7 +25,7 @@ Open it from the token controls (rook icon) or with **Shift+C**.
 | Wandering Monsters | Checked as turns pass. Dungeon: OSRIC matrix by dungeon level (1 in 6 every 3rd turn). Wilderness: the OSRIC table for the terrain (1 in 12 every 8 hours). Town: OSRIC day or night tables by the clock. Or any world roll table. OSRIC tables roll straight from the compendium; nothing is imported. Cards show monsters as links to their OSRIC actors, plus surprise, distance and direction. |
 | Encounter Reaction | d% + the speaker's Cha reaction bonus + a situational modifier. |
 | Surprise | d6 per side, with Dexterity and rangers applied to each character. |
-| Movement | Party rate per turn (slowest member, pack animal or cart), familiar-area and combat rates. |
+| Movement | Party rate per turn (slowest member, pack animal or cart), familiar-area and combat rates. A character's rate is ARS's: turn on ARS's **Automate Encumbrance** setting and ARS slows encumbered characters (OSRIC: light 9", moderate 6", heavy 3", severe 1"), which the party rate follows. A pack animal or cart goes by its own base movement and the load limits the toolkit gives it, not by ARS's Strength-based encumbrance for people. |
 | Torches & Lanterns | Light and track torches, lanterns, candles and light spells. They burn down as turns pass and set token light. Torches and oil come out of inventory. |
 | Checks | Hear noise (thieves use their ARS skill), force doors (Strength), secret and concealed doors (race), ranger tracking. A search can spend a turn. |
 | Encumbrance | Band and weight from ARS, plus a row for each pack animal and cart with the party. |

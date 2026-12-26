@@ -19,7 +19,7 @@
 import { MODULE } from "../../config.mjs";
 import { DATA } from "../../data.mjs";
 import { isAway } from "../../ars-party.mjs";
-import { masterOf, moveToFeet } from "../../party.mjs";
+import { baseFeetOf, masterOf } from "../../party.mjs";
 import { bodyWeightOf, pullersOf, ridersOf } from "./harness.mjs";
 
 const FLAG = "carrier";
@@ -109,11 +109,12 @@ export function describeCarrier(actor) {
   const riders = ridersOf(actor).filter(rider => rider.id !== actor.id).map(riderEntry);
   const load = ownLoadOf(actor) + riders.reduce((sum, rider) => sum + rider.weight, 0);
   const band = bandOf(load, carrier);
-  // A cart goes at its slowest animal's pace; nothing hitched, it doesn't go
+  // A cart goes at its slowest animal's pace; nothing hitched, it doesn't go. An animal goes at its own
+  // base pace: ARS's Strength-based encumbrance is for people, and its load is judged here instead
   const pullers = carrier.pulled ? pullersOf(actor).filter(canPull).map(describeCarrier) : [];
   const baseFeet = carrier.pulled
     ? (pullers.length ? Math.min(...pullers.map(puller => puller.moveFeet)) : 0)
-    : moveToFeet(actor.movement ?? actor.system?.attributes?.movement?.value);
+    : baseFeetOf(actor);
   const bulky = bulkyCount(actor);
   const moveFeet = Math.floor(baseFeet * SPEED[band]);
   return {
