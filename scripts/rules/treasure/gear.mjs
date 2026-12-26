@@ -15,7 +15,7 @@ import { MODULE } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { isStone } from "./appraisal.mjs";
 import { isPartyHolder, sourceActorOf, wasWithParty } from "./claimed.mjs";
-import { quantityOf, removeSold } from "./inventory.mjs";
+import { quantityOf, takeOff } from "./inventory.mjs";
 import { addSale } from "./ledger.mjs";
 
 const FLAG = "lootedGear";
@@ -45,7 +45,7 @@ export function noteLootedGear(item) {
 }
 
 /** Looted gear the party still holds, not yet sold or kept. */
-export const lootedGear = () => game.actors.filter(actor => actor.type === "character")
+export const lootedGear = () => game.actors.filter(isPartyHolder)
   .flatMap(actor => actor.items.filter(isLooted));
 
 /**
@@ -54,7 +54,7 @@ export const lootedGear = () => game.actors.filter(actor => actor.type === "char
  */
 export async function sellGear(item, gp) {
   await addSale(item, gp);
-  await removeSold(item, lootedCount(item), markData({ state: KEPT }));
+  await takeOff(item, lootedCount(item), markData({ state: KEPT }));
 }
 
 /** The party keeps it (or it was never worth selling): it leaves the list. */
@@ -76,7 +76,7 @@ function onQuantityChange(item, change) {
 
 async function onLootedDeleted(item) {
   const actor = item.parent;
-  if (!isActiveGM() || actor?.type !== "character" || !isLooted(item)) return;
+  if (!isActiveGM() || !isPartyHolder(actor) || !isLooted(item)) return;
   const joined = actor.items.find(other => other.type === item.type && sameName(other, item)
     && Date.now() - (grown.get(other.id) ?? 0) < JUST_NOW_MS);
   if (!joined) return;

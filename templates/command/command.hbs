@@ -18,15 +18,29 @@
     <button type="button" data-action="openScreen"><i class="fa-solid fa-book-open"></i> {{localize "TCS1E.Screen.Title"}}</button>
   </header>
 
+  {{!-- Things the GM has to act on --}}
+  {{#if notices.length}}
+  <section class="tcs1e-notices">
+    <h3><i class="fa-solid fa-bell"></i> {{localize "TCS1E.Notices.Title"}}</h3>
+    {{#each notices}}
+    <div class="tcs1e-notice" data-notice="{{id}}">
+      <span class="tcs1e-notice-text">{{text}}</span>
+      {{#each choices}}<button type="button" data-action="noticeChoice" data-choice="{{value}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+      <a class="tcs1e-notice-dismiss" data-action="dismissNotice" data-tooltip="TCS1E.Notices.Dismiss"><i class="fa-solid fa-xmark"></i></a>
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+
   {{!-- Party strip --}}
   <section class="tcs1e-party">
     {{#each strip}}
     <figure class="tcs1e-member{{#if henchman}} tcs1e-henchman{{/if}}{{#if away}} tcs1e-member-away{{/if}}" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}{{#if master}}<br>{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}{{/if}}{{#if away}}<br>{{localize 'TCS1E.Party.Away'}}{{/if}}">
       <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
-        
+        {{#if riding}}<span class="tcs1e-riding" data-tooltip="{{riding}}"><i class="fa-solid fa-horse"></i></span>{{/if}}
         {{#if pets.length}}
         <span class="tcs1e-pets">
-          {{#each pets}}<img class="tone-{{hpTone}}" src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}: {{hpLabel}} hp">{{/each}}
+          {{#each pets}}<span class="tcs1e-pet"><img class="tone-{{hpTone}}{{#if carrier}} tcs1e-carrier carry-{{carrier.tone}}{{/if}}{{#if pulling}} tcs1e-hitched{{/if}}" src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}: {{hpLabel}} hp{{#if carrier}}<br>{{carrier.loadTip}}{{/if}}{{#if pulling}}<br>{{pulling}}{{/if}}">{{#if carrier.alerts.length}}{{> carrierAlerts alerts=carrier.alerts}}{{/if}}</span>{{/each}}
         </span>
         {{/if}}
         <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
@@ -39,6 +53,18 @@
     </figure>
     {{else}}
     <p class="tcs1e-empty">{{localize "TCS1E.Party.Empty"}}</p>
+    {{/each}}
+    {{#each carts}}
+    <figure class="tcs1e-member tcs1e-cart" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{loadTip}}">
+      <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
+        {{#if alerts.length}}{{> carrierAlerts alerts=alerts}}{{/if}}
+        <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
+        <a class="tcs1e-remove" data-action="removeCart" data-tooltip="TCS1E.Carrier.Remove"><i class="fa-solid fa-xmark"></i></a>
+      </div>
+      <figcaption>{{shortName}}</figcaption>
+      <div class="tcs1e-hp tcs1e-load-bar tone-{{tone}}"><span style="width:{{pct}}%"></span><em>{{load}} / {{max}} lb</em></div>
+      <small class="tone-{{tone}}"><i class="fa-solid {{#if unhitched}}fa-link-slash{{else}}fa-weight-hanging{{/if}}"></i> {{bandLabel}}</small>
+    </figure>
     {{/each}}
     <button type="button" class="tcs1e-party-edit" data-action="editParty">
       <i class="fa-solid fa-users-gear"></i><span>{{localize "TCS1E.Party.Edit"}}</span>
@@ -168,7 +194,11 @@
           <thead><tr><th></th><th>{{localize "TCS1E.Movement.Explore"}}</th><th>{{localize "TCS1E.Movement.Familiar"}}</th></tr></thead>
           <tbody>
             {{#each movement.rows}}
-            <tr class="{{#if slowest}}tcs1e-hl{{/if}}"><td>{{shortName}}</td><td class="tcs1e-num">{{moveFeet}}</td><td class="tcs1e-num">{{familiar}}</td></tr>
+            {{#if carrier}}
+            <tr class="{{#if slowest}}tcs1e-hl{{/if}}"><td><i class="fa-solid fa-horse"></i> {{shortName}}</td><td class="tcs1e-num">{{moveFeet}}</td><td class="tone-{{tone}}"><small>{{bandLabel}}</small></td></tr>
+            {{else}}
+            <tr class="{{#if slowest}}tcs1e-hl{{/if}}"><td>{{shortName}}{{#if riding}} <i class="fa-solid fa-horse" data-tooltip="{{localize 'TCS1E.Carrier.Riding' name=riding}}"></i>{{/if}}</td><td class="tcs1e-num">{{moveFeet}}</td><td class="tcs1e-num">{{familiar}}</td></tr>
+            {{/if}}
             {{/each}}
           </tbody>
         </table>
@@ -236,7 +266,7 @@
           <tbody>
             {{#each encumbrance}}
             <tr>
-              <td>{{shortName}}</td>
+              <td>{{#if carrier}}<i class="fa-solid fa-horse"></i> {{/if}}{{shortName}}</td>
               <td><span class="tcs1e-meter tcs1e-load tone-{{tone}}" data-tooltip="{{localize 'TCS1E.Encumbrance.LimitsTip' limits=limitText}}"><span style="width:{{pct}}%"></span>{{#each ticks}}<i style="left:{{this}}%"></i>{{/each}}</span></td>
               <td class="tone-{{tone}}">{{band}}</td>
               <td class="tcs1e-num">{{carried}} lb</td>

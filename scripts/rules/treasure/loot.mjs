@@ -10,6 +10,7 @@
  * Counted once: anything that has been on a party member is claimed (claimed.mjs), so what a PC
  * dropped, put back or traded, or left in their belongings, is never counted again.
  */
+import { carriesFor, PARTY } from "../carriers/carrier.mjs";
 import { trackerIds, whoIsThere } from "../../ars-party.mjs";
 import { t } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
@@ -36,11 +37,18 @@ async function note(pile, item, appraisal) {
   await log(t("Treasure.LootedLog", { what: coinText(coins) || `${item.system.quantity} × ${item.name}`, source }));
 }
 
-/** createItem: a party member took coins or stones out of a chest. */
+const inParty = actor => actor?.type === "character" && trackerIds().includes(actor.id);
+
+/** A party member, or a pack animal or cart carrying for the party. */
+function takenForParty(taker) {
+  const forWhom = carriesFor(taker);
+  return forWhom === PARTY || inParty(forWhom ?? taker);
+}
+
+/** createItem: a party member (or their animal, or the party's cart) took coins or stones out of a chest. */
 export async function onLootTaken(item) {
   const taker = item.parent;
-  if (!isActiveGM() || taker?.type !== "character" || !isTreasure(item)) return;
-  if (!trackerIds().includes(taker.id)) return;
+  if (!isActiveGM() || !isTreasure(item) || !takenForParty(taker)) return;
   const left = item.system.sourceUuid ? fromUuidSync(item.system.sourceUuid, { strict: false }) : null;
   if (isFreshLoot(left)) await note(left.parent, item, await appraise(item));
 }

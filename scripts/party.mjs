@@ -87,10 +87,24 @@ export function partyActors() {
   return out;
 }
 
-/** ARS movement is usually in tens of feet (12 = 120 ft); larger numbers are already feet. */
-export function moveToFeet(value) {
+/** A stored movement rate can be in tens of feet (12 = 120 ft) or in feet (120); small numbers are tens. */
+function moveToFeet(value) {
   const n = num(value);
   return n > 0 && n <= 30 ? n * 10 : n;
+}
+
+/** An actor's base movement in feet, as stored, before anything slows it. */
+export const baseFeetOf = actor => moveToFeet(actor.moveBase ?? actor.system?.movement ?? actor.system?.attributes?.movement?.value);
+
+/**
+ * An actor's movement in feet now. ARS slows its base for encumbrance (with Automate Encumbrance on, a
+ * 120 base is capped at 90, 60, 30 or 10 feet), haste, slow and so on; only the stored base needs
+ * reading as tens of feet or feet, so ARS's change is applied to the base in feet as a proportion.
+ */
+export function moveFeetOf(actor) {
+  const base = num(actor.moveBase);
+  const now = num(actor.movement ?? actor.system?.attributes?.movement?.value);
+  return base > 0 ? Math.round(moveToFeet(base) * now / base) : moveToFeet(now);
 }
 
 function matchKey(groups, text) {
@@ -164,7 +178,7 @@ export function describe(actor) {
     const hpLabel = petHp.max > 0 ? `${petHp.value} / ${petHp.max}` : String(petHp.value);
     return { id: pet.id, name: pet.name, img: pet.img, hpLabel, hpTone: petHp.max > 0 ? hpTone(petPct) : petHp.value > 0 ? "good" : "bad" };
   });
-  const moveFeet = moveToFeet(actor.movement ?? system.attributes?.movement?.value);
+  const moveFeet = moveFeetOf(actor);
   // Every ARS character carries a flat Hear Noise skill; only a thief's or assassin's can beat the race chance
   const hasThiefSkills = classDefs.some(def => def.skills);
   const hearSkill = hasThiefSkills ? skillChance(actor, /hear\s*noise/i) : null;
