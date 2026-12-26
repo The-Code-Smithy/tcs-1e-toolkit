@@ -2,7 +2,8 @@
  * Noticing bad food. When the meal a character is about to eat has turned, they get a secret Wisdom
  * check. On a pass they don't eat it yet: the GM gets a notice to tell the player it doesn't smell
  * right, and the player decides. Eats it anyway: the meal is eaten with its waterskin, and the player
- * rolls for sickness. Doesn't eat it (no water used either): that batch is plainly spoiled now, so it is never eaten and can be thrown out.
+ * rolls for sickness. Doesn't eat it (no water used either): that batch is plainly spoiled now, so
+ * it is never eaten and can be thrown out.
  */
 import { getSetting, t } from "../../config.mjs";
 import { quantity } from "../../items.mjs";
