@@ -4,12 +4,17 @@
  * The stamp is part of the item's data, so it goes with any copy: dropped on the map, put back in a
  * chest, traded, or left in a fallen PC's belongings.
  *
- * ARS's "Dropped Item" piles (what is dragged off a sheet onto the map) mix the party's own things
- * with whatever the GM adds to them, so there an item counts only if it shows it came from outside
- * the party. Coins dropped from a sheet arrive with no history at all, so they never count.
+ * ARS's "Dropped Item" piles hold whatever is dragged onto the map: the party's own things, and the
+ * GM's loot placed from a compendium, the sidebar or a monster's sheet. An item there is judged by its
+ * own history, not by the pile: it is the party's only if it shows it has been with them. ARS marks
+ * anything made on a character or a member of its Party Tracker (flags.ars.lootXpClaimed), so what a
+ * PC drops carries that mark. Coins dropped from a sheet arrive as fresh coins with no history and no
+ * mark, so coins with no history in a dropped pile are taken to be the party's. Anything else counts
+ * when the party takes it: when in doubt it is counted, since the GM can strike a wrong find in the
+ * ledger, but would never see one that was silently left out.
  */
 import { trackerIds } from "../../ars-party.mjs";
-import { MODULE, getSetting, setSetting } from "../../config.mjs";
+import { MODULE } from "../../config.mjs";
 import { carriesFor, PARTY } from "../carriers/carrier.mjs";
 
 const CLAIMED = "claimed";
@@ -45,56 +50,30 @@ export function sourceActorOf(item) {
   return actorUuid ? fromUuidSync(actorUuid, { strict: false }) ?? null : null;
 }
 
+/** ARS's own mark on anything made on a character or a member of its Party Tracker. */
+const arsClaimed = item => !!item.getFlag("ars", "lootXpClaimed");
+
+/** Coins with no history at all: what ARS makes when coins are dropped from a sheet onto the map. */
+const isDroppedCoin = item => item.type === "currency" && !item.system?.sourceUuid && !item._stats?.compendiumSource;
+
 /**
- * Has the party had this item before? Items from before the claimed stamp are caught by the older
- * checks: the noted mark, a copy taken off a character, a fallen PC's belongings, things dropped on
- * the map.
+ * Has the party had this item before? It is marked as claimed (by the toolkit or by ARS), it was
+ * copied off a party member (a character, or their animal or cart), it lies in a fallen PC's
+ * belongings, or it is coins a PC dropped on the map. Items from before the claimed stamp are caught
+ * by the older noted mark.
  * @param {Item} item
  * @param {Actor} holder  The actor holding it (or, for one being copied, the actor it came from)
  */
-export const wasWithParty = (item, holder) => isClaimed(item) || !!item.getFlag(MODULE, NOTED)
-  || sourceActorOf(item)?.type === "character"
+export const wasWithParty = (item, holder) => isClaimed(item) || arsClaimed(item) || !!item.getFlag(MODULE, NOTED)
+  || isPartyHolder(sourceActorOf(item))
   || !!holder?.getFlag(MODULE, COUNTED_PILE)
-  || (isDroppedPile(holder) && !cameFromOutside(item));
+  || (isDroppedPile(holder) && isDroppedCoin(item));
 
 /** One of ARS's "Dropped Item" piles. */
 export const isDroppedPile = actor => !!actor?.getFlag("ars", "droppedItem");
-
-/**
- * Did this item come from outside the party: a compendium, the Items sidebar, or an actor that isn't a
- * character (a monster, a chest)? One with no source at all (coins dropped from a sheet) did not.
- */
-function cameFromOutside(item) {
-  if (!(item.system?.sourceUuid || item._stats?.compendiumSource)) return false;
-  const actor = sourceActorOf(item);
-  return actor ? actor.type !== "character" : true;
-}
 
 /** preCreateItem: stamp what lands on a party member. Runs on the client creating it, so on everyone's. */
 export function stampClaimed(item) {
   if (isPartyHolder(item.parent) && !isClaimed(item)) item.updateSource({ [`flags.${MODULE}.${CLAIMED}`]: true });
 }
 
-/** Hidden world setting: the party's belongings from before the stamp have been stamped. */
-const STAMPED_SETTING = "claimedHoldings";
-
-/** Stamp every item an actor holds that isn't stamped yet, in one update. */
-async function stampAll(actor) {
-  const updates = actor.items.filter(item => !isClaimed(item))
-    .map(item => ({ _id: item.id, [`flags.${MODULE}.${CLAIMED}`]: true }));
-  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-}
-
-/**
- * Once per world (GM): stamp what the party already carries, and what lies in Dropped Item piles on
- * the maps, from before items were stamped. Without it, coins a PC has had for a while could count as
- * a new find if dropped and picked up again.
- */
-export async function stampOldHoldings() {
-  if (getSetting(STAMPED_SETTING)) return;
-  for (const actor of game.actors.filter(isPartyHolder)) await stampAll(actor);
-  for (const scene of game.scenes) {
-    for (const token of scene.tokens) if (isDroppedPile(token.actor)) await stampAll(token.actor);
-  }
-  await setSetting(STAMPED_SETTING, true);
-}
