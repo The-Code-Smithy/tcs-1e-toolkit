@@ -1,8 +1,8 @@
 /*
  * Eating: each member eats a meal from the party's stores or their own (oldest food first) and drinks
  * one full waterskin a meal. Before a meal that has turned, they get a secret Wisdom check: if they
- * notice, that meal waits for the player to decide (the GM gets a notice) and the rest of their meals
- * come from good food.
+ * notice, that meal and its water wait for the player to decide (the GM gets a notice) and the rest of
+ * their meals come from good food.
  */
 import { getSetting, t } from "../../config.mjs";
 import { quantity, updateItems } from "../../items.mjs";
@@ -77,13 +77,15 @@ export async function eat(members, meals = 1, { alone = false, shared = true } =
     const food = await foodFor(member, actor, meals, changes, shared);
     const waiting = food.noticed ? 1 : 0;
     if (food.noticed) noticed.push({ actor, ...food.noticed });
-    const drunk = consume ? await moveSkins(actor, "full", "empty", meals) : Math.min(meals, skinCount(actor).full);
+    // The water for a meal waiting on the player's decision waits with it
+    const drinks = meals - waiting;
+    const drunk = consume ? await moveSkins(actor, "full", "empty", drinks) : Math.min(drinks, skinCount(actor).full);
     results.push({ member, eaten: food.eaten, waiting, from: food.from, drunk });
     const name = member.shortName;
     if (food.eaten) ate.push(name);
     if (food.eaten + waiting < meals) short.push(food.eaten ? `${name} (${food.eaten}/${meals})` : name);
     if (food.tainted) tainted.push({ name, actor, n: food.tainted });
-    if (drunk < meals) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: meals - drunk })})`);
+    if (drunk < drinks) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: drinks - drunk })})`);
   }
   if (consume) await saveChanges(changes);
   for (const { actor } of tainted) await askSicknessCheck(actor, "tainted");

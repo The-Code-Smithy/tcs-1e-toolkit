@@ -1,14 +1,16 @@
 /*
  * Noticing bad food. When the meal a character is about to eat has turned, they get a secret Wisdom
  * check. On a pass they don't eat it yet: the GM gets a notice to tell the player it doesn't smell
- * right, and the player decides. Eats it anyway: the meal is eaten and the player rolls for sickness.
- * Doesn't eat it: that batch is plainly spoiled now, so it is never eaten and can be thrown out.
+ * right, and the player decides. Eats it anyway: the meal is eaten with its waterskin, and the player
+ * rolls for sickness. Doesn't eat it (no water used either): that batch is plainly spoiled now, so it is never eaten and can be thrown out.
  */
 import { getSetting, t } from "../../config.mjs";
 import { quantity } from "../../items.mjs";
 import { raiseNotice, registerNotice } from "../../notices.mjs";
+import { log } from "../../state.mjs";
 import { abilityCheck } from "../ability-check.mjs";
 import { batchesOf, rationUpdate } from "../provisions/rations.mjs";
+import { moveSkins } from "../provisions/water.mjs";
 import { askSicknessCheck } from "./catching.mjs";
 
 const NOTICED = "noticedTaint";
@@ -50,7 +52,13 @@ async function settleNoticed({ actorId, itemUuid, packed }, choice) {
   const consume = getSetting("consumeItems");
   if (choice === "eat") {
     batch.n -= 1;
-    if (consume) await item.update(rationUpdate(item, quantity(item) - 1, batches));
+    if (consume) {
+      await item.update(rationUpdate(item, quantity(item) - 1, batches));
+      // The water waited with the meal
+      if (!await moveSkins(actor, "full", "empty", 1)) {
+        await log(t("Rations.LogThirsty", { names: `${actor.name} (${t("Rations.SkinsShort", { n: 1 })})` }), { kind: "warn" });
+      }
+    }
     return askSicknessCheck(actor, "tainted");
   }
   batch.state = "spoiled";

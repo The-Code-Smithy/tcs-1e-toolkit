@@ -26,7 +26,7 @@ function mealCard(actor, meals, { eaten, waiting, from, drunk }) {
   if (eaten) lines.push(t("Rations.CardAte", { n: eaten, from: sources }));
   else if (!waiting) lines.push(t("Rations.CardNoFood"));
   if (eaten && eaten + waiting < meals) lines.push(t("Rations.CardShort", { n: eaten, meals }));
-  if (drunk < meals) lines.push(t("Rations.CardThirsty", { n: meals - drunk }));
+  if (drunk < meals - waiting) lines.push(t("Rations.CardThirsty", { n: meals - waiting - drunk }));
   // Only a meal they noticed had turned: the GM tells the player
   if (!lines.length) return null;
   return postCard({
