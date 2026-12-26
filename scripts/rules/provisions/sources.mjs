@@ -10,11 +10,13 @@ const here = actor => actor && !isAway(actor.id) && carrierOf(actor);
 
 /**
  * The actors a member eats from, in order.
- * @param {{id: string, pets: {id: string}[]}} member  A party member (describe())
+ * @param {{id: string, pets: {id: string}[]}} member  A character (describe())
+ * @param {boolean} [shared]  With the party, so they eat from its stores; away, only from their own
  * @returns {Actor[]}
  */
-export function foodSources(member) {
+export function foodSources(member, shared = true) {
   const animals = member.pets.map(pet => game.actors.get(pet.id));
-  const actors = [...partyCarriers().filter(here), ...animals.filter(here), game.actors.get(member.id)].filter(Boolean);
+  const stores = shared ? partyCarriers().filter(here) : [];
+  const actors = [...stores, ...animals.filter(here), game.actors.get(member.id)].filter(Boolean);
   return [...new Set(actors)];
 }

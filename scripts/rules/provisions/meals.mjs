@@ -16,8 +16,8 @@ import { moveSkins, skinCount } from "./water.mjs";
  * One member's food for some meals, from the party's stores first and their own pack last: how many
  * they ate, how many were tainted, and how many came from each holder. Changes go into the running map.
  */
-function foodFor(member, meals, changes) {
-  const sources = foodSources(member);
+function foodFor(member, meals, changes, shared) {
+  const sources = foodSources(member, shared);
   const from = new Map();
   let eaten = 0;
   let tainted = 0;
@@ -48,10 +48,11 @@ async function saveChanges(changes) {
  * still says who went short.
  * @param {object[]} members  Party members (describe())
  * @param {number} [meals]
- * @param {{alone?: boolean}} [options]  alone: one character eating on their own, from their sheet
+ * @param {{alone?: boolean, shared?: boolean}} [options]  alone: one character eating on their own, from their
+ *   sheet; shared: with the party, so they eat from its stores too
  * @returns {Promise<object[]>} What each member ate and drank: {member, eaten, from, drunk}
  */
-export async function eat(members, meals = 1, { alone = false } = {}) {
+export async function eat(members, meals = 1, { alone = false, shared = true } = {}) {
   const consume = getSetting("consumeItems");
   const changes = new Map();
   const results = [];
@@ -60,7 +61,7 @@ export async function eat(members, meals = 1, { alone = false } = {}) {
   const tainted = [];
   const thirsty = [];
   for (const { member, actor } of membersWithActors(members)) {
-    const food = foodFor(member, meals, changes);
+    const food = foodFor(member, meals, changes, shared);
     const drunk = consume ? await moveSkins(actor, "full", "empty", meals) : Math.min(meals, skinCount(actor).full);
     results.push({ member, eaten: food.eaten, from: food.from, drunk });
     const name = member.shortName;

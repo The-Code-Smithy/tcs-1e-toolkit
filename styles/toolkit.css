@@ -317,3 +317,7 @@
 .tcs1e-banked i { color: var(--tcs-gold); }
 .tcs1e-treasure-footer { padding: 8px 10px; border-top: 1px solid var(--tcs-line); display: flex; align-items: center; gap: 10px; }
 .tcs1e-treasure-footer .tcs1e-hint { flex: 1; margin: 0; }
+
+/* Eating from the character sheet, under ARS's Daily food & water */
+.tcs1e-sheet-meals { display: flex; gap: 6px; margin: 6px 0; }
+.tcs1e-sheet-meals button { flex: 1; }

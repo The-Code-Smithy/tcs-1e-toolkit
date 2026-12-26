@@ -8,6 +8,7 @@ import { syncTokenLights } from "./rules/lights.mjs";
 import { onItemChange } from "./rules/provisions/item-changes.mjs";
 import { packHeaderControl } from "./rules/provisions/packs.mjs";
 import { rationHeaderControls } from "./rules/provisions/ration-menu.mjs";
+import { listenForMeals, showMealButtons } from "./rules/provisions/sheet-meals.mjs";
 import { checkSpoilage } from "./rules/provisions/spoilage.mjs";
 import { setUpOldWaterskins } from "./rules/provisions/water.mjs";
 import { bindSickenButton } from "./rules/sickness/hand-eaten.mjs";
@@ -103,6 +104,8 @@ Hooks.on("getHeaderControlsActorSheetV2", belongingsHeaderControl);
 Hooks.on("getHeaderControlsActorSheetV2", carrierHeaderControl);
 Hooks.on("renderDialogV2", offerCarriers);
 Hooks.on("renderActorSheetV2", showCapacity);
+// Players eat from their own sheet; the GM's game does the eating
+Hooks.on("renderActorSheetV2", showMealButtons);
 Hooks.on("preCreateItem", stowOnCarrier);
 // ARS's encumbrance for people doesn't go on a carrier; an NPC that becomes one has its tokens linked
 Hooks.on("preCreateActiveEffect", keepOffCarrier);
@@ -167,6 +170,7 @@ async function setUpWaterskins() {
 Hooks.once("ready", async () => {
   await dataReady;
   game.modules.get(MODULE).api = { openCommand, openScreen, advance, check, encounter, data: DATA };
+  listenForMeals();
   // Carriers made before ARS's encumbrance was kept off them
   if (isActiveGM()) for (const actor of game.actors.filter(carrierOf)) clearArsEncumbrance(actor);
 
