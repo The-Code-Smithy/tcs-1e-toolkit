@@ -19,6 +19,9 @@ import { carrierHeaderControl } from "./rules/carriers/menu.mjs";
 import { offerCarriers } from "./rules/carriers/loot-picker.mjs";
 import { gatherDropped } from "./rules/dropped/menu.mjs";
 import { showCapacity, stowOnCarrier } from "./rules/carriers/sheet.mjs";
+import { clearArsEncumbrance, keepOffCarrier } from "./rules/carriers/ars-encumbrance.mjs";
+import { carrierOf } from "./rules/carriers/carrier.mjs";
+import { linkCarrierTokens } from "./rules/carriers/link.mjs";
 import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
@@ -99,6 +102,13 @@ Hooks.on("getHeaderControlsActorSheetV2", carrierHeaderControl);
 Hooks.on("renderDialogV2", offerCarriers);
 Hooks.on("renderActorSheetV2", showCapacity);
 Hooks.on("preCreateItem", stowOnCarrier);
+// ARS's encumbrance for people doesn't go on a carrier; an NPC that becomes one has its tokens linked
+Hooks.on("preCreateActiveEffect", keepOffCarrier);
+Hooks.on("updateActor", (actor, change) => {
+  if (!isActiveGM() || !foundry.utils.hasProperty(change, `flags.${MODULE}.carrier`) || !carrierOf(actor)) return;
+  linkCarrierTokens(actor);
+  clearArsEncumbrance(actor);
+});
 
 // Food sickness: stages run their course as game time passes and stay on the sheet, switched off;
 // the GM can switch one on again. The GM's roll button on bad-meal cards.
@@ -153,6 +163,8 @@ async function setUpWaterskins() {
 Hooks.once("ready", async () => {
   await dataReady;
   game.modules.get(MODULE).api = { openCommand, openScreen, advance, check, encounter, data: DATA };
+  // Carriers made before ARS's encumbrance was kept off them
+  if (isActiveGM()) for (const actor of game.actors.filter(carrierOf)) clearArsEncumbrance(actor);
 
   // Keep the dashboard current when the things it shows change
   for (const hook of ["updateActor", "createItem", "updateItem", "deleteItem", "updateWorldTime", "createToken", "updateToken", "deleteToken"]) {
