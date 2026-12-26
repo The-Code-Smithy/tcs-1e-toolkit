@@ -7,11 +7,12 @@
  * ARS's "Dropped Item" piles hold whatever is dragged onto the map: the party's own things, and the
  * GM's loot placed from a compendium, the sidebar or a monster's sheet. An item there is judged by its
  * own history, not by the pile: it is the party's only if it shows it has been with them. ARS marks
- * anything made on a character or a member of its Party Tracker (flags.ars.lootXpClaimed), so what a
- * PC drops carries that mark. Coins dropped from a sheet arrive as fresh coins with no history and no
- * mark, so coins with no history in a dropped pile are taken to be the party's. Anything else counts
- * when the party takes it: when in doubt it is counted, since the GM can strike a wrong find in the
- * ledger, but would never see one that was silently left out.
+ * anything made on a character or a member of its Party Tracker (flags.ars.lootXpClaimed), and copies
+ * what a PC drags onto the map, coins included, with that mark. Coins with no history at all come from
+ * the GM dragging a currency link from a journal onto the map (ARS allows only the GM that), so they
+ * are loot. Anything not shown to have been with the party counts when the party takes it: when in
+ * doubt it is counted, since the GM can strike a wrong find in the ledger, but would never see one
+ * that was silently left out.
  */
 import { trackerIds } from "../../ars-party.mjs";
 import { MODULE } from "../../config.mjs";
@@ -53,21 +54,16 @@ export function sourceActorOf(item) {
 /** ARS's own mark on anything made on a character or a member of its Party Tracker. */
 const arsClaimed = item => !!item.getFlag("ars", "lootXpClaimed");
 
-/** Coins with no history at all: what ARS makes when coins are dropped from a sheet onto the map. */
-const isDroppedCoin = item => item.type === "currency" && !item.system?.sourceUuid && !item._stats?.compendiumSource;
-
 /**
  * Has the party had this item before? It is marked as claimed (by the toolkit or by ARS), it was
- * copied off a party member (a character, or their animal or cart), it lies in a fallen PC's
- * belongings, or it is coins a PC dropped on the map. Items from before the claimed stamp are caught
- * by the older noted mark.
+ * copied off a party member (a character, or their animal or cart), or it lies in a fallen PC's
+ * belongings. Items from before the claimed stamp are caught by the older noted mark.
  * @param {Item} item
  * @param {Actor} holder  The actor holding it (or, for one being copied, the actor it came from)
  */
 export const wasWithParty = (item, holder) => isClaimed(item) || arsClaimed(item) || !!item.getFlag(MODULE, NOTED)
   || isPartyHolder(sourceActorOf(item))
-  || !!holder?.getFlag(MODULE, COUNTED_PILE)
-  || (isDroppedPile(holder) && isDroppedCoin(item));
+  || !!holder?.getFlag(MODULE, COUNTED_PILE);
 
 /** One of ARS's "Dropped Item" piles. */
 export const isDroppedPile = actor => !!actor?.getFlag("ars", "droppedItem");
