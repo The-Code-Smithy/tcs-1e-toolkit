@@ -11,7 +11,8 @@ import { rationHeaderControls } from "./rules/provisions/ration-menu.mjs";
 import { listenForMeals, showMealButtons } from "./rules/provisions/sheet-meals.mjs";
 import { checkSpoilage } from "./rules/provisions/spoilage.mjs";
 import { setUpOldWaterskins } from "./rules/provisions/water.mjs";
-import { bindSickenButton } from "./rules/sickness/hand-eaten.mjs";
+import { registerHandEaten } from "./rules/sickness/hand-eaten.mjs";
+import { registerSicknessCheck } from "./rules/sickness/catching.mjs";
 import { bindNoticeCard } from "./notices.mjs";
 import { expireSickness, keepSickness, onSicknessSwitchedOn } from "./rules/sickness/recovery.mjs";
 import { isActiveGM } from "./gm.mjs";
@@ -123,8 +124,10 @@ Hooks.on("updateActor", (actor, change) => {
 Hooks.on("updateWorldTime", expireSickness);
 Hooks.on("preDeleteActiveEffect", keepSickness);
 Hooks.on("updateActiveEffect", onSicknessSwitchedOn);
-Hooks.on("renderChatMessageHTML", bindSickenButton);
 Hooks.on("renderChatMessageHTML", bindNoticeCard);
+// What the GM's choices on food notices do
+registerSicknessCheck();
+registerHandEaten();
 
 // Encounter cards: the Reroll button works for the GM; rerolled cards are dimmed
 Hooks.on("renderChatMessageHTML", (message, html) => {

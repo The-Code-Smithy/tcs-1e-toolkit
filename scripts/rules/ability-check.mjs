@@ -4,7 +4,7 @@
  */
 import { roll } from "../chat.mjs";
 
-const HIGHEST_SCORE = 18;
+export const HIGHEST_SCORE = 18;
 const ALWAYS_FAILS = 19;
 
 export const abilityScore = (actor, ability) => Number(actor?.system?.abilities?.[ability]?.value) || 0;

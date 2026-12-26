@@ -261,10 +261,16 @@
       "SwitchedOn": "Switched on by the GM: the sickness starts over.",
       "Noticed": "{name} noticed their {item} smell off (Wisdom check passed). Let the player know.",
       "HandTitle": "Bad food eaten?",
-      "HandEaten": "{name}'s {item} went down, and {n} of the meals taken were {food}.",
-      "HandAsk": "If they were eaten (not given away), roll for sickness.",
-      "RollButton": "Roll for sickness",
-      "Rolled": "Rolled."
+      "HandEaten": "{name}'s {item} went down, and {n} of the meals taken were {food}. Were they eaten (not given away)?",
+      "HandAte": "They ate it",
+      "HandNotEaten": "Not eaten",
+      "AskCheck": "{name} ate {food} food. Ask them to roll a d20 Constitution check for sickness: {range}",
+      "Range": "1–{high} passes, {low}–20 fails.",
+      "CantPass": "no roll can pass (any roll fails).",
+      "PassedButton": "Passed",
+      "FailedButton": "Failed",
+      "PlayerPassed": "The player passed the Constitution check.",
+      "PlayerFailed": "The player failed the Constitution check."
     },
     "Wandering": {
       "Title": "Wandering Monsters",

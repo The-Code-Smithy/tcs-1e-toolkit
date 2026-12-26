@@ -6,7 +6,7 @@ import { getSetting, t } from "../../config.mjs";
 import { quantity, updateItems } from "../../items.mjs";
 import { membersWithActors } from "../../party.mjs";
 import { addLog, updateState } from "../../state.mjs";
-import { eatBadFood } from "../sickness/catching.mjs";
+import { askSicknessCheck } from "../sickness/catching.mjs";
 import { mealsOf } from "./packs.mjs";
 import { batchesOf, provisions, rationUpdate, rationsOf, takeMeal } from "./rations.mjs";
 import { foodSources } from "./sources.mjs";
@@ -71,7 +71,7 @@ export async function eat(members, meals = 1, { alone = false, shared = true } =
     if (drunk < meals) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: meals - drunk })})`);
   }
   if (consume) await saveChanges(changes);
-  for (const { actor } of tainted) await eatBadFood(actor, "tainted");
+  for (const { actor } of tainted) await askSicknessCheck(actor, "tainted");
   await updateState(state => {
     const who = alone ? { name: members[0]?.shortName } : {};
     const what = t(`Rations.${meals === 1 ? "LogMeal" : "LogDay"}${alone ? "One" : ""}`, { n: meals, ...who });
