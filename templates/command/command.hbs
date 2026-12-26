@@ -26,7 +26,7 @@
         {{#if riding}}<span class="tcs1e-riding" data-tooltip="{{riding}}"><i class="fa-solid fa-horse"></i></span>{{/if}}
         {{#if pets.length}}
         <span class="tcs1e-pets">
-          {{#each pets}}<img class="tone-{{hpTone}}{{#if carrier}} tcs1e-carrier carry-{{carrier.tone}}{{/if}}{{#if pulling}} tcs1e-hitched{{/if}}" src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}: {{hpLabel}} hp{{#if carrier}}<br>{{carrier.loadTip}}{{/if}}{{#if pulling}}<br>{{pulling}}{{/if}}">{{/each}}
+          {{#each pets}}<span class="tcs1e-pet"><img class="tone-{{hpTone}}{{#if carrier}} tcs1e-carrier carry-{{carrier.tone}}{{/if}}{{#if pulling}} tcs1e-hitched{{/if}}" src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}: {{hpLabel}} hp{{#if carrier}}<br>{{carrier.loadTip}}{{/if}}{{#if pulling}}<br>{{pulling}}{{/if}}">{{#if carrier.alerts.length}}{{> carrierAlerts alerts=carrier.alerts}}{{/if}}</span>{{/each}}
         </span>
         {{/if}}
         <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
@@ -43,12 +43,13 @@
     {{#each carts}}
     <figure class="tcs1e-member tcs1e-cart" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{loadTip}}">
       <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
+        {{#if alerts.length}}{{> carrierAlerts alerts=alerts}}{{/if}}
         <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
         <a class="tcs1e-remove" data-action="removeCart" data-tooltip="TCS1E.Carrier.Remove"><i class="fa-solid fa-xmark"></i></a>
       </div>
       <figcaption>{{shortName}}</figcaption>
       <div class="tcs1e-hp tcs1e-load-bar tone-{{tone}}"><span style="width:{{pct}}%"></span><em>{{load}} / {{max}} lb</em></div>
-      <small class="tone-{{tone}}"><i class="fa-solid {{#if unhitched}}fa-link-slash{{else}}fa-weight-hanging{{/if}}"></i> {{bandLabel}}{{#if tooBulky}} <i class="fa-solid fa-triangle-exclamation tone-warn" data-tooltip="{{localize 'TCS1E.Carrier.TooBulky' n=bulky max=bulkyMax}}"></i>{{/if}}</small>
+      <small class="tone-{{tone}}"><i class="fa-solid {{#if unhitched}}fa-link-slash{{else}}fa-weight-hanging{{/if}}"></i> {{bandLabel}}</small>
     </figure>
     {{/each}}
     <button type="button" class="tcs1e-party-edit" data-action="editParty">

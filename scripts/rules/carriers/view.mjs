@@ -2,6 +2,7 @@
 import { t } from "../../config.mjs";
 import { DATA } from "../../data.mjs";
 import { loadBar } from "../encumbrance.mjs";
+import { alertsFor } from "./alerts.mjs";
 import { describeCarrier, partyCarriers } from "./carrier.mjs";
 import { cartOf, mountOf } from "./harness.mjs";
 
@@ -20,7 +21,7 @@ function tipLines(carrier, bandLabel) {
   return lines;
 }
 
-/** A carrier with its load bar (ticked where its normal load ends), status label, tone and tooltip. */
+/** A carrier with its load bar (ticked where its normal load ends), status label, tone, tooltip and alerts. */
 export function withLoad(carrier) {
   const bandLabel = t(`Carrier.Band.${carrier.band}`);
   const stopped = carrier.unhitched || carrier.band === "over";
@@ -29,6 +30,7 @@ export function withLoad(carrier) {
     tone: stopped ? "bad" : TONE[carrier.band],
     bandLabel: carrier.unhitched ? t("Carrier.NotHitched") : bandLabel,
     loadTip: tipLines(carrier, bandLabel).join("<br>"),
+    alerts: alertsFor(carrier),
     ...loadBar(carrier.load, [carrier.normal, carrier.max])
   };
 }

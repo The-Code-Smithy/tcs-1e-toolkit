@@ -22,6 +22,7 @@ import { showCapacity, stowOnCarrier } from "./rules/carriers/sheet.mjs";
 import { clearArsEncumbrance, keepOffCarrier } from "./rules/carriers/ars-encumbrance.mjs";
 import { carrierOf } from "./rules/carriers/carrier.mjs";
 import { linkCarrierTokens } from "./rules/carriers/link.mjs";
+import { onCarrierItem } from "./rules/carriers/alerts.mjs";
 import { watchFamiliars } from "./rules/familiar/watch.mjs";
 import { onStoneChange } from "./rules/treasure/appraisal.mjs";
 import { appraisalHeaderControl } from "./rules/treasure/appraisal-menu.mjs";
@@ -67,6 +68,7 @@ Hooks.once("init", () => {
 
   foundry.applications.handlebars.loadTemplates({
     chips: `${PATH}/templates/command/chips.hbs`,
+    carrierAlerts: `${PATH}/templates/command/carrier-alerts.hbs`,
     tcs1eSpells: `${PATH}/templates/screen/spells.hbs`
   });
 
@@ -104,6 +106,8 @@ Hooks.on("renderActorSheetV2", showCapacity);
 Hooks.on("preCreateItem", stowOnCarrier);
 // ARS's encumbrance for people doesn't go on a carrier; an NPC that becomes one has its tokens linked
 Hooks.on("preCreateActiveEffect", keepOffCarrier);
+// Whoever loads a carrier past a limit is told at once
+for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, onCarrierItem);
 Hooks.on("updateActor", (actor, change) => {
   if (!isActiveGM() || !foundry.utils.hasProperty(change, `flags.${MODULE}.carrier`) || !carrierOf(actor)) return;
   linkCarrierTokens(actor);

@@ -455,7 +455,8 @@
         "over": "Overloaded, can't move"
       },
       "TokenCopy": "This {name} is an unlinked token on the map, not the {name} in the Actors sidebar, so the party strip won't see what it carries. Set its carrying capacity on the actor in the sidebar instead, and its tokens are linked to it.",
-      "LinkByHand": "{name} has a token on {scenes} with items of its own, so it wasn't linked: linking would hide them. Move those items onto {name} in the Actors sidebar, then tick Link Actor Data on that token."
+      "LinkByHand": "{name} has a token on {scenes} with items of its own, so it wasn't linked: linking would hide them. Move those items onto {name} in the Actors sidebar, then tick Link Actor Data on that token.",
+      "Alert": "{name}: {text} ({load} / {max} lb)"
     },
     "Transfer": {
       "Title": "Move {item} to {to}",

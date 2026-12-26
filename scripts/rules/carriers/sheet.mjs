@@ -22,7 +22,23 @@ export function stowOnCarrier(item) {
   if (item.system.location?.state === "equipped") item.updateSource({ "system.location.state": "carried" });
 }
 
-/** renderActorSheetV2: the footer shows the carrier's own limits. */
+/** Each problem with the load, in words, under the footer's limits. */
+function showAlerts(footer, alerts) {
+  footer.parentElement?.querySelector(".tcs1e-carrier-alerts")?.remove();
+  if (!alerts.length) return;
+  const line = document.createElement("div");
+  line.className = "tcs1e-carrier-alerts";
+  for (const alert of alerts) {
+    const badge = document.createElement("span");
+    badge.className = `alert-${alert.tone}`;
+    badge.innerHTML = `<i class="fa-solid ${alert.icon}"></i> `;
+    badge.append(alert.text);
+    line.append(badge);
+  }
+  footer.after(line);
+}
+
+/** renderActorSheetV2: the footer shows the carrier's own limits, and what is wrong with its load. */
 export function showCapacity(app, element) {
   const actor = app.document;
   if (!(actor instanceof Actor)) return;
@@ -33,6 +49,7 @@ export function showCapacity(app, element) {
     footer.textContent = t("Carrier.SheetLimits", { normal: shown.normal, max: shown.max, band: shown.bandLabel });
     footer.dataset.tooltip = shown.loadTip;
     footer.classList.add("tcs1e-carrier-limits", `carry-${shown.tone}`);
+    showAlerts(footer, shown.alerts);
   }
   if (!shown.riders.length) return;
   const riders = shown.riders.reduce((sum, rider) => sum + rider.weight, 0);

@@ -11,6 +11,7 @@ import { party } from "../../party.mjs";
 import { canPull, carrierActorsWith, carrierOf } from "./carrier.mjs";
 import { cartOf, dismount, hitch, mountOf, ride, unhitch } from "./harness.mjs";
 import { editCarrier } from "./menu.mjs";
+import { noticeLoad } from "./alerts.mjs";
 
 const withParty = () => carrierActorsWith(party());
 
@@ -39,7 +40,9 @@ async function pickOne(title, actors, none) {
 
 async function chooseMount(rider) {
   const mount = await pickOne(t("Carrier.RideTitle", { name: rider.name }), mountsFor(rider), "Carrier.NoMount");
-  if (mount) await ride(rider, mount);
+  if (!mount) return;
+  await ride(rider, mount);
+  noticeLoad(mount);
 }
 
 async function chooseCart(animal) {

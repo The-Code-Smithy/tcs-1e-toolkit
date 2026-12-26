@@ -209,9 +209,19 @@
 .tcs1e-pets img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--tcs-good); background: #000; }
 .tcs1e-pets img.tone-warn { border-color: var(--tcs-warn); }
 .tcs1e-pets img.tone-bad { border-color: var(--tcs-bad); }
-/* Carriers: a pack animal's load as a ring outside its HP border, and a cart's own tile */
-.tcs1e-pets img.tcs1e-carrier.carry-warn { box-shadow: 0 0 0 2px var(--tcs-warn); }
-.tcs1e-pets img.tcs1e-carrier.carry-bad { box-shadow: 0 0 0 2px var(--tcs-bad); }
+/* Carriers: a pack animal is a bigger icon, with a thick ring and badges when its load is a problem */
+.tcs1e-pet { position: relative; display: inline-block; }
+.tcs1e-pets img.tcs1e-carrier { width: 36px; height: 36px; }
+.tcs1e-pets img.tcs1e-carrier.carry-warn { outline: 3px solid var(--tcs-warn); outline-offset: 1px; }
+.tcs1e-pets img.tcs1e-carrier.carry-bad { outline: 3px solid var(--tcs-bad); outline-offset: 1px; }
+.tcs1e-alerts { position: absolute; display: flex; gap: 2px; pointer-events: none; }
+.tcs1e-pet .tcs1e-alerts { top: -8px; right: -10px; }
+.tcs1e-cart .tcs1e-alerts { top: 3px; left: 3px; }
+.tcs1e-alert { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%;
+  font-size: 10px; color: #fff; border: 2px solid #fff; box-shadow: 0 0 3px #000; }
+.tcs1e-cart .tcs1e-alert { width: 24px; height: 24px; font-size: 13px; }
+.tcs1e-alert.alert-warn { background: #d48a12; }
+.tcs1e-alert.alert-bad { background: #c62828; }
 .tcs1e-cart .tcs1e-portrait { border-style: dashed; }
 .tcs1e-pets img.tcs1e-hitched { border-style: dashed; }
 .tcs1e-riding { position: absolute; left: 3px; top: 3px; background: rgba(10, 30, 45, 0.85); color: var(--tcs-gold); font-size: 0.75em; padding: 1px 4px; border-radius: 3px; }
@@ -219,6 +229,10 @@
 .tcs1e-carrier-limits.carry-good { color: #5fbf6a; }
 .tcs1e-carrier-limits.carry-warn { color: #e6a23c; }
 .tcs1e-carrier-limits.carry-bad { color: #d9534f; }
+.tcs1e-carrier-alerts { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.tcs1e-carrier-alerts span { padding: 2px 8px; border-radius: 3px; color: #fff; font-weight: bold; }
+.tcs1e-carrier-alerts .alert-warn { background: #d48a12; }
+.tcs1e-carrier-alerts .alert-bad { background: #c62828; }
 .tcs1e-load-bar span { background: var(--tcs-good); }
 .tcs1e-load-bar.tone-warn span { background: var(--tcs-warn); }
 .tcs1e-load-bar.tone-bad span { background: var(--tcs-bad); }
