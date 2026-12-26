@@ -25,6 +25,8 @@ function defaults() {
     dressing: [],
     randomPc: null,
     log: [],
+    // Things the GM has to act on (notices.mjs)
+    notices: [],
     undo: null
   };
 }

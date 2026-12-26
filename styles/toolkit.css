@@ -321,3 +321,13 @@
 /* Eating from the character sheet, under ARS's Daily food & water */
 .tcs1e-sheet-meals { display: flex; gap: 6px; margin: 6px 0; }
 .tcs1e-sheet-meals button { flex: 1; }
+
+/* Needs your attention: notices the GM has to act on, at the top of the Command Palette */
+.tcs1e-notices { margin: 6px 8px; padding: 6px 8px; border: 2px solid #c0392b; border-radius: 4px; background: rgba(192, 57, 43, 0.12); }
+.tcs1e-notices h3 { margin: 0 0 4px; font-size: 1em; color: #c0392b; border: none; }
+.tcs1e-notice { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+.tcs1e-notice + .tcs1e-notice { border-top: 1px solid rgba(192, 57, 43, 0.3); }
+.tcs1e-notice-text { flex: 1; font-weight: bold; }
+.tcs1e-notice button { flex: 0 0 auto; width: auto; padding: 0 8px; height: 26px; }
+.tcs1e-notice-dismiss { opacity: 0.6; }
+.tcs1e-notice-choices { display: flex; gap: 6px; flex-wrap: wrap; }

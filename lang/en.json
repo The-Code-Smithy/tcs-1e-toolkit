@@ -24,6 +24,14 @@
         "hint": "Advancing this many hours at once resets the turns-without-rest counter."
       }
     },
+    "Notices": {
+      "Title": "Needs your attention",
+      "Dismiss": "Dismiss without choosing",
+      "Settled": "That one has already been dealt with.",
+      "Chosen": "{text} Chosen: {choice}.",
+      "ChosenCard": "Chosen: {choice}.",
+      "Dismissed": "dismissed"
+    },
     "Command": {
       "Title": "1e Command"
     },

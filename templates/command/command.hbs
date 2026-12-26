@@ -18,6 +18,20 @@
     <button type="button" data-action="openScreen"><i class="fa-solid fa-book-open"></i> {{localize "TCS1E.Screen.Title"}}</button>
   </header>
 
+  {{!-- Things the GM has to act on --}}
+  {{#if notices.length}}
+  <section class="tcs1e-notices">
+    <h3><i class="fa-solid fa-bell"></i> {{localize "TCS1E.Notices.Title"}}</h3>
+    {{#each notices}}
+    <div class="tcs1e-notice" data-notice="{{id}}">
+      <span class="tcs1e-notice-text">{{text}}</span>
+      {{#each choices}}<button type="button" data-action="noticeChoice" data-choice="{{value}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+      <a class="tcs1e-notice-dismiss" data-action="dismissNotice" data-tooltip="TCS1E.Notices.Dismiss"><i class="fa-solid fa-xmark"></i></a>
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+
   {{!-- Party strip --}}
   <section class="tcs1e-party">
     {{#each strip}}

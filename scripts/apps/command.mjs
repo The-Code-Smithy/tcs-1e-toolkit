@@ -25,6 +25,7 @@ import { rationView } from "../rules/provisions/view.mjs";
 import { refill } from "../rules/provisions/water.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
 import { getState, updateState } from "../state.mjs";
+import { noticesView, settleNotice } from "../notices.mjs";
 import { osricAvailable } from "../tables.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -105,6 +106,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const actor = game.actors.get(target.closest("[data-id]")?.dataset.id);
         return actor ? removeFromParty(actor) : null;
       },
+      noticeChoice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, target.dataset.choice),
+      dismissNotice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, null),
       surpriseAuto: (event, target) => updateState(state => { state.ui[target.dataset.key] = "auto"; })
     }
   };
@@ -152,6 +155,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         overdue: state.sinceRest > restEvery
       },
       rations: { ...rationView(members), inMeals: !!state.rationsInMeals },
+      notices: noticesView(),
       surprise: {
         ...surpriseChances({ ui: state.ui, lights: state.lights, members }),
         get now() { return t("Surprise.Now", { party: surpriseRange(this.party), monsters: surpriseRange(this.monsters) }); },
