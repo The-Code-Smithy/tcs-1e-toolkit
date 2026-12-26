@@ -176,6 +176,8 @@
       "ConvertAsk": "Multiply every character's rations by {n}, so each one is a meal? Do this once.",
       "LogMeal": "Party eats a meal",
       "LogDay": "Party eats for the day ({n} meals)",
+      "LogMealOne": "{name} eats a meal",
+      "LogDayOne": "{name} eats for the day ({n} meals)",
       "LogShort": "Not enough food: {names}.",
       "LogThirsty": "Not enough water: {names}.",
       "LogTainted": "Ate tainted rations: {names}.",
