@@ -13,6 +13,7 @@ import { checkSpoilage } from "./rules/provisions/spoilage.mjs";
 import { setUpOldWaterskins } from "./rules/provisions/water.mjs";
 import { registerHandEaten } from "./rules/sickness/hand-eaten.mjs";
 import { registerSicknessCheck } from "./rules/sickness/catching.mjs";
+import { registerNoticedTaint } from "./rules/sickness/noticing.mjs";
 import { bindNoticeCard } from "./notices.mjs";
 import { expireSickness, keepSickness, onSicknessSwitchedOn } from "./rules/sickness/recovery.mjs";
 import { isActiveGM } from "./gm.mjs";
@@ -128,6 +129,7 @@ Hooks.on("renderChatMessageHTML", bindNoticeCard);
 // What the GM's choices on food notices do
 registerSicknessCheck();
 registerHandEaten();
+registerNoticedTaint();
 
 // Encounter cards: the Reroll button works for the GM; rerolled cards are dimmed
 Hooks.on("renderChatMessageHTML", (message, html) => {

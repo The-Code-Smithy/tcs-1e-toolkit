@@ -7,7 +7,7 @@
 import { postCard } from "../../chat.mjs";
 import { t } from "../../config.mjs";
 import { raiseNotice, registerNotice } from "../../notices.mjs";
-import { abilityCheck, abilityScore, HIGHEST_SCORE } from "../ability-check.mjs";
+import { abilityScore, HIGHEST_SCORE } from "../ability-check.mjs";
 import { applyStage, penaltiesOf, stageName } from "./effects.mjs";
 import { rollDays, rollSeverity, sickness } from "./stages.mjs";
 
@@ -84,6 +84,3 @@ async function settleSicknessCheck({ actorId, food }, choice) {
 }
 
 export const registerSicknessCheck = () => registerNotice(SICKNESS_CHECK, settleSicknessCheck);
-
-/** A secret Wisdom check: does the character notice that their food has turned? */
-export const noticesTaint = async actor => (await abilityCheck(actor, "wis")).passed;

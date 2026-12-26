@@ -10,7 +10,6 @@ import { quantity, updateItems } from "../../items.mjs";
 import { membersWithActors } from "../../party.mjs";
 import { addLog, log, updateState } from "../../state.mjs";
 import { carrierActorsWith } from "../carriers/carrier.mjs";
-import { noticesTaint } from "../sickness/catching.mjs";
 import { mealsOf } from "./packs.mjs";
 import { batchesOf, keepsOf, mealsIn, provisions, rationUpdate } from "./rations.mjs";
 
@@ -43,24 +42,15 @@ export async function checkSpoilage(members) {
   const turned = [];
   for (const { name, actor } of foodHolders(members)) {
     const updates = [];
-    const taintedItems = new Set();
     for (const item of mealsOf(actor)) {
       const before = JSON.stringify(item.getFlag(MODULE, "batches") ?? []);
       const batches = batchesOf(item);
-      const describeTurn = batch => {
-        if (batch.state === "tainted") taintedItems.add(item.name);
-        return t(batch.state === "tainted" ? "Rations.LogTurnedTainted" : "Rations.LogTurnedSpoiled",
-          { name, n: batch.n, item: item.name, date: shortDate(batch.t) });
-      };
+      const describeTurn = batch => t(batch.state === "tainted" ? "Rations.LogTurnedTainted" : "Rations.LogTurnedSpoiled",
+        { name, n: batch.n, item: item.name, date: shortDate(batch.t) });
       for (const batch of batches) turned.push(...rollBatch(batch, keepRule(item), today, describeTurn));
       if (JSON.stringify(batches) !== before) updates.push(rationUpdate(item, quantity(item), batches));
     }
     await updateItems(actor, updates);
-    // Only a character can smell it going off
-    if (actor.type !== "character") continue;
-    for (const item of taintedItems) {
-      if (await noticesTaint(actor)) turned.push(t("Sickness.Noticed", { name, item }));
-    }
   }
   if (turned.length) await updateState(state => turned.forEach(text => addLog(state, text, { kind: "warn" })));
 }

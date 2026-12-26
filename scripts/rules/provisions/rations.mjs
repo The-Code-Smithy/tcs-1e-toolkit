@@ -78,23 +78,27 @@ export const rationUpdate = (item, quantityNow, batches) => ({
 });
 
 /**
- * Take one meal from the first holder that has food, oldest batch there first, skipping food that is
- * plainly spoiled.
+ * The meal a character would eat next: from the first holder that has food, oldest batch there first,
+ * skipping food that is plainly spoiled.
  * @param {Actor[]} sources  The actors to eat from, in order
  * @param {Map<string, {item: Item, batches: object[], quantity: number}>} changes  Running changes per item uuid
  * @param {(actor: Actor) => Item[]} [foodOf]  The ration stacks an actor holds
- * @returns {{state: string, from: Actor}|null} The state of the food eaten and who held it, or null if there was none
+ * @param {{tainted?: boolean}} [options]  tainted: false skips tainted food too (they know it has turned)
+ * @returns {{item: Item, batches: object[], batch: object}|null}
  */
-export function takeMeal(sources, changes, foodOf = rationsOf) {
+export function nextMeal(sources, changes, foodOf = rationsOf, { tainted = true } = {}) {
+  const skip = batch => batch.n <= 0 || batch.state === "spoiled" || (!tainted && batch.state === "tainted");
   const candidates = sources.flatMap((actor, rank) => foodOf(actor).flatMap(item => {
     const batches = changes.get(item.uuid)?.batches ?? batchesOf(item);
     return batches.map(batch => ({ item, rank, batches, batch }));
-  })).filter(c => c.batch.state !== "spoiled" && c.batch.n > 0).sort((a, b) => a.rank - b.rank || a.batch.t - b.batch.t);
-  const pick = candidates[0];
-  if (!pick) return null;
-  pick.batch.n -= 1;
-  const change = changes.get(pick.item.uuid) ?? { item: pick.item, batches: pick.batches, quantity: quantity(pick.item) };
+  })).filter(c => !skip(c.batch)).sort((a, b) => a.rank - b.rank || a.batch.t - b.batch.t);
+  return candidates[0] ?? null;
+}
+
+/** Eat a meal found by nextMeal: one less in its batch, kept in the running changes. */
+export function eatMeal(meal, changes) {
+  meal.batch.n -= 1;
+  const change = changes.get(meal.item.uuid) ?? { item: meal.item, batches: meal.batches, quantity: quantity(meal.item) };
   change.quantity -= 1;
-  changes.set(pick.item.uuid, change);
-  return { state: pick.batch.state, from: pick.item.parent };
+  changes.set(meal.item.uuid, change);
 }

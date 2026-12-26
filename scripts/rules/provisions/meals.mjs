@@ -1,34 +1,45 @@
 /*
  * Eating: each member eats a meal from the party's stores or their own (oldest food first) and drinks
- * one full waterskin a meal.
+ * one full waterskin a meal. Before a meal that has turned, they get a secret Wisdom check: if they
+ * notice, that meal waits for the player to decide (the GM gets a notice) and the rest of their meals
+ * come from good food.
  */
 import { getSetting, t } from "../../config.mjs";
 import { quantity, updateItems } from "../../items.mjs";
 import { membersWithActors } from "../../party.mjs";
 import { addLog, updateState } from "../../state.mjs";
 import { askSicknessCheck } from "../sickness/catching.mjs";
+import { noticedTaint, smellsOff } from "../sickness/noticing.mjs";
 import { mealsOf } from "./packs.mjs";
-import { batchesOf, provisions, rationUpdate, rationsOf, takeMeal } from "./rations.mjs";
+import { batchesOf, eatMeal, nextMeal, provisions, rationUpdate, rationsOf } from "./rations.mjs";
 import { foodSources } from "./sources.mjs";
 import { moveSkins, skinCount } from "./water.mjs";
 
 /**
  * One member's food for some meals, from the party's stores first and their own pack last: how many
- * they ate, how many were tainted, and how many came from each holder. Changes go into the running map.
+ * they ate, how many were tainted, how many came from each holder, and the meal they noticed had
+ * turned (left for the player to decide). Changes go into the running map.
  */
-function foodFor(member, meals, changes, shared) {
+async function foodFor(member, actor, meals, changes, shared) {
   const sources = foodSources(member, shared);
   const from = new Map();
   let eaten = 0;
   let tainted = 0;
+  let noticed = null;
   for (let i = 0; i < meals; i++) {
-    const meal = takeMeal(sources, changes, mealsOf);
+    const meal = nextMeal(sources, changes, mealsOf, { tainted: !noticed });
     if (!meal) break;
+    if (meal.batch.state === "tainted" && await smellsOff(actor)) {
+      noticed = { item: meal.item, packed: meal.batch.t };
+      continue;
+    }
+    eatMeal(meal, changes);
     eaten += 1;
-    if (meal.state === "tainted") tainted += 1;
-    from.set(meal.from.name, (from.get(meal.from.name) ?? 0) + 1);
+    if (meal.batch.state === "tainted") tainted += 1;
+    const holder = meal.item.parent.name;
+    from.set(holder, (from.get(holder) ?? 0) + 1);
   }
-  return { eaten, tainted, from };
+  return { eaten, tainted, from, noticed };
 }
 
 /** Save the running changes, one update per holder. */
@@ -50,7 +61,8 @@ async function saveChanges(changes) {
  * @param {number} [meals]
  * @param {{alone?: boolean, shared?: boolean}} [options]  alone: one character eating on their own, from their
  *   sheet; shared: with the party, so they eat from its stores too
- * @returns {Promise<object[]>} What each member ate and drank: {member, eaten, from, drunk}
+ * @returns {Promise<object[]>} What each member ate and drank: {member, eaten, waiting, from, drunk}; waiting
+ *   is 1 when a meal they noticed had turned waits for the player to decide
  */
 export async function eat(members, meals = 1, { alone = false, shared = true } = {}) {
   const consume = getSetting("consumeItems");
@@ -60,18 +72,22 @@ export async function eat(members, meals = 1, { alone = false, shared = true } =
   const short = [];
   const tainted = [];
   const thirsty = [];
+  const noticed = [];
   for (const { member, actor } of membersWithActors(members)) {
-    const food = foodFor(member, meals, changes, shared);
+    const food = await foodFor(member, actor, meals, changes, shared);
+    const waiting = food.noticed ? 1 : 0;
+    if (food.noticed) noticed.push({ actor, ...food.noticed });
     const drunk = consume ? await moveSkins(actor, "full", "empty", meals) : Math.min(meals, skinCount(actor).full);
-    results.push({ member, eaten: food.eaten, from: food.from, drunk });
+    results.push({ member, eaten: food.eaten, waiting, from: food.from, drunk });
     const name = member.shortName;
     if (food.eaten) ate.push(name);
-    if (food.eaten < meals) short.push(food.eaten ? `${name} (${food.eaten}/${meals})` : name);
+    if (food.eaten + waiting < meals) short.push(food.eaten ? `${name} (${food.eaten}/${meals})` : name);
     if (food.tainted) tainted.push({ name, actor, n: food.tainted });
     if (drunk < meals) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: meals - drunk })})`);
   }
   if (consume) await saveChanges(changes);
   for (const { actor } of tainted) await askSicknessCheck(actor, "tainted");
+  for (const { actor, item, packed } of noticed) await noticedTaint(actor, item, packed);
   await updateState(state => {
     const who = alone ? { name: members[0]?.shortName } : {};
     const what = t(`Rations.${meals === 1 ? "LogMeal" : "LogDay"}${alone ? "One" : ""}`, { n: meals, ...who });
