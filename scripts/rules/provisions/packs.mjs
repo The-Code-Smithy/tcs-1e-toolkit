@@ -6,7 +6,7 @@
  */
 import { MODULE, t } from "../../config.mjs";
 import { PROVISIONS_TYPE, quantity, twoPlaces } from "../../items.mjs";
-import { batchesOf, freshBatch, provisions } from "./rations.mjs";
+import { KEEPS, batchesOf, freshBatch, keepsOf, provisions } from "./rations.mjs";
 import { isWaterskin, skinData, skinsOf } from "./water.mjs";
 
 const share = (value, count) => twoPlaces((Number(value) || 0) / count);
@@ -76,12 +76,30 @@ export async function openPack(item, pack) {
   }
 }
 
+/** The keeping rule a pack's meals follow: the one set on the pack, else the item's own. */
+const keepsFor = (item, pack) => (KEEPS.includes(pack.keeps) ? pack.keeps : keepsOf(item));
+
+/** The form field choosing which keeping rule food follows, named "keeps". */
+export function keepsField(chosen) {
+  const option = value => `<option value="${value}"${value === chosen ? " selected" : ""}>${
+    t(`Rations.Keeps${value === "iron" ? "Iron" : "Standard"}`, { days: provisions().spoilage[value].keepsDays })}</option>`;
+  return `<div class="form-group"><label>${t("Rations.PackKeeps")}</label>
+    <select name="keeps">${KEEPS.map(option).join("")}</select></div>`;
+}
+
+/** The keeping rule chosen in a form, standard if none. */
+export const chosenKeeps = data => (KEEPS.includes(data.keeps) ? data.keeps : "standard");
+
 /** What a pack opens into: food or water. Each knows its stack to join and the data for one unit. */
 const CONTENTS = {
   food: {
-    findStack: (actor, name, weight) => actor.items.find(other => other.name === name && !packOf(other)
-      && twoPlaces(other.system.weight) === weight),
-    unitData: (item, pack) => ({ "system.weight": share(item.system.weight, pack.meals), [`flags.${MODULE}.food`]: true }),
+    findStack: (actor, name, unit) => actor.items.find(other => other.name === name && !packOf(other)
+      && twoPlaces(other.system.weight) === unit["system.weight"] && keepsOf(other) === unit[`flags.${MODULE}.keeps`]),
+    unitData: (item, pack) => ({
+      "system.weight": share(item.system.weight, pack.meals),
+      [`flags.${MODULE}.food`]: true,
+      [`flags.${MODULE}.keeps`]: keepsFor(item, pack)
+    }),
     addTo: (stack, count) => ({ [`flags.${MODULE}.batches`]: [...batchesOf(stack), freshBatch(count)], [`flags.${MODULE}.food`]: true }),
     start: count => ({ [`flags.${MODULE}.batches`]: [freshBatch(count)] }),
     message: (actor, count, name) => t("Rations.Opened", { actor: actor.name, n: count, name })
@@ -106,7 +124,7 @@ async function openInto(item, pack) {
   if (!count) return;
   const name = pack.as?.trim() || suggestedName(item.name, pack.kind);
   const unit = contents.unitData(item, pack);
-  const stack = contents.findStack(actor, name, unit["system.weight"]);
+  const stack = contents.findStack(actor, name, unit);
   if (stack && stack.id !== item.id) {
     // Delete the pack first: if the game is open twice as the GM, only one copy's delete succeeds,
     // so the contents are added once
@@ -142,6 +160,7 @@ export async function editPack(item) {
         <select name="kind">${option("food", "Rations.PackFood")}${option("water", "Rations.PackWater")}</select></div>
       <div class="form-group"><label>${t("Rations.PackMeals")}</label>
         <input type="number" name="meals" min="0" step="1" value="${pack.meals ?? provisions().mealsPerDay}"></div>
+      ${keepsField(keepsFor(item, pack))}
       <div class="form-group"><label>${t("Rations.PackAs")}</label>
         <input type="text" name="as" value="${foundry.utils.escapeHTML(pack.as ?? suggestedName(item.name, kind))}"></div>
       <p class="hint">${t("Rations.PackWeight")}</p>`,
@@ -150,7 +169,12 @@ export async function editPack(item) {
   if (!data) return;
   const meals = Math.max(0, Math.floor(Number(data.meals) || 0));
   if (!meals) return item.unsetFlag(MODULE, "pack");
-  await item.setFlag(MODULE, "pack", { meals, kind: data.kind === "water" ? "water" : "food", as: String(data.as ?? "").trim() });
+  await item.setFlag(MODULE, "pack", {
+    meals,
+    kind: data.kind === "water" ? "water" : "food",
+    as: String(data.as ?? "").trim(),
+    keeps: chosenKeeps(data)
+  });
 }
 
 /** Header menu entry on item sheets, for the GM. */

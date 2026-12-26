@@ -195,11 +195,11 @@
     },
     "packSources": {
       "_note": "Locked compendium items that open into meals when a character gets them, by compendium ID",
-      "Compendium.osric-compendium.items.Item.URMW0NcV8ShvRo2d": { "meals": 3, "as": "Rations (Standard)" },
-      "Compendium.osric-compendium.items.Item.gAfKEhQdbl78my2V": { "meals": 3, "as": "Rations (Trail)" }
+      "Compendium.osric-compendium.items.Item.URMW0NcV8ShvRo2d": { "meals": 3, "as": "Rations (Standard)", "keeps": "standard" },
+      "Compendium.osric-compendium.items.Item.gAfKEhQdbl78my2V": { "meals": 3, "as": "Rations (Trail)", "keeps": "iron" }
     },
     "spoilage": {
-      "_note": "A batch keeps keepsDays from when it was packed (or first seen), then rolls each day: dailyChance% to turn tainted, and again to turn spoiled. Tainted food looks fine; spoiled food is plain to see.",
+      "_note": "A batch keeps keepsDays from when it was packed (or first seen), then rolls each day: dailyChance% to turn tainted, and again to turn spoiled. Tainted food looks fine; spoiled food is plain to see. Which rule a ration keeps by is set on the item (Ration pack…: Keeps like); match only sorts food opened before that setting existed, by its name.",
       "standard": {
         "keepsDays": 7,
         "dailyChance": 10

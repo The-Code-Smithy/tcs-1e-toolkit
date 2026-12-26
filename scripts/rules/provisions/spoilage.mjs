@@ -9,13 +9,10 @@ import { quantity, updateItems } from "../../items.mjs";
 import { membersWithActors } from "../../party.mjs";
 import { addLog, log, updateState } from "../../state.mjs";
 import { noticesTaint } from "../sickness/catching.mjs";
-import { batchesOf, mealsIn, provisions, rationUpdate, rationsOf } from "./rations.mjs";
+import { batchesOf, keepsOf, mealsIn, provisions, rationUpdate, rationsOf } from "./rations.mjs";
 
-/** Which keeping rule applies: iron rations keep far longer than standard ones. */
-function keepRule(item) {
-  const { standard, iron } = provisions().spoilage;
-  return new RegExp(iron.match, "i").test(item.name) ? iron : standard;
-}
+/** The keeping rule for a ration: iron rations keep far longer than standard ones. */
+const keepRule = item => provisions().spoilage[keepsOf(item)];
 
 /** Roll today's spoilage for one batch. Returns log lines for any change. */
 function rollBatch(batch, rule, today, describeTurn) {

@@ -16,6 +16,19 @@ export const isRation = item => item.type !== "spell"
 
 export const rationsOf = actor => (actor?.items ?? []).filter(isRation);
 
+/** The keeping rules in config: standard rations go off in days, iron rations last for months. */
+export const KEEPS = ["standard", "iron"];
+
+/**
+ * Which keeping rule a ration follows. The GM sets it on the pack, and the meals carry it; food
+ * opened before that setting existed is sorted by its name.
+ */
+export function keepsOf(item) {
+  const keeps = item.getFlag(MODULE, "keeps") ?? item.getFlag(MODULE, "pack")?.keeps;
+  if (KEEPS.includes(keeps)) return keeps;
+  return new RegExp(provisions().spoilage.iron.match, "i").test(item.name) ? "iron" : "standard";
+}
+
 /** A new batch of meals, packed now. */
 export const freshBatch = (n, now = game.time.worldTime) => ({ t: now, n, state: "fresh", checked: dayOf(now) });
 
