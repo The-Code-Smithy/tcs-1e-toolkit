@@ -161,8 +161,11 @@
       "PackWeight": "Give this item the weight and cost of the whole pack: for food, the food (a day of standard rations is 2 lb); for water, the empty skins (3 skins are 3 lb). The toolkit adds the water's weight. Each meal or skin gets its share.",
       "PackSave": "Save",
       "PackKeeps": "Keeps like",
-      "KeepsStandard": "Standard rations ({days} days)",
-      "KeepsIron": "Iron rations ({days} days)",
+      "Keeps": {
+        "standard": "Standard rations ({days} days)",
+        "iron": "Iron rations ({days} days)",
+        "foraged": "Foraged food ({days} days)"
+      },
       "Opened": "{actor}: opened into {n} meals of {name}.",
       "Days": "days of food for the party",
       "Carried": "{n} meals carried",
@@ -376,7 +379,13 @@
         "foodHint": "For each climate, terrain and season: the % chance a character foraging finds a day's food, then the % chance it's inedible. Leave a box blank if you haven't set it.",
         "shelterHint": "For each terrain and season: the % chance to find shelter. Leave a box blank if you haven't set it.",
         "firewoodHint": "For each terrain and season: the % chance to find firewood, then a modifier added for the climate. Leave a box blank if you haven't set it.",
-        "Modifier": "Climate modifier (added to the chance)"
+        "Modifier": "Climate modifier (added to the chance)",
+        "FoodMore": "Foraging proficiency and keeping",
+        "ProficientMeals": "Meals found with foraging proficiency",
+        "ProficientBad": "Inedible chance with foraging proficiency (added, e.g. a minus number)",
+        "KeepsDays": "Foraged food keeps (days)",
+        "DailyChance": "Then % chance a day to turn",
+        "FoodMoreHint": "Without the proficiency a find is a day's meals. Proficiency is read from a skill or proficiency on the sheet with foraging in its name. Blank: no change with proficiency, and foraged food keeps like standard rations."
       },
       "Search": {
         "water": "Water",
@@ -394,7 +403,18 @@
       "Found": "Found {search}.",
       "NotFound": "No {search} found.",
       "WaterGood": "Found water. Everyone's empty waterskins are filled.",
-      "WaterTainted": "Found water, but it's tainted (only you know). Everyone's empty waterskins are filled with it."
+      "WaterTainted": "Found water, but it's tainted (only you know). Everyone's empty waterskins are filled with it.",
+      "FoodButton": "Forage for food",
+      "FoodTip": "The characters picked above forage. Each gets a roll.",
+      "FoodTitle": "Foraging for food",
+      "Proficient": "foraging proficiency",
+      "InedibleRolled": "Inedible: rolled {roll} ({chance} or less is inedible).",
+      "FoodNone": "Finds nothing to eat.",
+      "FoodGood": "Finds {n} meals of food, put on their sheet as foraged food.",
+      "FoodInedible": "Finds {n} meals, but they're inedible (only you know). Put on their sheet as foraged food, tainted.",
+      "LogNone": "{name} found nothing",
+      "LogFound": "{name} found {n} meals",
+      "LogInedible": "{name} found {n} meals (inedible)"
     },
     "Reaction": {
       "Title": "Encounter Reaction",

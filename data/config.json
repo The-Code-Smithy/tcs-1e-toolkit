@@ -168,6 +168,12 @@
       "halfling"
     ]
   },
+  "foraging": {
+    "proficiency": "forag",
+    "foodName": "Foraged food",
+    "foodImg": "icons/consumables/fruit/berry-bunch-red-green.webp",
+    "_note": "A character has foraging proficiency when a skill or proficiency on their sheet has proficiency in its name. Foraged food lands on their sheet as foodName. The chances are the GM's own, set under Foraging chances."
+  },
   "weather": {
     "climates": ["arctic", "subarctic", "temperate", "subtropical", "tropical"],
     "seasons": ["winter", "spring", "summer", "autumn"]

@@ -6,7 +6,7 @@
  */
 import { MODULE, t } from "../../config.mjs";
 import { PROVISIONS_TYPE, quantity, twoPlaces } from "../../items.mjs";
-import { KEEPS, batchesOf, freshBatch, keepsOf, provisions, rationsOf } from "./rations.mjs";
+import { KEEPS, batchesOf, freshBatch, keepingRule, keepsOf, provisions, rationsOf } from "./rations.mjs";
 import { fullSkins, isWaterskin, skinData } from "./water.mjs";
 
 const share = (value, count) => twoPlaces((Number(value) || 0) / count);
@@ -85,7 +85,7 @@ const keepsFor = (item, pack) => (KEEPS.includes(pack.keeps) ? pack.keeps : keep
 /** The form field choosing which keeping rule food follows, named "keeps". */
 export function keepsField(chosen) {
   const option = value => `<option value="${value}"${value === chosen ? " selected" : ""}>${
-    t(`Rations.Keeps${value === "iron" ? "Iron" : "Standard"}`, { days: provisions().spoilage[value].keepsDays })}</option>`;
+    t(`Rations.Keeps.${value}`, { days: keepingRule(value).keepsDays })}</option>`;
   return `<div class="form-group"><label>${t("Rations.PackKeeps")}</label>
     <select name="keeps">${KEEPS.map(option).join("")}</select></div>`;
 }

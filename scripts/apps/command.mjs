@@ -27,6 +27,7 @@ import { refill } from "../rules/provisions/water.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
 import { encounterTerrain } from "../rules/terrain.mjs";
 import { search, waterSearchesToday } from "../rules/foraging/search.mjs";
+import { forageFood } from "../rules/foraging/food.mjs";
 import { terrainChoices, weatherView } from "./weather-view.mjs";
 import { getState, updateState } from "../state.mjs";
 import { noticesView, settleNotice } from "../notices.mjs";
@@ -57,12 +58,12 @@ function surpriseWhere(state) {
 
 /**
  * Party members picked for a group of buttons (checks, random pick, notes). An empty pick means
- * everyone, except for checks, where nobody is picked until the GM chooses.
+ * everyone, except for checks and foraging, where nobody is picked until the GM chooses.
  */
 function pickedIds(state, group, members) {
   const ids = state.picks[group];
   if (Array.isArray(ids) && ids.length) return ids.filter(id => members.some(m => m.id === id));
-  return group === "checks" ? [] : members.map(m => m.id);
+  return ["checks", "forage"].includes(group) ? [] : members.map(m => m.id);
 }
 
 export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -106,6 +107,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       },
       backToSafety: () => backToSafety(),
       search: (event, target) => search(target.dataset.kind),
+      forageFood: function () { return forageFood(this.#members("forage")); },
       forageChances: () => {
         CommandApp.forageChances ??= new ForageChancesApp();
         return CommandApp.forageChances.render({ force: true });
@@ -160,7 +162,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       state,
       terrains: terrainChoices({ extras: true }),
       weather: weatherView(state),
-      forage: forageView(state),
+      forage: { ...forageView(state), chips: chips("forage", pickedIds(state, "forage", members)) },
       encounterTable: encounterTerrain(state),
       canUndo: !!state.undo,
       // The strip shows those marked away too, greyed out; the panels leave them out

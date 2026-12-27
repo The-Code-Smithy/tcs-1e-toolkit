@@ -116,6 +116,8 @@
           <button type="button" data-action="search" data-kind="firewood" {{disabled (not forage.terrainOk)}}><i class="fa-solid fa-tree"></i> {{localize "TCS1E.Forage.Search.firewood"}}</button>
         </div>
         <p class="tcs1e-hint">{{localize "TCS1E.Forage.WaterToday" n=forage.waterToday}}</p>
+        <div class="tcs1e-chips">{{> chips chips=forage.chips}}</div>
+        <button type="button" data-action="forageFood" {{disabled (not forage.terrainOk)}} data-tooltip="TCS1E.Forage.FoodTip"><i class="fa-solid fa-seedling"></i> {{localize "TCS1E.Forage.FoodButton"}}</button>
         {{#if weather.fromCalendaria.climate}}<p class="tcs1e-row">{{localize "TCS1E.Terrain.ClimateLabel"}} <span>{{localize "TCS1E.Terrain.FromCalendaria" value=weather.climateLabel}}</span></p>
         {{else}}<label class="tcs1e-row">{{localize "TCS1E.Terrain.ClimateLabel"}}
           <select data-field="weather.climate">{{selectOptions weather.climates selected=state.weather.climate}}</select></label>

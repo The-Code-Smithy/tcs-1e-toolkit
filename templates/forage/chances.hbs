@@ -21,6 +21,11 @@
       </tbody>
     </table>
     {{/each}}
+    {{#if extras}}
+    <h4>{{localize "TCS1E.Forage.Chances.FoodMore"}}</h4>
+    {{#each extras}}<div class="form-group"><label>{{label}}</label><input type="number" name="{{name}}" value="{{value}}" step="1" placeholder="—"></div>{{/each}}
+    <p class="hint">{{localize "TCS1E.Forage.Chances.FoodMoreHint"}}</p>
+    {{/if}}
     {{#if modifiers}}
     <h4>{{localize "TCS1E.Forage.Chances.Modifier"}}</h4>
     <table class="tcs1e-chances">

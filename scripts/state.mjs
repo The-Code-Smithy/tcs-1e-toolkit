@@ -18,7 +18,7 @@ function defaults() {
     // Climate and season: picked, or read from Calendaria (rules/terrain.mjs)
     weather: { calendaria: false, climate: "temperate", season: "spring" },
     lights: [],
-    picks: { reaction: null, checks: [], random: [], notes: [] },
+    picks: { reaction: null, checks: [], random: [], notes: [], forage: [] },
     concealed: false,
     searchTakesTurn: true,
     ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",
