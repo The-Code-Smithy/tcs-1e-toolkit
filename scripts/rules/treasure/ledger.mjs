@@ -3,22 +3,23 @@
  * safety ("finds"), and what has been brought home ("banked"). Kept in one hidden world setting;
  * only a GM writes it.
  */
-import { getSetting, setSetting } from "../../config.mjs";
+import { whoIsThere } from "../../ars-party.mjs";
+import { getSetting, setSetting, t } from "../../config.mjs";
+import { serialQueue } from "../../queue.mjs";
 import { addCoins, findWorth } from "./coins.mjs";
 
 export const getLedger = () => foundry.utils.mergeObject({ finds: [], banked: [] }, getSetting("treasure") ?? {}, { inplace: false });
 
-let queue = Promise.resolve();
+const enqueue = serialQueue("treasure ledger update");
 
 /** Change the ledger; calls run one after another so quick clicks don't overwrite each other. */
 export function changeLedger(change) {
-  queue = queue.then(async () => {
+  return enqueue(async () => {
     if (!game.user.isGM) return;
     const ledger = getLedger();
     await change(ledger);
     await setSetting("treasure", ledger);
-  }).catch(err => console.error("TCS 1e Toolkit | treasure ledger update failed", err));
-  return queue;
+  });
 }
 
 /** When something happened: world time (shown as a calendar date and campaign day) and the real date. */
@@ -50,6 +51,15 @@ export const addLoot = loot => changeLedger(ledger => {
   find.coins = addCoins(find.coins, loot.coins);
   find.stones = [...find.stones, ...loot.stones];
   find.gp += findWorth(find) - before;
+});
+
+/**
+ * Something the party sold: the price counts as treasure taken (DMG p. 85), a looted find shared
+ * among the party at the next Back to safety.
+ */
+export const addSale = (item, gp) => addFind({
+  source: t("Treasure.SoldSource", { item: item.name }), sourceId: null, coins: {}, stones: [], gp,
+  present: whoIsThere()
 });
 
 export const updateFind = (id, change) => changeLedger(ledger => {

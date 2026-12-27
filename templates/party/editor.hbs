@@ -39,6 +39,7 @@
           {{#each companions}}
           <span class="tcs1e-companion">
             <img src="{{img}}" alt="" data-action="openSheet" data-id="{{id}}"> {{name}}
+            <a class="tcs1e-familiar{{#if familiarHp}} tcs1e-on{{/if}}" data-action="familiar" data-id="{{id}}" data-tooltip="{{#if familiarHp}}{{localize 'TCS1E.Familiar.IsTip' hp=familiarHp}}{{else}}TCS1E.Familiar.MakeTip{{/if}}"><i class="fa-solid fa-wand-sparkles"></i></a>
             <a data-action="removeCompanion" data-id="{{id}}" data-tooltip="TCS1E.Party.RemoveCompanion"><i class="fa-solid fa-xmark"></i></a>
           </span>
           {{/each}}

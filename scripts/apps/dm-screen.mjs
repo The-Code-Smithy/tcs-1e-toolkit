@@ -25,8 +25,19 @@ function viewTable(ref) {
   return { ref, title: tbl.title, source: tbl.source, columns: tbl.columns, rows, notes: tbl.notes ?? [], text };
 }
 
-/** Players can open the screen too, but not the tabs that would give the GM's side away. */
-const tabsForUser = () => DATA.screen.tabs.filter(tab => game.user.isGM || !tab.gmOnly);
+/** The party's thieves and assassins with their skill chances, and the column headings. */
+function viewThieves(members) {
+  const thieves = members.filter(member => member.thiefSkills);
+  const columns = (thieves[0]?.thiefSkills ?? []).map(({ key }) => ({
+    short: t(`Thieves.Short.${key}`), full: t(`Thieves.Full.${key}`)
+  }));
+  const rows = thieves.map(member => ({
+    name: member.name,
+    classLabel: member.classLabel,
+    cells: member.thiefSkills.map(({ chance }) => (chance === null ? "—" : `${chance}%`))
+  }));
+  return { columns, rows };
+}
 
 export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -55,7 +66,7 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
   #openSpells = new Set();
 
   async _prepareContext() {
-    const available = tabsForUser();
+    const available = DATA.screen.tabs;
     const tabs = available.map(tab => ({ ...tab, active: tab.id === this.tab }));
     const searching = this.filter.trim().length > 0;
     const shownTabs = searching ? available : available.filter(tab => tab.id === this.tab);
@@ -70,6 +81,7 @@ export class DmScreenApp extends HandlebarsApplicationMixin(ApplicationV2) {
       spells: shownTabs.some(tab => tab.id === "spells") ? await viewSpells(canvas.scene, this.#openSpells) : null,
       widgets: Object.fromEntries(widgets.map(w => [w, true])),
       members,
+      thieves: widgets.includes("thieves") ? viewThieves(members) : null,
       moraleRows: table("encounters.moraleModifiers").rows,
       undeadTypes: table("undead.turning").rows.map(r => ({ type: r.type, label: `${r.type}: ${r.example}` }))
     };

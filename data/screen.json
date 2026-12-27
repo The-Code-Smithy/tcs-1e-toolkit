@@ -47,10 +47,16 @@
       "tables": ["exploration.lightSources", "exploration.encumbrance"]
     },
     {
+      "id": "thieves",
+      "label": "Thieves",
+      "icon": "fa-solid fa-mask",
+      "widgets": ["thieves"],
+      "tables": ["thieves.skills", "thieves.backstab"]
+    },
+    {
       "id": "spells",
       "label": "Spells",
-      "icon": "fa-solid fa-wand-sparkles",
-      "gmOnly": true
+      "icon": "fa-solid fa-wand-sparkles"
     }
   ]
 }

@@ -4,7 +4,7 @@
  * gems and jewellery the monster carries (stones appraised quietly, see appraisal.mjs) and who was
  * in the party.
  */
-import { trackerMembers } from "../../ars-party.mjs";
+import { whoIsThere } from "../../ars-party.mjs";
 import { isActiveGM } from "../../gm.mjs";
 import { stonesOf } from "./appraisal.mjs";
 import { coinsOf, findWorth } from "./coins.mjs";
@@ -37,7 +37,7 @@ export async function onAwardsChanged(setting) {
     if (gp < 1 && !stones.length) continue;
     await addFind({
       source: token.name, sourceId, coins, stones, gp,
-      present: trackerMembers().map(actor => ({ id: actor.id, name: actor.name }))
+      present: whoIsThere()
     });
   }
 }

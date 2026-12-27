@@ -2,7 +2,7 @@
   "id": "tcs-1e-toolkit",
   "title": "TCS 1e Toolkit",
   "description": "A GM command dashboard and DM screen for running first edition (OSRIC) games on the ARS system: dungeon turns, light, rest, rations, wandering monsters, reactions, surprise, morale and quick rules lookups.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "authors": [
     {
       "name": "The Code Smithy"
@@ -17,7 +17,10 @@
       {
         "id": "ars",
         "type": "system",
-        "compatibility": {}
+        "compatibility": {
+          "minimum": "2026.12.20",
+          "verified": "2026.12.20"
+        }
       }
     ],
     "recommends": [
@@ -28,6 +31,7 @@
       }
     ]
   },
+  "socket": true,
   "esmodules": [
     "scripts/main.mjs"
   ],

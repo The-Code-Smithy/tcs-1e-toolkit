@@ -50,6 +50,7 @@
 .tcs1e-move { position: absolute; right: 3px; bottom: 3px; background: rgba(10, 30, 45, 0.85); color: var(--tcs-accent); font-size: 0.75em; padding: 0 4px; border-radius: 3px; }
 .tcs1e-member figcaption { font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tcs1e-member small { color: var(--tcs-dim); }
+.tcs1e-temp-hp { color: var(--tcs-gold); }
 .tcs1e-hp { position: relative; height: 16px; background: #3a1a1a; border-radius: 2px; overflow: hidden; }
 .tcs1e-hp span { position: absolute; inset: 0 auto 0 0; background: #2e7d32; }
 .tcs1e-hp em { position: relative; font-size: calc(0.7em + 4px); font-weight: 600; font-style: normal; line-height: 16px; color: #fff; text-shadow: 0 0 2px #000; }
@@ -141,9 +142,10 @@
 .tcs1e-tables { columns: 2 340px; column-gap: 10px; }
 .tcs1e-ref { break-inside: avoid; background: var(--tcs-panel); border: 1px solid var(--tcs-line); border-radius: 4px; margin-bottom: 10px; padding: 0 0 6px; }
 .tcs1e-ref h4 { margin: 0; padding: 4px 8px; background: #23404a; color: #fff; text-align: center; font-style: italic; text-transform: uppercase; font-size: 0.9em; }
-.tcs1e-ref table { width: 100%; margin: 0; border: none; background: none; border-collapse: collapse; font-size: 0.9em; }
-.tcs1e-ref th { background: #0f1218; color: var(--tcs-text); text-align: left; padding: 2px 6px; }
-.tcs1e-ref td { padding: 2px 6px; border-top: 1px solid var(--tcs-line); }
+.tcs1e-ref table, table.tcs1e-thieves { width: 100%; margin: 0; border: none; background: none; border-collapse: collapse; font-size: 0.9em; }
+.tcs1e-ref th, .tcs1e-thieves th { background: #0f1218; color: var(--tcs-text); text-align: left; padding: 2px 6px; }
+.tcs1e-ref td, .tcs1e-thieves td { padding: 2px 6px; border-top: 1px solid var(--tcs-line); }
+.tcs1e-thieves th:not(:first-child) { text-align: right; cursor: help; }
 .tcs1e-ref tr.tone-good td, .tcs1e-ref tr.tone-best td { background: rgba(95, 191, 106, 0.12); color: var(--tcs-text); }
 .tcs1e-ref tr.tone-bad td { background: rgba(217, 83, 79, 0.12); color: var(--tcs-text); }
 .tcs1e-ref tr.tone-worst td { background: rgba(217, 83, 79, 0.3); color: var(--tcs-text); }
@@ -202,10 +204,38 @@
 .tcs1e .tcs1e-party-edit i { font-size: 1.6em; margin: 0; }
 .tcs1e .tcs1e-party-edit:hover { border-color: var(--tcs-gold); color: var(--tcs-gold); }
 .tcs1e-henchman .tcs1e-portrait { border-color: var(--tcs-dim); }
+.tcs1e-member-away { opacity: 0.45; filter: grayscale(1); }
 .tcs1e-pets { position: absolute; left: 3px; bottom: 3px; display: flex; gap: 2px; }
 .tcs1e-pets img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--tcs-good); background: #000; }
 .tcs1e-pets img.tone-warn { border-color: var(--tcs-warn); }
 .tcs1e-pets img.tone-bad { border-color: var(--tcs-bad); }
+/* Carriers: a pack animal is a bigger icon, with a thick ring and badges when its load is a problem */
+.tcs1e-pet { position: relative; display: inline-block; }
+.tcs1e-pets img.tcs1e-carrier { width: 36px; height: 36px; }
+.tcs1e-pets img.tcs1e-carrier.carry-warn { outline: 3px solid var(--tcs-warn); outline-offset: 1px; }
+.tcs1e-pets img.tcs1e-carrier.carry-bad { outline: 3px solid var(--tcs-bad); outline-offset: 1px; }
+.tcs1e-alerts { position: absolute; display: flex; gap: 2px; pointer-events: none; }
+.tcs1e-pet .tcs1e-alerts { top: -8px; right: -10px; }
+.tcs1e-cart .tcs1e-alerts { top: 3px; left: 3px; }
+.tcs1e-alert { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%;
+  font-size: 10px; color: #fff; border: 2px solid #fff; box-shadow: 0 0 3px #000; }
+.tcs1e-cart .tcs1e-alert { width: 24px; height: 24px; font-size: 13px; }
+.tcs1e-alert.alert-warn { background: #d48a12; }
+.tcs1e-alert.alert-bad { background: #c62828; }
+.tcs1e-cart .tcs1e-portrait { border-style: dashed; }
+.tcs1e-pets img.tcs1e-hitched { border-style: dashed; }
+.tcs1e-riding { position: absolute; left: 3px; top: 3px; background: rgba(10, 30, 45, 0.85); color: var(--tcs-gold); font-size: 0.75em; padding: 1px 4px; border-radius: 3px; }
+/* On the carrier's ARS sheet (outside the toolkit's windows, so plain colours) */
+.tcs1e-carrier-limits.carry-good { color: #5fbf6a; }
+.tcs1e-carrier-limits.carry-warn { color: #e6a23c; }
+.tcs1e-carrier-limits.carry-bad { color: #d9534f; }
+.tcs1e-carrier-alerts { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.tcs1e-carrier-alerts span { padding: 2px 8px; border-radius: 3px; color: #fff; font-weight: bold; }
+.tcs1e-carrier-alerts .alert-warn { background: #d48a12; }
+.tcs1e-carrier-alerts .alert-bad { background: #c62828; }
+.tcs1e-load-bar span { background: var(--tcs-good); }
+.tcs1e-load-bar.tone-warn span { background: var(--tcs-warn); }
+.tcs1e-load-bar.tone-bad span { background: var(--tcs-bad); }
 
 /* Party editor */
 .tcs1e-party-editor-body { display: flex; flex-direction: column; height: 100%; }
@@ -227,6 +257,8 @@
 .tcs1e-party-name small { color: var(--tcs-dim); }
 .tcs1e-party-companions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 0 30px; }
 .tcs1e-companion { display: inline-flex; align-items: center; gap: 4px; background: #263042; border-radius: 12px; padding: 1px 8px 1px 2px; font-size: 0.85em; }
+.tcs1e a.tcs1e-familiar { color: var(--tcs-dim); }
+.tcs1e a.tcs1e-familiar.tcs1e-on { color: var(--tcs-gold); }
 .tcs1e-companion img { width: 20px; height: 20px; border: none; border-radius: 50%; object-fit: cover; object-position: top; cursor: pointer; }
 .tcs1e-party-companions input { flex: 0 1 180px; height: 24px; font-size: 0.85em; }
 .tcs1e-party-footer { padding: 8px 10px; border-top: 1px solid var(--tcs-line); display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
@@ -285,3 +317,17 @@
 .tcs1e-banked i { color: var(--tcs-gold); }
 .tcs1e-treasure-footer { padding: 8px 10px; border-top: 1px solid var(--tcs-line); display: flex; align-items: center; gap: 10px; }
 .tcs1e-treasure-footer .tcs1e-hint { flex: 1; margin: 0; }
+
+/* Eating from the character sheet, under ARS's Daily food & water */
+.tcs1e-sheet-meals { display: flex; gap: 6px; margin: 6px 0; }
+.tcs1e-sheet-meals button { flex: 1; }
+
+/* Needs your attention: notices the GM has to act on, at the top of the Command Palette */
+.tcs1e-notices { margin: 6px 8px; padding: 6px 8px; border: 2px solid #c0392b; border-radius: 4px; background: rgba(192, 57, 43, 0.12); }
+.tcs1e-notices h3 { margin: 0 0 4px; font-size: 1em; color: #c0392b; border: none; }
+.tcs1e-notice { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+.tcs1e-notice + .tcs1e-notice { border-top: 1px solid rgba(192, 57, 43, 0.3); }
+.tcs1e-notice-text { flex: 1; font-weight: bold; }
+.tcs1e-notice button { flex: 0 0 auto; width: auto; padding: 0 8px; height: 26px; }
+.tcs1e-notice-dismiss { opacity: 0.6; }
+.tcs1e-notice-choices { display: flex; gap: 6px; flex-wrap: wrap; }

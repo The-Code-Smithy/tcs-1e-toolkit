@@ -9,18 +9,19 @@
  * tell the players it's magic before they've found out.
  *
  * Marks (flag "magicXp"): found (not home yet) → home (waiting to be identified) → paid;
- * or sold / ignored at the GM's word.
+ * or ignored at the GM's word. One sold leaves the keeper's inventory.
  */
-import { trackerIds, trackerMembers } from "../../ars-party.mjs";
+import { trackerIds } from "../../ars-party.mjs";
 import { MODULE, t } from "../../config.mjs";
 import { isActiveGM } from "../../gm.mjs";
-import { addFind } from "./ledger.mjs";
+import { sourceActorOf } from "./claimed.mjs";
+import { quantityOf, takeOff } from "./inventory.mjs";
+import { addSale } from "./ledger.mjs";
 
 const FLAG = "magicXp";
 export const FOUND = "found";
 export const HOME = "home";
 const PAID = "paid";
-const SOLD = "sold";
 const IGNORED = "ignored";
 
 /** OSRIC: a spell scroll is worth 300 gp per spell level, and 10% of that in XP. */
@@ -100,14 +101,11 @@ export const homeOutcome = entries => entries.filter(e => e.state === FOUND)
 
 /**
  * Sold for gold: the price becomes a looted find, shared like coins among the party at the next
- * Back to safety, and the item no longer pays its keeper.
+ * Back to safety, and the item leaves its keeper's inventory.
  */
 export async function sell(item, gp) {
-  await addFind({
-    source: t("MagicXp.SoldSource", { item: item.name }), sourceId: null, coins: {}, stones: [], gp,
-    present: trackerMembers().map(actor => ({ id: actor.id, name: actor.name }))
-  });
-  await mark(item, SOLD);
+  await addSale(item, gp);
+  await takeOff(item, quantityOf(item));
 }
 
 /** Not party treasure after all (a gift, a GM's slip): it no longer waits. */
@@ -132,11 +130,15 @@ export async function count(item, { home }) {
   return 0;
 }
 
-/** createItem: a magic item arriving on a party member is marked found, unless it already carries a mark. */
+/**
+ * createItem: a magic item arriving on a party member is marked found, unless it already carries a
+ * mark. One bought from a merchant was paid for, not found.
+ */
 export function onMagicArrives(item) {
   const actor = item.parent;
   if (!isActiveGM() || actor?.type !== "character" || item.type === "spell") return;
   if (!item.system.attributes?.magic || markOf(item) || !trackerIds().includes(actor.id)) return;
+  if (sourceActorOf(item)?.type === "merchant") return;
   mark(item, FOUND);
 }
 

@@ -6,6 +6,7 @@ import { dayOf } from "../../clock.mjs";
 import { MODULE } from "../../config.mjs";
 import { DATA } from "../../data.mjs";
 import { quantity } from "../../items.mjs";
+import { carrierOf } from "../carriers/carrier.mjs";
 
 /** The provisions settings in data/config.json. */
 export const provisions = () => DATA.config.provisions;
@@ -15,6 +16,22 @@ export const isRation = item => item.type !== "spell"
   && (!!item.getFlag(MODULE, "food") || new RegExp(provisions().rationPattern, "i").test(item.name));
 
 export const rationsOf = actor => (actor?.items ?? []).filter(isRation);
+
+/** Characters keep their food in meals, and so do carts and pack animals carrying it for them. */
+export const keepsFood = actor => actor?.type === "character" || !!carrierOf(actor);
+
+/** The keeping rules in config: standard rations go off in days, iron rations last for months. */
+export const KEEPS = ["standard", "iron"];
+
+/**
+ * Which keeping rule a ration follows. The GM sets it on the pack, and the meals carry it; food
+ * opened before that setting existed is sorted by its name.
+ */
+export function keepsOf(item) {
+  const keeps = item.getFlag(MODULE, "keeps") ?? item.getFlag(MODULE, "pack")?.keeps;
+  if (KEEPS.includes(keeps)) return keeps;
+  return new RegExp(provisions().spoilage.iron.match, "i").test(item.name) ? "iron" : "standard";
+}
 
 /** A new batch of meals, packed now. */
 export const freshBatch = (n, now = game.time.worldTime) => ({ t: now, n, state: "fresh", checked: dayOf(now) });
@@ -61,21 +78,27 @@ export const rationUpdate = (item, quantityNow, batches) => ({
 });
 
 /**
- * Take one meal from an actor's rations, oldest batch first, skipping food that is plainly spoiled.
- * @param {Actor} actor
- * @param {Map<string, {item: Item, batches: object[], quantity: number}>} changes  Running changes per item
- * @returns {string|null} The state of the food eaten, or null if there was none
+ * The meal a character would eat next: from the first holder that has food, oldest batch there first,
+ * skipping food that is plainly spoiled.
+ * @param {Actor[]} sources  The actors to eat from, in order
+ * @param {Map<string, {item: Item, batches: object[], quantity: number}>} changes  Running changes per item uuid
+ * @param {(actor: Actor) => Item[]} [foodOf]  The ration stacks an actor holds
+ * @param {{tainted?: boolean}} [options]  tainted: false skips tainted food too (they know it has turned)
+ * @returns {{item: Item, batches: object[], batch: object}|null}
  */
-export function takeMeal(actor, changes) {
-  const candidates = rationsOf(actor).flatMap(item => {
-    const batches = changes.get(item.id)?.batches ?? batchesOf(item);
-    return batches.map(batch => ({ item, batches, batch }));
-  }).filter(c => c.batch.state !== "spoiled" && c.batch.n > 0).sort((a, b) => a.batch.t - b.batch.t);
-  const pick = candidates[0];
-  if (!pick) return null;
-  pick.batch.n -= 1;
-  const change = changes.get(pick.item.id) ?? { item: pick.item, batches: pick.batches, quantity: quantity(pick.item) };
+export function nextMeal(sources, changes, foodOf = rationsOf, { tainted = true } = {}) {
+  const skip = batch => batch.n <= 0 || batch.state === "spoiled" || (!tainted && batch.state === "tainted");
+  const candidates = sources.flatMap((actor, rank) => foodOf(actor).flatMap(item => {
+    const batches = changes.get(item.uuid)?.batches ?? batchesOf(item);
+    return batches.map(batch => ({ item, rank, batches, batch }));
+  })).filter(c => !skip(c.batch)).sort((a, b) => a.rank - b.rank || a.batch.t - b.batch.t);
+  return candidates[0] ?? null;
+}
+
+/** Eat a meal found by nextMeal: one less in its batch, kept in the running changes. */
+export function eatMeal(meal, changes) {
+  meal.batch.n -= 1;
+  const change = changes.get(meal.item.uuid) ?? { item: meal.item, batches: meal.batches, quantity: quantity(meal.item) };
   change.quantity -= 1;
-  changes.set(pick.item.id, change);
-  return pick.batch.state;
+  changes.set(meal.item.uuid, change);
 }
