@@ -15,6 +15,8 @@ function defaults() {
       mode: "dungeon", terrain: "Forest", urbanTime: "auto", tableUuid: "",
       chance: wandering.chance, die: wandering.die, every: wandering.every, auto: true
     },
+    // Climate and season: picked, or read from Calendaria (rules/terrain.mjs)
+    weather: { calendaria: false, climate: "temperate", season: "spring" },
     lights: [],
     picks: { reaction: null, checks: [], random: [], notes: [] },
     concealed: false,

@@ -101,22 +101,15 @@
       "furnishing"
     ],
     "wilderness": "Wilderness Encounters - {terrain}",
-    "terrains": [
-      "Aquatic",
-      "Arctic",
-      "Desert",
-      "Forest",
-      "Graveyard",
-      "Hills",
-      "Jungle",
-      "Lost World",
-      "Marine",
-      "Mountains",
-      "Plains",
-      "Rural",
-      "Tundra",
-      "Wetlands"
-    ],
+    "terrains": ["Desert", "Forest", "Hills", "Mountains", "Plains", "Seacoast", "Swamp"],
+    "terrainExtras": ["Arctic", "Aquatic", "Graveyard", "Lost World", "Rural"],
+    "terrainTables": {
+      "Swamp": "Wetlands",
+      "Seacoast": "Marine",
+      "Forest": { "subtropical": "Jungle", "tropical": "Jungle" },
+      "Plains": { "arctic": "Tundra", "subarctic": "Tundra" },
+      "_source": "The GM's mapping from the terrain list to the OSRIC Compendium's wilderness encounter tables; a terrain not listed uses the table of its own name, and the extras are only for wandering monsters"
+    },
     "urban": {
       "day": "Urban Encounters - Daytime",
       "night": "Urban Encounters - Nighttime"
@@ -174,6 +167,10 @@
       "elf",
       "halfling"
     ]
+  },
+  "weather": {
+    "climates": ["arctic", "subarctic", "temperate", "subtropical", "tropical"],
+    "seasons": ["winter", "spring", "summer", "autumn"]
   },
   "carriers": {
     "_note": "Pack animals and carts. OSRIC (Horse, Cart): a normal draft horse carries 400 lb at normal speed, or up to twice that at half speed. The GM sets each carrier's own numbers.",

@@ -330,6 +330,33 @@
       "Rerolled": "Rerolled.",
       "YardsAfterSurprise": "{n} yd ({was} less {cut} for surprise)"
     },
+    "Terrain": {
+      "Extras": "Other OSRIC tables (wandering monsters only)",
+      "Table": "Rolls on the OSRIC {table} table here.",
+      "UseCalendaria": "Use Calendaria for Weather",
+      "ClimateLabel": "Climate",
+      "SeasonLabel": "Season",
+      "FromCalendaria": "{value} (from Calendaria)",
+      "NoZone": "Calendaria has no climate zone here: pick one.",
+      "NoSeason": "Calendaria has no season for today: pick one.",
+      "Climate": {
+        "arctic": "Arctic",
+        "subarctic": "Subarctic",
+        "temperate": "Temperate",
+        "subtropical": "Subtropical",
+        "tropical": "Tropical"
+      },
+      "Season": {
+        "winter": "Winter",
+        "spring": "Spring",
+        "summer": "Summer",
+        "autumn": "Autumn"
+      }
+    },
+    "Forage": {
+      "Title": "Foraging",
+      "NotHere": "{terrain} isn't on the terrain list: pick the terrain the party is in to search or forage."
+    },
     "Reaction": {
       "Title": "Encounter Reaction",
       "NoSpeaker": "No speaker",

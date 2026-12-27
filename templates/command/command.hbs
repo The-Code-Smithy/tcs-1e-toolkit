@@ -101,6 +101,23 @@
         </div>
       </section>
 
+      {{!-- Foraging --}}
+      <section class="tcs1e-panel">
+        <h3><i class="fa-solid fa-seedling"></i> {{localize "TCS1E.Forage.Title"}}</h3>
+        <label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
+          <select data-field="wandering.terrain">{{selectOptions forage.terrains selected=wandering.terrain blank=forage.blank}}</select></label>
+        {{#unless forage.terrainOk}}<p class="tcs1e-warn">{{localize "TCS1E.Forage.NotHere" terrain=wandering.terrain}}</p>{{/unless}}
+        {{#if weather.calendariaInstalled}}<label class="tcs1e-toggle"><input type="checkbox" data-field="weather.calendaria" {{checked weather.useCalendaria}}> {{localize "TCS1E.Terrain.UseCalendaria"}}</label>{{/if}}
+        {{#if weather.fromCalendaria.climate}}<p class="tcs1e-row">{{localize "TCS1E.Terrain.ClimateLabel"}} <span>{{localize "TCS1E.Terrain.FromCalendaria" value=weather.climateLabel}}</span></p>
+        {{else}}<label class="tcs1e-row">{{localize "TCS1E.Terrain.ClimateLabel"}}
+          <select data-field="weather.climate">{{selectOptions weather.climates selected=state.weather.climate}}</select></label>
+        {{#if weather.calendaria}}<p class="tcs1e-hint">{{localize "TCS1E.Terrain.NoZone"}}</p>{{/if}}{{/if}}
+        {{#if weather.fromCalendaria.season}}<p class="tcs1e-row">{{localize "TCS1E.Terrain.SeasonLabel"}} <span>{{localize "TCS1E.Terrain.FromCalendaria" value=weather.seasonLabel}}</span></p>
+        {{else}}<label class="tcs1e-row">{{localize "TCS1E.Terrain.SeasonLabel"}}
+          <select data-field="weather.season">{{selectOptions weather.seasons selected=state.weather.season}}</select></label>
+        {{#if weather.calendaria}}<p class="tcs1e-hint">{{localize "TCS1E.Terrain.NoSeason"}}</p>{{/if}}{{/if}}
+      </section>
+
       {{!-- Wandering monsters --}}
       <section class="tcs1e-panel">
         <h3><i class="fa-solid fa-dragon"></i> {{localize "TCS1E.Wandering.Title"}}</h3>
@@ -118,6 +135,7 @@
             {{selectOptions terrains selected=wandering.terrain}}
           </select>
         </label>
+        {{#if (ne encounterTable wandering.terrain)}}<p class="tcs1e-hint">{{localize "TCS1E.Terrain.Table" table=encounterTable}}</p>{{/if}}
         {{/if}}
         {{#if wandering.urban}}
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.TimeOfDay"}}

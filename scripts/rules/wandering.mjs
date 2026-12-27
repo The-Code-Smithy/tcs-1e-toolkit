@@ -6,6 +6,7 @@ import { pad2 } from "../format.mjs";
 import { getState, log } from "../state.mjs";
 import { drawDeep, findTable, plain } from "../tables.mjs";
 import { encounterDistance } from "./distance.mjs";
+import { encounterTerrain } from "./terrain.mjs";
 import { party } from "../party.mjs";
 import { surpriseChances, surpriseOutcome, surpriseRange } from "./encounter.mjs";
 
@@ -54,9 +55,10 @@ async function encounterTable(state, rolls, parts) {
       const rollTable = wandering.tableUuid ? await fromUuid(wandering.tableUuid) : null;
       return { rollTable, name: wandering.tableUuid, place: rollTable?.name };
     case "wilderness": {
-      const name = c.wilderness.replace("{terrain}", wandering.terrain);
-      parts.push(`<p>${t("Wandering.WildernessHeading", { terrain: wandering.terrain })}</p>`);
-      return { rollTable: await findTable(name), name, overland: true, place: wandering.terrain };
+      const terrain = encounterTerrain(state);
+      const name = c.wilderness.replace("{terrain}", terrain);
+      parts.push(`<p>${t("Wandering.WildernessHeading", { terrain })}</p>`);
+      return { rollTable: await findTable(name), name, overland: true, place: terrain };
     }
     case "urban": {
       const night = isNight(wandering);
@@ -145,7 +147,7 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   if (chances.notes.length) details.push(`<p>${t("Surprise.Title")}: ${t("Surprise.Now", { party: surpriseRange(chances.party), monsters: surpriseRange(chances.monsters) })} (${chances.notes.join("; ")})</p>`);
 
   // Distance: the table the encounter table points at, else the usual one for the place
-  const distance = await encounterDistance({ outdoors: !!overland, terrain: state.wandering.terrain, surprised, surpriseDie, noisy: chances.on.noisy, linked: refs.distance });
+  const distance = await encounterDistance({ outdoors: !!overland, terrain: encounterTerrain(state), surprised, surpriseDie, noisy: chances.on.noisy, linked: refs.distance });
   if (distance) {
     trace.push(...distance.trace);
     refs.direction.push(...distance.direction);
@@ -176,7 +178,8 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
     </details>
     <button type="button" class="tcs1e-reroll" data-tcs1e-reroll><i class="fa-solid fa-rotate"></i> ${t("Wandering.Reroll")}</button>`;
   const { terrain, urbanTime, tableUuid } = state.wandering;
-  const flags = { [MODULE]: { encounter: { dungeonLevel: state.dungeonLevel, wandering: { mode: wanderingMode(state.wandering), terrain, urbanTime, tableUuid } } } };
+  const wandering = { mode: wanderingMode(state.wandering), terrain, tableTerrain: encounterTerrain(state), urbanTime, tableUuid };
+  const flags = { [MODULE]: { encounter: { dungeonLevel: state.dungeonLevel, wandering } } };
 
   // Only the check and surprise dice go on the message, so Dice So Nice doesn't throw a dozen hidden table rolls
   await postCard({ title: t("Wandering.Encounter"), body, rolls: shownRolls, icon: "fa-solid fa-dragon", flags });

@@ -24,6 +24,8 @@ import { discardSpoiled } from "../rules/provisions/spoilage.mjs";
 import { rationView } from "../rules/provisions/view.mjs";
 import { refill } from "../rules/provisions/water.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
+import { encounterTerrain } from "../rules/terrain.mjs";
+import { terrainChoices, weatherView } from "./weather-view.mjs";
 import { getState, updateState } from "../state.mjs";
 import { noticesView, settleNotice } from "../notices.mjs";
 import { osricAvailable } from "../tables.mjs";
@@ -31,6 +33,12 @@ import { osricAvailable } from "../tables.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const ENCUMBRANCE_TONE = { unencumbered: "good", light: "good", moderate: "warn", heavy: "bad", severe: "bad", max: "bad" };
+
+/** The Foraging panel's terrain: only the terrain list (the extra OSRIC tables have no foraging). */
+function forageView(state) {
+  const terrainOk = DATA.config.compendium.terrains.includes(state.wandering.terrain);
+  return { terrains: terrainChoices(), terrainOk, blank: terrainOk ? undefined : "—" };
+}
 
 /** Indoors or outdoors for the Surprise panel: chosen, or following the Wandering Monsters "Where". */
 function surpriseWhere(state) {
@@ -143,7 +151,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       campaign: campaignView(),
       treasure: treasureView(),
       state,
-      terrains: choices(DATA.config.compendium.terrains),
+      terrains: terrainChoices({ extras: true }),
+      weather: weatherView(state),
+      forage: forageView(state),
+      encounterTable: encounterTerrain(state),
       canUndo: !!state.undo,
       // The strip shows those marked away too, greyed out; the panels leave them out
       strip: strip.members,
@@ -320,7 +331,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       monstersAlert: chances.on.alert,
       partyRoll,
       notes: chances.notes,
-      where: { outdoors: surpriseWhere(state).outdoors, terrain: state.wandering.terrain, noisy: chances.on.noisy }
+      where: { outdoors: surpriseWhere(state).outdoors, terrain: encounterTerrain(state), noisy: chances.on.noisy }
     });
     // A typed roll is used once
     if (partyRoll) await updateState(state => { state.ui.partyRoll = 0; });
