@@ -48,29 +48,30 @@ function passRange(actor, food) {
  * A character has eaten tainted or spoiled food: the GM asks the player for a Constitution check.
  * @param {Actor} actor
  * @param {"tainted"|"spoiled"} food
+ * @param {{water?: boolean}} [options]  water: it was tainted water they drank
  */
-export function askSicknessCheck(actor, food) {
+export function askSicknessCheck(actor, food, { water = false } = {}) {
   const words = { name: actor.name, food: t(`Sickness.Food.${food}`), range: passRange(actor, food) };
   return raiseNotice({
     kind: SICKNESS_CHECK,
     title: t("Sickness.Title", { name: actor.name }),
-    text: t("Sickness.AskCheck", words),
+    text: t(water ? "Sickness.AskCheckWater" : "Sickness.AskCheck", words),
     choices: [
       { value: "passed", label: t("Sickness.PassedButton"), icon: "fa-check" },
       { value: "failed", label: t("Sickness.FailedButton"), icon: "fa-xmark" }
     ],
-    data: { actorId: actor.id, food }
+    data: { actorId: actor.id, food, water }
   });
 }
 
 /** The GM clicked how the player's roll went. */
-async function settleSicknessCheck({ actorId, food }, choice) {
+async function settleSicknessCheck({ actorId, food, water }, choice) {
   const actor = game.actors.get(actorId);
   if (!actor) return;
   const { noMealChance } = sickness();
   const passed = choice === "passed";
   const rolls = [];
-  const lines = [t("Sickness.Ate", { food: t(`Sickness.Food.${food}`) }), t(passed ? "Sickness.PlayerPassed" : "Sickness.PlayerFailed")];
+  const lines = [t(water ? "Sickness.AteWater" : "Sickness.Ate", { food: t(`Sickness.Food.${food}`) }), t(passed ? "Sickness.PlayerPassed" : "Sickness.PlayerFailed")];
   if (passed) {
     lines.push(t("Sickness.Fine"));
     if (food === "spoiled" && CONFIG.Dice.randomUniform() * 100 < noMealChance) lines.push(t("Sickness.NoMeal"));

@@ -1,6 +1,6 @@
 /*
  * Eating: each member eats a meal from the party's stores or their own (oldest food first) and drinks
- * one full waterskin a meal. Before a meal that has turned, they get a secret Wisdom check: if they
+ * one full waterskin a meal (drinking.mjs). Before a meal that has turned, they get a secret Wisdom check: if they
  * notice, that meal and its water wait for the player to decide (the GM gets a notice) and the rest of
  * their meals come from good food.
  */
@@ -13,7 +13,7 @@ import { noticedTaint, smellsOff } from "../sickness/noticing.mjs";
 import { mealsOf } from "./packs.mjs";
 import { batchesOf, eatMeal, nextMeal, provisions, rationUpdate, rationsOf } from "./rations.mjs";
 import { foodSources } from "./sources.mjs";
-import { moveSkins, skinCount } from "./water.mjs";
+import { drinkWater } from "./drinking.mjs";
 
 /**
  * One member's food for some meals, from the party's stores first and their own pack last: how many
@@ -61,8 +61,9 @@ async function saveChanges(changes) {
  * @param {number} [meals]
  * @param {{alone?: boolean, shared?: boolean}} [options]  alone: one character eating on their own, from their
  *   sheet; shared: with the party, so they eat from its stores too
- * @returns {Promise<object[]>} What each member ate and drank: {member, eaten, waiting, from, drunk}; waiting
- *   is 1 when a meal they noticed had turned waits for the player to decide
+ * @returns {Promise<object[]>} What each member ate and drank: {member, eaten, waiting, from, drunk, waterWaiting};
+ *   waiting is 1 when a meal they noticed had turned waits for the player to decide, waterWaiting the same
+ *   for a drink of tainted water
  */
 export async function eat(members, meals = 1, { alone = false, shared = true } = {}) {
   const consume = getSetting("consumeItems");
@@ -79,13 +80,13 @@ export async function eat(members, meals = 1, { alone = false, shared = true } =
     if (food.noticed) noticed.push({ actor, ...food.noticed });
     // The water for a meal waiting on the player's decision waits with it
     const drinks = meals - waiting;
-    const drunk = consume ? await moveSkins(actor, "full", "empty", drinks) : Math.min(drinks, skinCount(actor).full);
-    results.push({ member, eaten: food.eaten, waiting, from: food.from, drunk });
+    const { drunk, waiting: waterWaiting } = await drinkWater(actor, drinks, consume);
+    results.push({ member, eaten: food.eaten, waiting, from: food.from, drunk, waterWaiting });
     const name = member.shortName;
     if (food.eaten) ate.push(name);
     if (food.eaten + waiting < meals) short.push(food.eaten ? `${name} (${food.eaten}/${meals})` : name);
     if (food.tainted) tainted.push({ name, actor, n: food.tainted });
-    if (drunk < drinks) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: drinks - drunk })})`);
+    if (drunk + waterWaiting < drinks) thirsty.push(`${name} (${t("Rations.SkinsShort", { n: drinks - drunk - waterWaiting })})`);
   }
   if (consume) await saveChanges(changes);
   for (const { actor } of tainted) await askSicknessCheck(actor, "tainted");

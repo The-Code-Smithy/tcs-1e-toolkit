@@ -7,7 +7,7 @@
 import { MODULE, t } from "../../config.mjs";
 import { PROVISIONS_TYPE, quantity, twoPlaces } from "../../items.mjs";
 import { KEEPS, batchesOf, freshBatch, keepsOf, provisions, rationsOf } from "./rations.mjs";
-import { isWaterskin, skinData, skinsOf } from "./water.mjs";
+import { fullSkins, isWaterskin, skinData } from "./water.mjs";
 
 const share = (value, count) => twoPlaces((Number(value) || 0) / count);
 
@@ -108,7 +108,7 @@ const CONTENTS = {
     message: (actor, count, name) => t("Rations.Opened", { actor: actor.name, n: count, name })
   },
   water: {
-    findStack: actor => skinsOf(actor, "full").find(other => other.getFlag(MODULE, "skin")),
+    findStack: actor => fullSkins(actor, false).find(other => other.getFlag(MODULE, "skin")),
     unitData: (item, pack) => skinData("full", share(item.system.weight, pack.meals)),
     addTo: () => ({}),
     start: () => ({}),

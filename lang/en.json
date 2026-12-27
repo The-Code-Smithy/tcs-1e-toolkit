@@ -222,7 +222,9 @@
       "MealsSpoiled": "Spoiled",
       "Purified": "Purify Food & Drink: {n} of {name}'s {item} made fresh again.",
       "PurifyNothing": "{item}: nothing tainted or spoiled to purify.",
-      "WaterUpdated": "Waterskins are now kept as full and empty stacks; {n} existing stacks were set up."
+      "WaterUpdated": "Waterskins are now kept as full and empty stacks; {n} existing stacks were set up.",
+      "TaintedWater": "Tainted water",
+      "TaintedWaterTip": "Full waterskins filled with tainted water. Only you can see this. Good water is drunk first; before a drink of this, the character gets a secret Wisdom check to notice."
     },
     "Sickness": {
       "Title": "Food sickness: {name}",
@@ -274,7 +276,14 @@
       "PassedButton": "Passed",
       "FailedButton": "Failed",
       "PlayerPassed": "The player passed the Constitution check.",
-      "PlayerFailed": "The player failed the Constitution check."
+      "PlayerFailed": "The player failed the Constitution check.",
+      "AskCheckWater": "{name} drank tainted water. Ask them to roll a d20 Constitution check for sickness: {range}",
+      "AteWater": "Drank tainted water.",
+      "NoticedWater": "{name} noticed the water in their waterskin doesn't taste right (secret Wisdom check passed). Tell the player, and let them decide.",
+      "DrinksAnyway": "Drinks it anyway",
+      "PoursOut": "Pours it out",
+      "NoticedWaterGone": "They have no tainted water left.",
+      "PouredOut": "{name} poured out {n} skin(s) of tainted water."
     },
     "Wandering": {
       "Title": "Wandering Monsters",
@@ -368,7 +377,24 @@
         "shelterHint": "For each terrain and season: the % chance to find shelter. Leave a box blank if you haven't set it.",
         "firewoodHint": "For each terrain and season: the % chance to find firewood, then a modifier added for the climate. Leave a box blank if you haven't set it.",
         "Modifier": "Climate modifier (added to the chance)"
-      }
+      },
+      "Search": {
+        "water": "Water",
+        "shelter": "Shelter",
+        "firewood": "Firewood"
+      },
+      "SearchTitle": "Search for {search}",
+      "WaterToday": "Water searches today: {n}",
+      "WaterCount": "Water search {n} today.",
+      "Where": "{climate} {terrain}, {season}",
+      "NotSet": "No chance set for {search} in {where}. Set it under Foraging chances (the gear on the Foraging panel).",
+      "WithModifier": "Climate modifier {modifier}.",
+      "Rolled": "Rolled {roll} (needs {chance} or less).",
+      "TaintRolled": "Taint: rolled {roll} ({chance} or less is tainted).",
+      "Found": "Found {search}.",
+      "NotFound": "No {search} found.",
+      "WaterGood": "Found water. Everyone's empty waterskins are filled.",
+      "WaterTainted": "Found water, but it's tainted (only you know). Everyone's empty waterskins are filled with it."
     },
     "Reaction": {
       "Title": "Encounter Reaction",

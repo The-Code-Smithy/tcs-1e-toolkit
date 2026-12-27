@@ -90,6 +90,7 @@
         {{#if rations.dry.length}}<p class="tcs1e-warn">{{localize "TCS1E.Rations.Dry"}}: {{#each rations.dry}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
         {{#if rations.noSkins.length}}<p class="tcs1e-hint">{{localize "TCS1E.Rations.NoSkins"}}: {{#each rations.noSkins}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
         {{#if rations.tainted}}<p class="tcs1e-warn" data-tooltip="TCS1E.Rations.TaintedTip"><i class="fa-solid fa-eye-slash"></i> {{localize "TCS1E.Rations.Tainted"}}: {{rations.tainted}}</p>{{/if}}
+        {{#if rations.taintedWater}}<p class="tcs1e-warn" data-tooltip="TCS1E.Rations.TaintedWaterTip"><i class="fa-solid fa-eye-slash"></i> {{localize "TCS1E.Rations.TaintedWater"}}: {{rations.taintedWater}}</p>{{/if}}
         {{#if rations.spoiled}}<p class="tcs1e-warn"><i class="fa-solid fa-biohazard"></i> {{localize "TCS1E.Rations.Spoiled"}}: {{rations.spoiled}}</p>{{/if}}
         <div class="tcs1e-food-buttons">
           <button type="button" data-action="eat" data-tooltip="TCS1E.Rations.EatTip"><i class="fa-solid fa-drumstick-bite"></i> {{localize "TCS1E.Rations.Eat"}}</button>
@@ -109,6 +110,12 @@
           <select data-field="wandering.terrain">{{selectOptions forage.terrains selected=wandering.terrain blank=forage.blank}}</select></label>
         {{#unless forage.terrainOk}}<p class="tcs1e-warn">{{localize "TCS1E.Forage.NotHere" terrain=wandering.terrain}}</p>{{/unless}}
         {{#if weather.calendariaInstalled}}<label class="tcs1e-toggle"><input type="checkbox" data-field="weather.calendaria" {{checked weather.useCalendaria}}> {{localize "TCS1E.Terrain.UseCalendaria"}}</label>{{/if}}
+        <div class="tcs1e-food-buttons">
+          <button type="button" data-action="search" data-kind="water" {{disabled (not forage.terrainOk)}}><i class="fa-solid fa-droplet"></i> {{localize "TCS1E.Forage.Search.water"}}</button>
+          <button type="button" data-action="search" data-kind="shelter" {{disabled (not forage.terrainOk)}}><i class="fa-solid fa-tent"></i> {{localize "TCS1E.Forage.Search.shelter"}}</button>
+          <button type="button" data-action="search" data-kind="firewood" {{disabled (not forage.terrainOk)}}><i class="fa-solid fa-tree"></i> {{localize "TCS1E.Forage.Search.firewood"}}</button>
+        </div>
+        <p class="tcs1e-hint">{{localize "TCS1E.Forage.WaterToday" n=forage.waterToday}}</p>
         {{#if weather.fromCalendaria.climate}}<p class="tcs1e-row">{{localize "TCS1E.Terrain.ClimateLabel"}} <span>{{localize "TCS1E.Terrain.FromCalendaria" value=weather.climateLabel}}</span></p>
         {{else}}<label class="tcs1e-row">{{localize "TCS1E.Terrain.ClimateLabel"}}
           <select data-field="weather.climate">{{selectOptions weather.climates selected=state.weather.climate}}</select></label>

@@ -26,6 +26,7 @@ import { rationView } from "../rules/provisions/view.mjs";
 import { refill } from "../rules/provisions/water.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
 import { encounterTerrain } from "../rules/terrain.mjs";
+import { search, waterSearchesToday } from "../rules/foraging/search.mjs";
 import { terrainChoices, weatherView } from "./weather-view.mjs";
 import { getState, updateState } from "../state.mjs";
 import { noticesView, settleNotice } from "../notices.mjs";
@@ -38,7 +39,7 @@ const ENCUMBRANCE_TONE = { unencumbered: "good", light: "good", moderate: "warn"
 /** The Foraging panel's terrain: only the terrain list (the extra OSRIC tables have no foraging). */
 function forageView(state) {
   const terrainOk = DATA.config.compendium.terrains.includes(state.wandering.terrain);
-  return { terrains: terrainChoices(), terrainOk, blank: terrainOk ? undefined : "—" };
+  return { terrains: terrainChoices(), terrainOk, blank: terrainOk ? undefined : "—", waterToday: waterSearchesToday(state) };
 }
 
 /** Indoors or outdoors for the Surprise panel: chosen, or following the Wandering Monsters "Where". */
@@ -104,6 +105,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         return CommandApp.treasure.render({ force: true });
       },
       backToSafety: () => backToSafety(),
+      search: (event, target) => search(target.dataset.kind),
       forageChances: () => {
         CommandApp.forageChances ??= new ForageChancesApp();
         return CommandApp.forageChances.render({ force: true });
