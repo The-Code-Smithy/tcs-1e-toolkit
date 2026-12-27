@@ -1,0 +1,35 @@
+/* The GM's foraging chances, kept in a world setting. None ship with the module: a blank one isn't set. */
+import { getSetting } from "../../config.mjs";
+
+/** How each search is looked up: by climate too, with a second chance that what's found is bad, or with a climate modifier. */
+export const SEARCHES = {
+  water: { byClimate: true, bad: true },
+  food: { byClimate: true, bad: true },
+  shelter: {},
+  firewood: { modifier: true }
+};
+
+/** The key a search without climates keeps its table under. */
+export const ANY_CLIMATE = "any";
+
+const percent = value => (value === null || value === undefined || value === "" ? null : Number(value));
+const clamp = value => Math.min(100, Math.max(0, value));
+
+/** Everything the GM has set, by search. */
+export const allChances = () => getSetting("forageChances") ?? {};
+
+/**
+ * The chances for one search here and now.
+ * @param {string} kind  water, food, shelter or firewood
+ * @param {{terrain: string, climate: string, season: string}} where
+ * @returns {{find: number, bad: number, modifier: number}|null}  null when the GM hasn't set it
+ */
+export function chancesFor(kind, { terrain, climate, season }) {
+  const search = SEARCHES[kind];
+  const table = allChances()[kind] ?? {};
+  const cell = table[search.byClimate ? climate : ANY_CLIMATE]?.[terrain]?.[season] ?? {};
+  const base = percent(cell.find);
+  if (base === null) return null;
+  const modifier = search.modifier ? percent(table.modifier?.[climate]) ?? 0 : 0;
+  return { find: clamp(base + modifier), bad: search.bad ? percent(cell.bad) ?? 0 : 0, modifier };
+}

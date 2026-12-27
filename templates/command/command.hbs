@@ -103,7 +103,8 @@
 
       {{!-- Foraging --}}
       <section class="tcs1e-panel">
-        <h3><i class="fa-solid fa-seedling"></i> {{localize "TCS1E.Forage.Title"}}</h3>
+        <h3><i class="fa-solid fa-seedling"></i> {{localize "TCS1E.Forage.Title"}}
+          <a class="tcs1e-panel-gear" data-action="forageChances" data-tooltip="TCS1E.Forage.Chances.Title"><i class="fa-solid fa-gear"></i></a></h3>
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
           <select data-field="wandering.terrain">{{selectOptions forage.terrains selected=wandering.terrain blank=forage.blank}}</select></label>
         {{#unless forage.terrainOk}}<p class="tcs1e-warn">{{localize "TCS1E.Forage.NotHere" terrain=wandering.terrain}}</p>{{/unless}}

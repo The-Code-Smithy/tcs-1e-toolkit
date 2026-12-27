@@ -355,7 +355,20 @@
     },
     "Forage": {
       "Title": "Foraging",
-      "NotHere": "{terrain} isn't on the terrain list: pick the terrain the party is in to search or forage."
+      "NotHere": "{terrain} isn't on the terrain list: pick the terrain the party is in to search or forage.",
+      "Chances": {
+        "Title": "Foraging chances",
+        "Save": "Save",
+        "water": "Water",
+        "food": "Food",
+        "shelter": "Shelter",
+        "firewood": "Firewood",
+        "waterHint": "For each climate, terrain and season: the % chance to find water, then the % chance it's tainted. Leave a box blank if you haven't set it.",
+        "foodHint": "For each climate, terrain and season: the % chance a character foraging finds a day's food, then the % chance it's inedible. Leave a box blank if you haven't set it.",
+        "shelterHint": "For each terrain and season: the % chance to find shelter. Leave a box blank if you haven't set it.",
+        "firewoodHint": "For each terrain and season: the % chance to find firewood, then a modifier added for the climate. Leave a box blank if you haven't set it.",
+        "Modifier": "Climate modifier (added to the chance)"
+      }
     },
     "Reaction": {
       "Title": "Encounter Reaction",

@@ -11,6 +11,7 @@ import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
+import { ForageChancesApp } from "./forage-chances.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
 import { carriersWith, leaveParty } from "../rules/carriers/carrier.mjs";
 import { encumbranceRows, mounted, stripView, withLoad } from "../rules/carriers/view.mjs";
@@ -103,6 +104,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         return CommandApp.treasure.render({ force: true });
       },
       backToSafety: () => backToSafety(),
+      forageChances: () => {
+        CommandApp.forageChances ??= new ForageChancesApp();
+        return CommandApp.forageChances.render({ force: true });
+      },
       clearLog: () => updateState(state => { state.log = []; }),
       toggleLog: () => setSetting("logOpen", !getSetting("logOpen")),
       openScreen: () => game.modules.get(MODULE).api.openScreen(),
