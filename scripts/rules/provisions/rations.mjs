@@ -23,7 +23,7 @@ export const keepsFood = actor => actor?.type === "character" || !!carrierOf(act
 
 /**
  * The keeping rules: standard rations go off in days, iron rations last for months (both in config);
- * foraged food keeps as the GM set under Foraging chances.
+ * foraged food keeps as the GM set under Hunting, foraging and searching settings.
  */
 export const KEEPS = ["standard", "iron", "foraged"];
 

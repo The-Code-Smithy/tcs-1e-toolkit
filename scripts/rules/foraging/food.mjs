@@ -14,7 +14,7 @@ import { percentRoll } from "./search.mjs";
 
 const foraging = () => DATA.config.foraging;
 
-/** Foraged food on the sheet: its own stack, keeping and weighing as the GM set under Foraging chances. */
+/** Foraged food on the sheet: its own stack, keeping and weighing as the GM set under Hunting, foraging and searching settings. */
 const FORAGED = weight => ({ found: "foraged", name: foraging().foodName, img: foraging().foodImg, keeps: "foraged", weight });
 
 /** A skill or proficiency on the sheet with foraging in its name. */

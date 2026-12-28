@@ -370,7 +370,7 @@
       "Title": "Hunting, Foraging and Searching",
       "NotHere": "{terrain} isn't on the terrain list: pick the terrain the party is in to search or forage.",
       "Chances": {
-        "Title": "Foraging chances",
+        "Title": "Hunting, foraging and searching settings",
         "Save": "Save",
         "water": "Water",
         "food": "Foraging",
@@ -404,7 +404,7 @@
         "TimingHint": "Resolve moves the clock once, by the longest task made. Anyone over the daily limit is skipped, and the card says so. Blank: no time, no limit."
       },
       "Where": "{climate} {terrain}, {season}",
-      "NotSet": "No chance set for {search} in {where}. Set it under Foraging chances (the gear on the Foraging panel).",
+      "NotSet": "No chance set for {search} in {where}. Set it under Hunting, foraging and searching settings (the gear on the Hunting, Foraging and Searching panel).",
       "WithModifier": "Climate modifier {modifier}.",
       "Rolled": "Rolled {roll} (needs {chance} or less).",
       "TaintRolled": "Taint: rolled {roll} ({chance} or less is tainted).",
@@ -432,7 +432,7 @@
       "ResolveTip": "Everyone with a task makes it now, each with their own roll. One card for all of it, and the clock moves by the longest task.",
       "ResolveTitle": "Camp tasks",
       "NoTasks": "Give someone a task first.",
-      "NotSetShort": "No chance set here yet (Foraging chances, the gear on the Foraging panel).",
+      "NotSetShort": "No chance set here yet (Hunting, foraging and searching settings, the gear on the Hunting, Foraging and Searching panel).",
       "OverLimit": "<strong>{name}</strong> has already done {task} {n} time(s) today: skipped.",
       "OverLimitParty": "The party has already done {task} {n} time(s) today: skipped.",
       "Yes": "Found it.",
@@ -440,8 +440,8 @@
       "WaterNone": "No water found.",
       "NoKill": "No kill.",
       "Kill": "A kill: {size} game, {dice} meals → {n}.",
-      "BadDice": "A kill: {size} game, but its meals dice ({dice}) can't be rolled. Fix them under Foraging chances.",
-      "SizesNotSet": "No sizes of game set yet (Foraging chances, Hunting tab), so nobody hunted.",
+      "BadDice": "A kill: {size} game, but its meals dice ({dice}) can't be rolled. Fix them under Hunting, foraging and searching settings.",
+      "SizesNotSet": "No sizes of game set yet (Hunting, foraging and searching settings, Hunting tab), so nobody hunted.",
       "MeatTotal": "{n} meals of meat in all, shared out:",
       "MeatShare": "{name} {n}",
       "TimePasses": "Time passes: {n} turn(s), the longest task."
