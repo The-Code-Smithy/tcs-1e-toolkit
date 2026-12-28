@@ -33,7 +33,8 @@
       "Dismissed": "dismissed"
     },
     "Command": {
-      "Title": "1e Command"
+      "Title": "1e Command",
+      "ResetSections": "Reset section order"
     },
     "Screen": {
       "Title": "DM Screen",

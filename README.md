@@ -11,7 +11,7 @@ is recommended: wandering monster rolls draw from its roll tables.
 
 ## Command dashboard (GM)
 
-Open it from the token controls (rook icon) or with **Shift+C**.
+Open it from the token controls (rook icon) or with **Shift+C**. Drag a panel by its title bar to put the panels in your own order; it's kept with your user, and *Reset section order* in the window's menu puts them back.
 
 | Panel | What it does |
 |---|---|

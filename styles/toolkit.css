@@ -342,3 +342,6 @@
 .tcs1e-chances td { padding: 2px 4px; white-space: nowrap; }
 .tcs1e-chances input[type="number"] { width: 3.4em; text-align: center; }
 .tcs1e-panel h3 .tcs1e-panel-gear { float: right; opacity: 0.7; }
+/* Sections are dragged into the GM's own order by their title bars (apps/section-order.mjs) */
+.tcs1e-panel[data-section] > h3 { cursor: grab; }
+.tcs1e-panel.tcs1e-dragging { opacity: 0.4; outline: 2px dashed var(--tcs-gold); }

@@ -10,6 +10,7 @@ import { chooseCampaignStart } from "./campaign-start.mjs";
 import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
+import { applyOrder, resetOrder, sortableSections } from "./section-order.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { ForageChancesApp } from "./forage-chances.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
@@ -76,7 +77,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE}-command`,
     classes: ["tcs1e", "tcs1e-command"],
-    window: { title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook", resizable: true },
+    window: {
+      title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook", resizable: true,
+      controls: [{ action: "resetSections", icon: "fa-solid fa-arrow-rotate-left", label: "TCS1E.Command.ResetSections" }]
+    },
     position: { width: 1120, height: 860 },
     actions: {
       advance: CommandApp.#onAdvance,
@@ -128,6 +132,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       },
       noticeChoice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, target.dataset.choice),
       dismissNotice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, null),
+      resetSections: async function () { await resetOrder(); return this.render(); },
       surpriseAuto: (event, target) => updateState(state => { state.ui[target.dataset.key] = "auto"; })
     }
   };
@@ -257,6 +262,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       after: () => CommandApp.partyEditor?.rendered && CommandApp.partyEditor.render()
     });
     memberMenu(strip);
+    // The sections in the GM's own order, dragged by their title bars
+    const grid = this.element.querySelector(".tcs1e-grid");
+    applyOrder(grid);
+    sortableSections(grid);
   }
 
   #onField(event) {

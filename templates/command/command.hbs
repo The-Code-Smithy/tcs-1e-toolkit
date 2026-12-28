@@ -75,7 +75,7 @@
     <div class="tcs1e-grid tcs1e-scroll">
 
       {{!-- Rest & rations --}}
-      <section class="tcs1e-panel">
+      <section data-section="rest" class="tcs1e-panel">
         <h3><i class="fa-solid fa-campground"></i> {{localize "TCS1E.Rest.Title"}}</h3>
         <div class="tcs1e-pips">{{#each rest.pips}}<span class="{{#if on}}on{{/if}} {{#if over}}over{{/if}}"></span>{{/each}}</div>
         <p class="{{#if rest.overdue}}tcs1e-warn{{/if}}">{{localize "TCS1E.Rest.Since" n=rest.since}}</p>
@@ -103,7 +103,7 @@
       </section>
 
       {{!-- Foraging --}}
-      <section class="tcs1e-panel">
+      <section data-section="forage" class="tcs1e-panel">
         <h3><i class="fa-solid fa-seedling"></i> {{localize "TCS1E.Forage.Title"}}
           <a class="tcs1e-panel-gear" data-action="forageChances" data-tooltip="TCS1E.Forage.Chances.Title"><i class="fa-solid fa-gear"></i></a></h3>
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
@@ -128,7 +128,7 @@
       </section>
 
       {{!-- Wandering monsters --}}
-      <section class="tcs1e-panel">
+      <section data-section="wandering" class="tcs1e-panel">
         <h3><i class="fa-solid fa-dragon"></i> {{localize "TCS1E.Wandering.Title"}}</h3>
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.Where"}}
           <select data-field="wandering.mode">
@@ -179,7 +179,7 @@
       </section>
 
       {{!-- Encounter reaction --}}
-      <section class="tcs1e-panel">
+      <section data-section="reaction" class="tcs1e-panel">
         <h3><i class="fa-solid fa-masks-theater"></i> {{localize "TCS1E.Reaction.Title"}}</h3>
         <div class="tcs1e-chips">{{> chips chips=reaction.chips}}</div>
         <p>{{#if reaction.speaker}}{{localize "TCS1E.Reaction.Speaker" name=reaction.speaker.shortName cha=reaction.speaker.abilities.cha}} <strong>{{reaction.speaker.cha.reaction}}%</strong>{{/if}}</p>
@@ -188,7 +188,7 @@
       </section>
 
       {{!-- Surprise --}}
-      <section class="tcs1e-panel">
+      <section data-section="surprise" class="tcs1e-panel">
         <h3><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h3>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" min="0" max="6" data-field="ui.partySurprised" value="{{state.ui.partySurprised}}"></label>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" min="0" max="6" data-field="ui.monstersSurprised" value="{{state.ui.monstersSurprised}}"></label>
@@ -214,7 +214,7 @@
       </section>
 
       {{!-- Movement --}}
-      <section class="tcs1e-panel">
+      <section data-section="movement" class="tcs1e-panel">
         <h3><i class="fa-solid fa-person-walking"></i> {{localize "TCS1E.Movement.Title"}}</h3>
         <div class="tcs1e-big"><strong>{{movement.party}}</strong><span>{{localize "TCS1E.Movement.PerTurn"}}{{#if movement.slowest}}<small>{{localize "TCS1E.Movement.Slowest" name=movement.slowest.shortName}}</small>{{/if}}</span></div>
         <table class="tcs1e-table">
@@ -233,7 +233,7 @@
       </section>
 
       {{!-- Lights --}}
-      <section class="tcs1e-panel tcs1e-tall">
+      <section data-section="lights" class="tcs1e-panel tcs1e-tall">
         <h3><i class="fa-solid fa-fire"></i> {{localize "TCS1E.Lights.Title"}}</h3>
         <div class="tcs1e-big"><strong>{{lights.litCount}}</strong><span>{{localize "TCS1E.Lights.Burning"}}{{#if lights.firstOut}}<small>{{localize "TCS1E.Lights.FirstOut" name=lights.firstOut.name label=lights.firstOut.label n=lights.firstOut.turns}}</small>{{/if}}</span></div>
         {{#each lights.members}}
@@ -266,7 +266,7 @@
       </section>
 
       {{!-- Checks --}}
-      <section class="tcs1e-panel">
+      <section data-section="checks" class="tcs1e-panel">
         <h3><i class="fa-solid fa-list-check"></i> {{localize "TCS1E.Checks.Title"}}</h3>
         <div class="tcs1e-chips">{{> chips chips=checks.chips}}</div>
         <div class="tcs1e-row tcs1e-inline">
@@ -286,7 +286,7 @@
       </section>
 
       {{!-- Encumbrance --}}
-      <section class="tcs1e-panel">
+      <section data-section="encumbrance" class="tcs1e-panel">
         <h3><i class="fa-solid fa-weight-hanging"></i> {{localize "TCS1E.Encumbrance.Title"}}</h3>
         <table class="tcs1e-table">
           <colgroup><col style="width:28%"><col style="width:18%"><col style="width:34%"><col style="width:20%"></colgroup>
@@ -305,7 +305,7 @@
       </section>
 
       {{!-- Treasure --}}
-      <section class="tcs1e-panel">
+      <section data-section="treasure" class="tcs1e-panel">
         <h3><i class="fa-solid fa-coins"></i> {{localize "TCS1E.Treasure.Title"}}</h3>
         <div class="tcs1e-stat-row">
           <div><strong>{{treasure.lootedGp}}</strong><small>{{localize "TCS1E.Treasure.LootedGp"}}</small></div>
@@ -320,7 +320,7 @@
       </section>
 
       {{!-- Random PC --}}
-      <section class="tcs1e-panel">
+      <section data-section="random" class="tcs1e-panel">
         <h3><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Random.Title"}}</h3>
         <div class="tcs1e-chips">{{> chips chips=random.chips}}</div>
         {{#if random.picked}}
@@ -330,7 +330,7 @@
       </section>
 
       {{!-- Special notes --}}
-      <section class="tcs1e-panel tcs1e-wide">
+      <section data-section="notes" class="tcs1e-panel tcs1e-wide">
         <h3><i class="fa-solid fa-scroll"></i> {{localize "TCS1E.Notes.Title"}}</h3>
         <div class="tcs1e-chips">{{> chips chips=notes.chips}}</div>
         {{#each notes.members}}
