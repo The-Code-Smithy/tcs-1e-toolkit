@@ -56,7 +56,8 @@ export class ForageChancesApp extends HandlebarsApplicationMixin(ApplicationV2) 
             { label: t("Forage.Chances.ProficientMeals"), ...input("food.proficient.meals", table.proficient?.meals) },
             { label: t("Forage.Chances.ProficientBad"), ...input("food.proficient.badModifier", table.proficient?.badModifier) },
             { label: t("Forage.Chances.KeepsDays"), ...input("food.keeping.keepsDays", table.keeping?.keepsDays) },
-            { label: t("Forage.Chances.DailyChance"), ...input("food.keeping.dailyChance", table.keeping?.dailyChance) }
+            { label: t("Forage.Chances.DailyChance"), ...input("food.keeping.dailyChance", table.keeping?.dailyChance) },
+            { label: t("Forage.Chances.FoodWeight"), ...input("food.weight", table.weight), step: "any" }
           ]
         } : kind === "hunt" ? {
           title: t("Forage.Chances.Meat"),

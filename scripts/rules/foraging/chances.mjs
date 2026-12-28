@@ -24,6 +24,8 @@ export const GAME_SIZES = ["small", "medium", "large"];
 export const ANY_CLIMATE = "any";
 
 const numberOrNull = value => (value === null || value === undefined || value === "" ? null : Number(value));
+/** A weight the GM entered, in lbs (blank: nothing). */
+const weightOf = value => Math.max(0, numberOrNull(value) ?? 0);
 const clamp = value => Math.min(100, Math.max(0, value));
 
 /** Everything the GM has set, by search. */
@@ -68,13 +70,13 @@ export function huntRules() {
   const sizes = GAME_SIZES
     .map(size => ({ size, chance: numberOrNull(hunt.size?.[size]?.chance), meals: String(hunt.size?.[size]?.meals ?? "").trim() }))
     .filter(entry => entry.chance !== null && entry.chance > 0 && entry.meals);
-  return { sizes, meatWeight: Math.max(0, numberOrNull(hunt.meat?.weight) ?? 0) };
+  return { sizes, meatWeight: weightOf(hunt.meat?.weight) };
 }
 
 /**
- * The GM's other food foraging numbers: what foraging proficiency changes, and how long foraged food
- * keeps (blank: like standard rations).
- * @returns {{proficientMeals: number|null, proficientBad: number, keeping: {keepsDays: number, dailyChance: number}}}
+ * The GM's other food foraging numbers: what foraging proficiency changes, how long foraged food
+ * keeps (blank: like standard rations) and what a meal of it weighs (blank: nothing).
+ * @returns {{proficientMeals: number|null, proficientBad: number, keeping: {keepsDays: number, dailyChance: number}, weight: number}}
  */
 export function foodRules() {
   const food = allChances().food ?? {};
@@ -85,6 +87,7 @@ export function foodRules() {
     keeping: {
       keepsDays: numberOrNull(food.keeping?.keepsDays) ?? standard.keepsDays,
       dailyChance: numberOrNull(food.keeping?.dailyChance) ?? standard.dailyChance
-    }
+    },
+    weight: weightOf(food.weight)
   };
 }

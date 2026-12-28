@@ -14,8 +14,8 @@ import { percentRoll } from "./search.mjs";
 
 const foraging = () => DATA.config.foraging;
 
-/** Foraged food on the sheet: its own stack, keeping as the GM set under Foraging chances. */
-const FORAGED = () => ({ found: "foraged", name: foraging().foodName, img: foraging().foodImg, keeps: "foraged", weight: 0 });
+/** Foraged food on the sheet: its own stack, keeping and weighing as the GM set under Foraging chances. */
+const FORAGED = weight => ({ found: "foraged", name: foraging().foodName, img: foraging().foodImg, keeps: "foraged", weight });
 
 /** A skill or proficiency on the sheet with foraging in its name. */
 const canForage = actor => (actor?.items ?? []).some(item => ["skill", "proficiency"].includes(item.type)
@@ -30,7 +30,7 @@ async function forageOne(member, actor, chances, rules) {
   const meals = proficient && rules.proficientMeals !== null ? rules.proficientMeals : provisions().mealsPerDay;
   const badChance = clampPercent(chances.bad + (proficient ? rules.proficientBad : 0));
   const bad = await percentRoll(badChance, "Forage.InedibleRolled");
-  await addFoundFood(actor, FORAGED(), meals, bad.passed);
+  await addFoundFood(actor, FORAGED(rules.weight), meals, bad.passed);
   const result = t(bad.passed ? "Forage.FoodInedible" : "Forage.FoodGood", { n: meals });
   return { lines: [`${name}: ${find.line} ${bad.line} ${result}`], rolls: [find.die, bad.die], found: true };
 }
