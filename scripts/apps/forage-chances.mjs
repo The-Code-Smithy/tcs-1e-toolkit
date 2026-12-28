@@ -13,7 +13,7 @@ export class ForageChancesApp extends HandlebarsApplicationMixin(ApplicationV2) 
     window: { title: "TCS1E.Forage.Chances.Title", icon: "fa-solid fa-seedling", resizable: true },
     position: { width: 720, height: 680 },
     form: { handler: ForageChancesApp.#onSave, closeOnSubmit: true },
-    actions: { tab: ForageChancesApp.#onTab }
+    actions: { chancesTab: ForageChancesApp.#onTab }
   };
 
   static PARTS = {
