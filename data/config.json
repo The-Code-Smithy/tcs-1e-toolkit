@@ -83,23 +83,6 @@
     "wandering": "Monster Level {monster} (Dungeon Level {dungeon})",
     "wanderingDeepest": 16,
     "direction": "Encounter Direction - Indoors/Dungeon",
-    "dressing": {
-      "air": "Dungeon Dressing - Air Currents",
-      "odour": "Dungeon Dressing - Odours",
-      "noise": "Dungeon Dressing - Noises",
-      "general": "Dungeon Dressing - General",
-      "furnishing": "Dungeon Dressing - Furnishings",
-      "container": "Dungeon Dressing - Container Contents",
-      "personal": "Dungeon Dressing - Personal and Miscellaneous",
-      "religious": "Dungeon Dressing - Religious"
-    },
-    "fullRoom": [
-      "air",
-      "odour",
-      "noise",
-      "general",
-      "furnishing"
-    ],
     "wilderness": "Wilderness Encounters - {terrain}",
     "terrains": ["Desert", "Forest", "Hills", "Mountains", "Plains", "Seacoast", "Swamp"],
     "terrainExtras": ["Arctic", "Aquatic", "Graveyard", "Lost World", "Rural"],

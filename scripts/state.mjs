@@ -26,7 +26,6 @@ function defaults() {
     ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",
       light: "auto", scout: "auto", scoutDoor: false, noisy: false, rangerLead: false, stealthy: 0 },
     notes: "",
-    dressing: [],
     randomPc: null,
     log: [],
     // Things the GM has to act on (notices.mjs)

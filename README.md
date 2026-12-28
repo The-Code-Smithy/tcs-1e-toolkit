@@ -7,7 +7,7 @@ dashboard for dungeon book-keeping and a DM screen of rules tables.
 Requires Foundry 14 and **ARS 2026.12.20 or later**. That ARS release rewrote its Party Tracker, and
 the toolkit (from 0.2.0) works with the new one only. On an older ARS, use a 0.1.x release of the
 toolkit, or update ARS. The [OSRIC Compendium](https://github.com/69bossmustang/osric-compendium)
-is recommended: wandering monster and dungeon dressing rolls draw from its roll tables.
+is recommended: wandering monster rolls draw from its roll tables.
 
 ## Command dashboard (GM)
 
@@ -36,7 +36,6 @@ Open it from the token controls (rook icon) or with **Shift+C**.
 | Unidentified items | ARS hides an unidentified item's name but not its picture. The toolkit shows a plain picture for its kind (ring, potion, scroll) until you mark it identified, then puts its own back. A Long Sword +2 looks like any other long sword. The picture goes by the name the players see, so it never says more than that. It covers loot from anywhere, and items already in the world are set the next time the GM loads it. The GM sees the plain picture too; pick another on the item and it is left alone. The pictures are in `data/plain-icons.json`. |
 | Fallen PCs | ARS never lets the others loot a character. **Leave their belongings here**, in the GM's header menu on a character sheet, moves everything the PC carries (gear, containers with what's in them, coins, gems) into an ARS loot pile named for them, with its token where theirs lies, and the party loots it the usual ARS way. Spells, class, skills and ARS's No-Drop items (Brawl, a spell's Produced Flame) stay on the sheet. Magic items go back to unidentified, so the others see only a plain name (a "Ring", a "Vial of Liquid") until they find out by trying it on, using it in a fight or tasting it. Gems keep their GM-only value. Nothing is added to the treasure ledger, since that treasure was counted once already. |
 | Random PC | Picks one of the party on the strip (or only the ones you tick). Nobody outside the party is ever picked. |
-| Dungeon Dressing | Air, smell, sound and more from the OSRIC tables. |
 | Special Notes | Race and class abilities for each character, plus GM notes. |
 | Log | Everything that happened, with game times. The arrows fold it away to a thin strip. |
 

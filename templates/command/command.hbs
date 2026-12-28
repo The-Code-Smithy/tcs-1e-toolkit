@@ -329,22 +329,6 @@
         <button type="button" class="tcs1e-primary" data-action="randomPc"><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Random.Pick"}}</button>
       </section>
 
-      {{!-- Dungeon dressing --}}
-      <section class="tcs1e-panel">
-        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "TCS1E.Dressing.Title"}}</h3>
-        {{#if dressing.osric}}
-        <div class="tcs1e-pills">
-          {{#each dressing.keys}}<button type="button" data-action="dress" data-key="{{key}}">{{label}}</button>{{/each}}
-          <button type="button" class="tcs1e-primary" data-action="fullRoom"><i class="fa-solid fa-dice"></i> {{localize "TCS1E.Dressing.FullRoom"}}</button>
-        </div>
-        <ul class="tcs1e-dressing">
-          {{#each dressing.current}}<li><b>{{label}}</b> {{text}}</li>{{/each}}
-        </ul>
-        {{else}}
-        <p class="tcs1e-warn">{{localize "TCS1E.Wandering.NeedOsric"}}</p>
-        {{/if}}
-      </section>
-
       {{!-- Special notes --}}
       <section class="tcs1e-panel tcs1e-wide">
         <h3><i class="fa-solid fa-scroll"></i> {{localize "TCS1E.Notes.Title"}}</h3>

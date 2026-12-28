@@ -631,19 +631,6 @@
       "PickedAt": "picked at {time}",
       "From": "From {n} picked."
     },
-    "Dressing": {
-      "Title": "Dungeon Dressing",
-      "FullRoom": "Full room",
-      "NoTables": "No dungeon dressing tables found. Is the OSRIC Compendium enabled?",
-      "air": "Air",
-      "odour": "Smell",
-      "noise": "Sound",
-      "general": "General",
-      "furnishing": "Furnishing",
-      "container": "Container",
-      "personal": "Personal",
-      "religious": "Religious"
-    },
     "Notes": {
       "Title": "Special Notes",
       "GmNotes": "GM notes..."

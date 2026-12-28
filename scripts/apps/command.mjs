@@ -16,7 +16,7 @@ import { treasureView } from "../rules/treasure/view.mjs";
 import { carriersWith, leaveParty } from "../rules/carriers/carrier.mjs";
 import { encumbranceRows, mounted, stripView, withLoad } from "../rules/carriers/view.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
-import { dress, findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
+import { findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
@@ -102,8 +102,6 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       findSecret: CommandApp.#onCheck,
       track: CommandApp.#onCheck,
       randomPc: CommandApp.#onRandom,
-      dress: (event, target) => dress([target.dataset.key]),
-      fullRoom: () => dress(DATA.config.compendium.fullRoom),
       editParty: CommandApp.#onEditParty,
       openSheet,
       campaignStart: () => chooseCampaignStart(),
@@ -235,11 +233,6 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         chips: chips("random", randomIds),
         picked: state.randomPc ? members.find(m => m.id === state.randomPc.actorId) : null,
         pickedAt: state.randomPc ? clockLabel(state.randomPc.worldTime).time : null
-      },
-      dressing: {
-        current: state.dressing,
-        osric: osricAvailable(),
-        keys: Object.keys(DATA.config.compendium.dressing).map(key => ({ key, label: t(`Dressing.${key}`) }))
       },
       notes: {
         chips: chips("notes", noteIds),
