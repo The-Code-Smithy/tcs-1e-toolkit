@@ -367,7 +367,7 @@
       }
     },
     "Forage": {
-      "Title": "Foraging",
+      "Title": "Hunting, Foraging and Searching",
       "NotHere": "{terrain} isn't on the terrain list: pick the terrain the party is in to search or forage.",
       "Chances": {
         "Title": "Foraging chances",
