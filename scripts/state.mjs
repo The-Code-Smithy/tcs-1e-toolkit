@@ -18,7 +18,9 @@ function defaults() {
     // Climate and season: picked, or read from Calendaria (rules/terrain.mjs)
     weather: { calendaria: false, climate: "temperate", season: "spring" },
     lights: [],
-    picks: { reaction: null, checks: [], random: [], notes: [], forage: [] },
+    picks: { reaction: null, checks: [], random: [], notes: [] },
+    // Each character's foraging task, and the searches each has made today (rules/foraging/resolve.mjs)
+    forage: { tasks: {}, day: null, done: {} },
     concealed: false,
     searchTakesTurn: true,
     ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",

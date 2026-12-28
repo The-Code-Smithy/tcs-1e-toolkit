@@ -26,8 +26,7 @@ import { rationView } from "../rules/provisions/view.mjs";
 import { refill } from "../rules/provisions/water.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
 import { encounterTerrain } from "../rules/terrain.mjs";
-import { search, waterSearchesToday } from "../rules/foraging/search.mjs";
-import { forageFood } from "../rules/foraging/food.mjs";
+import { TASKS, TASK_ICONS, canSearchHere, resolveTasks, tasksOf } from "../rules/foraging/resolve.mjs";
 import { terrainChoices, weatherView } from "./weather-view.mjs";
 import { getState, updateState } from "../state.mjs";
 import { noticesView, settleNotice } from "../notices.mjs";
@@ -37,10 +36,17 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const ENCUMBRANCE_TONE = { unencumbered: "good", light: "good", moderate: "warn", heavy: "bad", severe: "bad", max: "bad" };
 
-/** The Foraging panel's terrain: only the terrain list (the extra OSRIC tables have no foraging). */
-function forageView(state) {
-  const terrainOk = DATA.config.compendium.terrains.includes(state.wandering.terrain);
-  return { terrains: terrainChoices(), terrainOk, blank: terrainOk ? undefined : "—", waterToday: waterSearchesToday(state) };
+/** The Foraging panel: the terrain list only (the extra OSRIC tables have no foraging), and each character's task. */
+function forageView(state, members) {
+  const terrainOk = canSearchHere(state);
+  const tasks = tasksOf(state);
+  const taskChoices = choices(["", ...TASKS], kind => (kind ? t(`Forage.Task.${kind}`) : t("Forage.Task.none")));
+  return {
+    terrains: terrainChoices(), terrainOk, blank: terrainOk ? undefined : "—",
+    members: members.map(member => ({ ...member, task: tasks[member.id] ?? "", icon: TASK_ICONS[tasks[member.id]] ?? null })),
+    taskChoices,
+    anyTask: members.some(member => TASKS.includes(tasks[member.id]))
+  };
 }
 
 /** Indoors or outdoors for the Surprise panel: chosen, or following the Wandering Monsters "Where". */
@@ -58,12 +64,12 @@ function surpriseWhere(state) {
 
 /**
  * Party members picked for a group of buttons (checks, random pick, notes). An empty pick means
- * everyone, except for checks and foraging, where nobody is picked until the GM chooses.
+ * everyone, except for checks, where nobody is picked until the GM chooses.
  */
 function pickedIds(state, group, members) {
   const ids = state.picks[group];
   if (Array.isArray(ids) && ids.length) return ids.filter(id => members.some(m => m.id === id));
-  return ["checks", "forage"].includes(group) ? [] : members.map(m => m.id);
+  return group === "checks" ? [] : members.map(m => m.id);
 }
 
 export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -106,8 +112,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         return CommandApp.treasure.render({ force: true });
       },
       backToSafety: () => backToSafety(),
-      search: (event, target) => search(target.dataset.kind),
-      forageFood: function () { return forageFood(this.#members("forage")); },
+      resolveTasks: () => resolveTasks(),
       forageChances: () => {
         CommandApp.forageChances ??= new ForageChancesApp();
         return CommandApp.forageChances.render({ force: true });
@@ -162,7 +167,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       state,
       terrains: terrainChoices({ extras: true }),
       weather: weatherView(state),
-      forage: { ...forageView(state), chips: chips("forage", pickedIds(state, "forage", members)) },
+      forage: forageView(state, members),
       encounterTable: encounterTerrain(state),
       canUndo: !!state.undo,
       // The strip shows those marked away too, greyed out; the panels leave them out

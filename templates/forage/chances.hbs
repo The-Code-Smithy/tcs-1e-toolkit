@@ -22,11 +22,24 @@
       </tbody>
     </table>
     {{/each}}
-    {{#if extras}}
-    <h4>{{localize "TCS1E.Forage.Chances.FoodMore"}}</h4>
-    {{#each extras}}<div class="form-group"><label>{{label}}</label><input type="number" name="{{name}}" value="{{value}}" step="1" placeholder="—"></div>{{/each}}
-    <p class="hint">{{localize "TCS1E.Forage.Chances.FoodMoreHint"}}</p>
+    {{#if sizes}}
+    <h4>{{localize "TCS1E.Forage.Chances.Sizes"}}</h4>
+    <table class="tcs1e-chances">
+      <thead><tr><th></th><th>{{localize "TCS1E.Forage.Chances.SizeChance"}}</th><th>{{localize "TCS1E.Forage.Chances.SizeMeals"}}</th></tr></thead>
+      <tbody>{{#each sizes}}<tr><th>{{label}}</th>
+        <td><input type="number" name="{{chance.name}}" value="{{chance.value}}" min="0" max="100" step="1" placeholder="—"></td>
+        <td><input type="text" name="{{meals.name}}" value="{{meals.value}}" placeholder="1d6"></td></tr>{{/each}}</tbody>
+    </table>
+    <p class="hint">{{localize "TCS1E.Forage.Chances.SizesHint"}}</p>
     {{/if}}
+    {{#if extras}}
+    <h4>{{extras.title}}</h4>
+    {{#each extras.inputs}}<div class="form-group"><label>{{label}}</label><input type="number" name="{{name}}" value="{{value}}" step="{{#if step}}{{step}}{{else}}1{{/if}}" placeholder="—"></div>{{/each}}
+    <p class="hint">{{extras.hint}}</p>
+    {{/if}}
+    <h4>{{localize "TCS1E.Forage.Chances.Timing"}}</h4>
+    {{#each timing}}<div class="form-group"><label>{{label}}</label><input type="number" name="{{name}}" value="{{value}}" min="0" step="1" placeholder="—"></div>{{/each}}
+    <p class="hint">{{localize "TCS1E.Forage.Chances.TimingHint"}}</p>
     {{#if modifiers}}
     <h4>{{localize "TCS1E.Forage.Chances.Modifier"}}</h4>
     <table class="tcs1e-chances">

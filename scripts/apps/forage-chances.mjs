@@ -1,7 +1,7 @@
 /* The GM's window for the foraging chances: water, food, shelter and firewood. */
 import { MODULE, PATH, setSetting, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
-import { allChances, ANY_CLIMATE, SEARCHES } from "../rules/foraging/chances.mjs";
+import { allChances, ANY_CLIMATE, GAME_SIZES, LIMITED, SEARCHES } from "../rules/foraging/chances.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -49,12 +49,29 @@ export class ForageChancesApp extends HandlebarsApplicationMixin(ApplicationV2) 
         hint: t(`Forage.Chances.${kind}Hint`),
         active: kind === this.tab,
         groups: search.byClimate ? climates.map(groupFor) : [groupFor(ANY_CLIMATE)],
-        extras: kind === "food" ? [
-          { label: t("Forage.Chances.ProficientMeals"), ...input("food.proficient.meals", table.proficient?.meals) },
-          { label: t("Forage.Chances.ProficientBad"), ...input("food.proficient.badModifier", table.proficient?.badModifier) },
-          { label: t("Forage.Chances.KeepsDays"), ...input("food.keeping.keepsDays", table.keeping?.keepsDays) },
-          { label: t("Forage.Chances.DailyChance"), ...input("food.keeping.dailyChance", table.keeping?.dailyChance) }
-        ] : null,
+        extras: kind === "food" ? {
+          title: t("Forage.Chances.FoodMore"),
+          hint: t("Forage.Chances.FoodMoreHint"),
+          inputs: [
+            { label: t("Forage.Chances.ProficientMeals"), ...input("food.proficient.meals", table.proficient?.meals) },
+            { label: t("Forage.Chances.ProficientBad"), ...input("food.proficient.badModifier", table.proficient?.badModifier) },
+            { label: t("Forage.Chances.KeepsDays"), ...input("food.keeping.keepsDays", table.keeping?.keepsDays) },
+            { label: t("Forage.Chances.DailyChance"), ...input("food.keeping.dailyChance", table.keeping?.dailyChance) }
+          ]
+        } : kind === "hunt" ? {
+          title: t("Forage.Chances.Meat"),
+          hint: t("Forage.Chances.MeatHint"),
+          inputs: [{ label: t("Forage.Chances.MeatWeight"), ...input("hunt.meat.weight", table.meat?.weight), step: "any" }]
+        } : null,
+        sizes: kind === "hunt" ? GAME_SIZES.map(size => ({
+          label: t(`Forage.Size.${size}`),
+          chance: input(`hunt.size.${size}.chance`, table.size?.[size]?.chance),
+          meals: input(`hunt.size.${size}.meals`, table.size?.[size]?.meals)
+        })) : null,
+        timing: [
+          { label: t("Forage.Chances.Turns"), ...input(`time.${kind}`, saved.time?.[kind]) },
+          ...(LIMITED.includes(kind) ? [{ label: t("Forage.Chances.Limit"), ...input(`limit.${kind}`, saved.limit?.[kind]) }] : [])
+        ],
         modifiers: search.modifier
           ? climates.map(climate => ({ label: t(`Terrain.Climate.${climate}`), ...input(`${kind}.modifier.${climate}`, table.modifier?.[climate]) }))
           : null

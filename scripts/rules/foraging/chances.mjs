@@ -6,9 +6,16 @@ import { DATA } from "../../data.mjs";
 export const SEARCHES = {
   water: { byClimate: true, bad: true },
   food: { byClimate: true, bad: true },
+  hunt: { byClimate: true },
   shelter: {},
   firewood: { modifier: true }
 };
+
+/** The searches a character can only make so many times a day (the GM sets how many). */
+export const LIMITED = ["water", "food", "hunt"];
+
+/** The sizes of game a successful hunt can bring down. */
+export const GAME_SIZES = ["small", "medium", "large"];
 
 /** The key a search without climates keeps its table under. */
 export const ANY_CLIMATE = "any";
@@ -37,6 +44,29 @@ export function chancesFor(kind, { terrain, climate, season }) {
 
 /** Clamped to a percentage. */
 export const clampPercent = clamp;
+
+/** How many turns a search takes, as the GM set it (blank: no time). */
+export const searchTurns = kind => Math.max(0, Math.round(numberOrNull(allChances().time?.[kind]) ?? 0));
+
+/** How many times a day a character may make a search, or null for no limit. */
+export function dailyLimit(kind) {
+  if (!LIMITED.includes(kind)) return null;
+  const limit = numberOrNull(allChances().limit?.[kind]);
+  return limit === null ? null : Math.max(0, Math.round(limit));
+}
+
+/**
+ * What a successful hunt brings down: the GM's % chance of each size and the dice for its meals,
+ * and what a meal of meat weighs. Sizes without both a chance and dice are left out.
+ * @returns {{sizes: {size: string, chance: number, meals: string}[], meatWeight: number}}
+ */
+export function huntRules() {
+  const hunt = allChances().hunt ?? {};
+  const sizes = GAME_SIZES
+    .map(size => ({ size, chance: numberOrNull(hunt.size?.[size]?.chance), meals: String(hunt.size?.[size]?.meals ?? "").trim() }))
+    .filter(entry => entry.chance !== null && entry.chance > 0 && entry.meals);
+  return { sizes, meatWeight: Math.max(0, numberOrNull(hunt.meat?.weight) ?? 0) };
+}
 
 /**
  * The GM's other food foraging numbers: what foraging proficiency changes, and how long foraged food

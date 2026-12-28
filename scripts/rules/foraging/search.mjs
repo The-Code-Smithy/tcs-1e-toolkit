@@ -1,19 +1,15 @@
 /*
- * Searching for water, shelter or firewood. A player says what they're looking for; the GM clicks
- * and the toolkit rolls d100 against the GM's chance for the terrain, climate and season. Water
- * found fills everyone's empty skins; a second roll says whether it's tainted. Water searches are
- * counted for the day, so the GM can see how many have been made.
+ * Searching for water, shelter or firewood. Everyone sent to search rolls d100 against the GM's
+ * chance for the terrain, climate and season; more searchers, more chances. Water found by anyone
+ * fills everyone's empty skins, and one more roll says whether it's tainted.
  */
-import { postCard, roll } from "../../chat.mjs";
+import { roll } from "../../chat.mjs";
 import { t } from "../../config.mjs";
-import { dayOf } from "../../clock.mjs";
 import { party } from "../../party.mjs";
-import { getState, log, updateState } from "../../state.mjs";
+import { getState } from "../../state.mjs";
 import { refill } from "../provisions/water.mjs";
 import { currentWeather } from "../terrain.mjs";
 import { chancesFor } from "./chances.mjs";
-
-const ICONS = { water: "fa-solid fa-droplet", shelter: "fa-solid fa-tent", firewood: "fa-solid fa-tree", food: "fa-solid fa-seedling" };
 
 /** The party's terrain, climate and season, and how that reads on a card ("Temperate forest, spring"). */
 export function whereNow(state = getState()) {
@@ -43,43 +39,42 @@ export async function percentRoll(chance, key) {
   return { die, passed, line: t(key, { roll: die.total, chance }) };
 }
 
-/** Water searches made today (the count starts again each day). */
-export const waterSearchesToday = (state = getState()) => (state.forage?.day === dayOf() ? state.forage.water ?? 0 : 0);
-
-/** A search card, plus its log line. */
-export async function searchCard(kind, { title, lines, rolls, logLine }) {
-  await postCard({ title, body: lines.map(line => `<p>${line}</p>`).join(""), rolls, icon: ICONS[kind] });
-  await log(logLine);
+/**
+ * Everyone searching rolls against the chance.
+ * @param {{member: object}[]} entries
+ * @param {number} chance
+ * @returns {Promise<{lines: string[], rolls: Roll[], found: Set<string>}>}  found: the member ids who found it
+ */
+async function rollEach(entries, chance) {
+  const lines = [];
+  const rolls = [];
+  const found = new Set();
+  for (const { member } of entries) {
+    const result = await percentRoll(chance, "Forage.Rolled");
+    rolls.push(result.die);
+    if (result.passed) found.add(member.id);
+    lines.push(`<strong>${member.shortName}</strong>: ${result.line} ${t(result.passed ? "Forage.Yes" : "Forage.No")}`);
+  }
+  return { lines, rolls, found };
 }
 
-/**
- * The party searches for water, shelter or firewood.
- * @param {"water"|"shelter"|"firewood"} kind
- */
-export async function search(kind) {
-  const where = whereNow();
-  const chances = chancesHere(kind, where);
-  if (!chances) return;
-  const name = t(`Forage.Chances.${kind}`);
-  const find = await percentRoll(chances.find, "Forage.Rolled");
-  const rolls = [find.die];
-  const lines = [where.label];
-  if (chances.modifier) lines.push(t("Forage.WithModifier", { modifier: chances.modifier.signedString() }));
-  lines.push(find.line);
+/** Shelter or firewood: each searcher finds it or doesn't. */
+export async function searchFor(entries, chances) {
+  const { lines, rolls, found } = await rollEach(entries, chances.find);
+  if (chances.modifier) lines.unshift(t("Forage.WithModifier", { modifier: chances.modifier.signedString() }));
+  return { lines, rolls, found };
+}
 
-  let result = find.passed ? t("Forage.Found", { search: name }) : t("Forage.NotFound", { search: name });
-  if (kind === "water") {
-    const count = waterSearchesToday() + 1;
-    await updateState(state => { state.forage = { day: dayOf(), water: count }; });
-    lines.unshift(t("Forage.WaterCount", { n: count }));
-    if (find.passed) {
-      const bad = await percentRoll(chances.bad, "Forage.TaintRolled");
-      rolls.push(bad.die);
-      lines.push(bad.line);
-      result = bad.passed ? t("Forage.WaterTainted") : t("Forage.WaterGood");
-      await refill(party(), { tainted: bad.passed });
-    }
+/** Water: if anyone finds it, everyone's empty skins are filled, maybe with tainted water. */
+export async function searchWater(entries, chances) {
+  const { lines, rolls, found } = await rollEach(entries, chances.find);
+  if (!found.size) {
+    lines.push(`<strong>${t("Forage.WaterNone")}</strong>`);
+    return { lines, rolls, found };
   }
-  lines.push(`<strong>${result}</strong>`);
-  await searchCard(kind, { title: t("Forage.SearchTitle", { search: name }), lines, rolls, logLine: `${t("Forage.SearchTitle", { search: name })}: ${result}` });
+  const bad = await percentRoll(chances.bad, "Forage.TaintRolled");
+  rolls.push(bad.die);
+  await refill(party(), { tainted: bad.passed });
+  lines.push(bad.line, `<strong>${t(bad.passed ? "Forage.WaterTainted" : "Forage.WaterGood")}</strong>`);
+  return { lines, rolls, found };
 }

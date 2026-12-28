@@ -172,7 +172,9 @@
     "proficiency": "forag",
     "foodName": "Foraged food",
     "foodImg": "icons/consumables/fruit/berry-bunch-red-green.webp",
-    "_note": "A character has foraging proficiency when a skill or proficiency on their sheet has proficiency in its name. Foraged food lands on their sheet as foodName. The chances are the GM's own, set under Foraging chances."
+    "meatName": "Meat",
+    "meatImg": "icons/consumables/meat/hock-leg-pink-brown.webp",
+    "_note": "A character has foraging proficiency when a skill or proficiency on their sheet has proficiency in its name. Foraged food lands on their sheet as foodName, and the meat of a hunt as meatName (shared between the hunters). The chances are the GM's own, set under Foraging chances."
   },
   "weather": {
     "climates": ["arctic", "subarctic", "temperate", "subtropical", "tropical"],
