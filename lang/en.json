@@ -372,6 +372,11 @@
       "Chances": {
         "Title": "Hunting, foraging and searching settings",
         "Save": "Save",
+        "Export": "Export to file",
+        "Import": "Import from file",
+        "ImportAsk": "Replace all the hunting, foraging and searching settings in this world with the ones in {name}? Anything typed in this window and not saved is lost too.",
+        "ImportBad": "{name} isn't a hunting, foraging and searching settings file.",
+        "Imported": "Hunting, foraging and searching settings replaced with {name}.",
         "water": "Water",
         "food": "Foraging",
         "shelter": "Shelter",

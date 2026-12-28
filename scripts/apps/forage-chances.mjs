@@ -1,7 +1,8 @@
-/* The GM's window for the foraging chances: water, food, shelter and firewood. */
+/* The GM's hunting, foraging and searching settings: chances, game, weights, times and daily limits. */
 import { MODULE, PATH, setSetting, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { allChances, ANY_CLIMATE, GAME_SIZES, LIMITED, PARTY_LIMITED, SEARCHES } from "../rules/foraging/chances.mjs";
+import { exportChances, importChances } from "../rules/foraging/transfer.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -10,10 +11,20 @@ export class ForageChancesApp extends HandlebarsApplicationMixin(ApplicationV2) 
     id: `${MODULE}-forage-chances`,
     tag: "form",
     classes: ["tcs1e", "tcs1e-forage-chances"],
-    window: { title: "TCS1E.Forage.Chances.Title", icon: "fa-solid fa-seedling", resizable: true },
+    window: {
+      title: "TCS1E.Forage.Chances.Title", icon: "fa-solid fa-seedling", resizable: true,
+      controls: [
+        { action: "exportChances", icon: "fa-solid fa-file-export", label: "TCS1E.Forage.Chances.Export" },
+        { action: "importChances", icon: "fa-solid fa-file-import", label: "TCS1E.Forage.Chances.Import" }
+      ]
+    },
     position: { width: 720, height: 680 },
     form: { handler: ForageChancesApp.#onSave, closeOnSubmit: true },
-    actions: { chancesTab: ForageChancesApp.#onTab }
+    actions: {
+      chancesTab: ForageChancesApp.#onTab,
+      exportChances: () => exportChances(),
+      importChances: async function () { if (await importChances()) this.render(); }
+    }
   };
 
   static PARTS = {
