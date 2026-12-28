@@ -11,10 +11,10 @@ import { membersWithActors } from "../../party.mjs";
 import { addLog, log, updateState } from "../../state.mjs";
 import { carrierActorsWith } from "../carriers/carrier.mjs";
 import { mealsOf } from "./packs.mjs";
-import { batchesOf, keepsOf, mealsIn, provisions, rationUpdate } from "./rations.mjs";
+import { batchesOf, keepingRule, keepsOf, mealsIn, rationUpdate } from "./rations.mjs";
 
 /** The keeping rule for a ration: iron rations keep far longer than standard ones. */
-const keepRule = item => provisions().spoilage[keepsOf(item)];
+const keepRule = item => keepingRule(keepsOf(item));
 
 /** Everyone whose food goes off as the days pass: the members, then the carriers travelling with them. */
 const foodHolders = members => [

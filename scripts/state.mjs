@@ -15,14 +15,17 @@ function defaults() {
       mode: "dungeon", terrain: "Forest", urbanTime: "auto", tableUuid: "",
       chance: wandering.chance, die: wandering.die, every: wandering.every, auto: true
     },
+    // Climate and season: picked, or read from Calendaria (rules/terrain.mjs)
+    weather: { calendaria: false, climate: "temperate", season: "spring" },
     lights: [],
     picks: { reaction: null, checks: [], random: [], notes: [] },
+    // Each character's foraging task, and the searches each has made today (rules/foraging/resolve.mjs)
+    forage: { tasks: {}, day: null, done: {}, partyDone: {} },
     concealed: false,
     searchTakesTurn: true,
     ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",
       light: "auto", scout: "auto", scoutDoor: false, noisy: false, rangerLead: false, stealthy: 0 },
     notes: "",
-    dressing: [],
     randomPc: null,
     log: [],
     // Things the GM has to act on (notices.mjs)

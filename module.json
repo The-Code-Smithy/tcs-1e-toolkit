@@ -27,7 +27,7 @@
       {
         "id": "osric-compendium",
         "type": "module",
-        "reason": "Wandering monster and dungeon dressing rolls draw from its roll tables."
+        "reason": "Wandering monster rolls draw from its roll tables."
       }
     ]
   },

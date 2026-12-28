@@ -111,15 +111,11 @@
 .tcs1e-light-add a { color: var(--tcs-dim); }
 .tcs1e-light-add a:hover { color: var(--tcs-gold); }
 
-/* Random, dressing, notes */
+/* Random, notes */
 .tcs1e-picked { display: flex; gap: 8px; align-items: center; border: 1px solid var(--tcs-accent); border-radius: 4px; padding: 4px; }
 .tcs1e-picked img { width: 40px; height: 40px; border: none; object-fit: cover; object-position: top; }
 .tcs1e-picked div { display: flex; flex-direction: column; }
 .tcs1e-picked strong { color: var(--tcs-accent); }
-.tcs1e-pills { display: flex; flex-wrap: wrap; gap: 4px; }
-.tcs1e-pills button { width: auto; flex: 0 0 auto; padding: 0 8px; border-radius: 12px; height: 26px; }
-.tcs1e-dressing { margin: 0; padding-left: 1.1em; }
-.tcs1e-dressing b { color: var(--tcs-accent); font-size: 0.8em; text-transform: uppercase; }
 .tcs1e-note ul { margin: 2px 0 6px; padding-left: 1.1em; }
 .tcs1e-note small { color: var(--tcs-dim); }
 .tcs1e-panel textarea { min-height: 60px; resize: vertical; }
@@ -331,3 +327,21 @@
 .tcs1e-notice button { flex: 0 0 auto; width: auto; padding: 0 8px; height: 26px; }
 .tcs1e-notice-dismiss { opacity: 0.6; }
 .tcs1e-notice-choices { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Foraging chances window */
+.tcs1e-chances-layout { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.tcs1e-chances-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border, #999); }
+.tcs1e-chances-tabs a { padding: 4px 10px; border-radius: 4px 4px 0 0; }
+.tcs1e-chances-tabs a.active { background: rgba(0, 0, 0, 0.15); font-weight: bold; }
+.tcs1e-chances-body { flex: 1; overflow-y: auto; }
+.tcs1e-chances-tab { display: none; }
+.tcs1e-chances-tab.active { display: block; }
+.tcs1e-chances-tab h4 { margin: 10px 0 2px; }
+.tcs1e-chances { width: 100%; border-collapse: collapse; }
+.tcs1e-chances th { text-align: left; font-weight: normal; padding: 2px 4px; }
+.tcs1e-chances td { padding: 2px 4px; white-space: nowrap; }
+.tcs1e-chances input[type="number"] { width: 3.4em; text-align: center; }
+.tcs1e-panel h3 .tcs1e-panel-gear { float: right; opacity: 0.7; }
+/* Sections are dragged into the GM's own order by their title bars (apps/section-order.mjs) */
+.tcs1e-panel[data-section] > h3 { cursor: grab; }
+.tcs1e-panel.tcs1e-dragging { opacity: 0.4; outline: 2px dashed var(--tcs-gold); }

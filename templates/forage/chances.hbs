@@ -1,0 +1,56 @@
+<div class="tcs1e-chances-layout">
+<nav class="tcs1e-chances-tabs">
+  {{#each sections}}<a data-action="chancesTab" data-tab="{{kind}}" class="{{#if active}}active{{/if}}">{{label}}</a>{{/each}}
+</nav>
+<div class="tcs1e-chances-body">
+  {{#each sections}}
+  <section class="tcs1e-chances-tab {{#if active}}active{{/if}}" data-tab="{{kind}}">
+    <p class="hint">{{hint}}</p>
+    {{#each groups}}
+    {{#if label}}<h4>{{label}}</h4>{{/if}}
+    <table class="tcs1e-chances">
+      <thead><tr><th></th>{{#each seasons}}<th>{{label}}</th>{{/each}}</tr></thead>
+      <tbody>
+        {{#each rows}}
+        <tr><th>{{terrain}}</th>
+          {{#each cells}}<td>
+            <input type="number" name="{{find.name}}" value="{{find.value}}" min="0" max="100" step="1" placeholder="—">
+            {{#if bad}}<span>/</span><input type="number" name="{{bad.name}}" value="{{bad.value}}" min="0" max="100" step="1" placeholder="—">{{/if}}
+          </td>{{/each}}
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/each}}
+    {{#if sizes}}
+    <h4>{{localize "TCS1E.Forage.Chances.Sizes"}}</h4>
+    <table class="tcs1e-chances">
+      <thead><tr><th></th><th>{{localize "TCS1E.Forage.Chances.SizeChance"}}</th><th>{{localize "TCS1E.Forage.Chances.SizeMeals"}}</th></tr></thead>
+      <tbody>{{#each sizes}}<tr><th>{{label}}</th>
+        <td><input type="number" name="{{chance.name}}" value="{{chance.value}}" min="0" max="100" step="1" placeholder="—"></td>
+        <td><input type="text" name="{{meals.name}}" value="{{meals.value}}" placeholder="1d6"></td></tr>{{/each}}</tbody>
+    </table>
+    <p class="hint">{{localize "TCS1E.Forage.Chances.SizesHint"}}</p>
+    {{/if}}
+    {{#if extras}}
+    <h4>{{extras.title}}</h4>
+    {{#each extras.inputs}}<div class="form-group"><label>{{label}}</label><input type="number" name="{{name}}" value="{{value}}" step="{{#if step}}{{step}}{{else}}1{{/if}}" placeholder="—"></div>{{/each}}
+    <p class="hint">{{extras.hint}}</p>
+    {{/if}}
+    <h4>{{localize "TCS1E.Forage.Chances.Timing"}}</h4>
+    {{#each timing}}<div class="form-group"><label>{{label}}</label><input type="number" name="{{name}}" value="{{value}}" min="0" step="1" placeholder="—"></div>{{/each}}
+    <p class="hint">{{localize "TCS1E.Forage.Chances.TimingHint"}}</p>
+    {{#if modifiers}}
+    <h4>{{localize "TCS1E.Forage.Chances.Modifier"}}</h4>
+    <table class="tcs1e-chances">
+      <thead><tr>{{#each modifiers}}<th>{{label}}</th>{{/each}}</tr></thead>
+      <tbody><tr>{{#each modifiers}}<td><input type="number" name="{{name}}" value="{{value}}" min="-100" max="100" step="1" placeholder="0"></td>{{/each}}</tr></tbody>
+    </table>
+    {{/if}}
+  </section>
+  {{/each}}
+</div>
+<footer class="form-footer">
+  <button type="submit"><i class="fa-solid fa-floppy-disk"></i> {{localize "TCS1E.Forage.Chances.Save"}}</button>
+</footer>
+</div>

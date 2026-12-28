@@ -10,12 +10,14 @@ import { chooseCampaignStart } from "./campaign-start.mjs";
 import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
+import { applyOrder, resetOrder, sortableSections } from "./section-order.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
+import { ForageChancesApp } from "./forage-chances.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
 import { carriersWith, leaveParty } from "../rules/carriers/carrier.mjs";
 import { encumbranceRows, mounted, stripView, withLoad } from "../rules/carriers/view.mjs";
 import { backToSafety } from "../rules/treasure/safety.mjs";
-import { dress, findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
+import { findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
 import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
@@ -24,6 +26,9 @@ import { discardSpoiled } from "../rules/provisions/spoilage.mjs";
 import { rationView } from "../rules/provisions/view.mjs";
 import { refill } from "../rules/provisions/water.mjs";
 import { check, isNight, rollEncounter, wanderingMode } from "../rules/wandering.mjs";
+import { encounterTerrain } from "../rules/terrain.mjs";
+import { TASKS, TASK_ICONS, canSearchHere, resolveTasks, tasksOf } from "../rules/foraging/resolve.mjs";
+import { terrainChoices, weatherView } from "./weather-view.mjs";
 import { getState, updateState } from "../state.mjs";
 import { noticesView, settleNotice } from "../notices.mjs";
 import { osricAvailable } from "../tables.mjs";
@@ -31,6 +36,19 @@ import { osricAvailable } from "../tables.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const ENCUMBRANCE_TONE = { unencumbered: "good", light: "good", moderate: "warn", heavy: "bad", severe: "bad", max: "bad" };
+
+/** The Foraging panel: the terrain list only (the extra OSRIC tables have no foraging), and each character's task. */
+function forageView(state, members) {
+  const terrainOk = canSearchHere(state);
+  const tasks = tasksOf(state);
+  const taskChoices = choices(["", ...TASKS], kind => (kind ? t(`Forage.Task.${kind}`) : t("Forage.Task.none")));
+  return {
+    terrains: terrainChoices(), terrainOk, blank: terrainOk ? undefined : "—",
+    members: members.map(member => ({ ...member, task: tasks[member.id] ?? "", icon: TASK_ICONS[tasks[member.id]] ?? null })),
+    taskChoices,
+    anyTask: members.some(member => TASKS.includes(tasks[member.id]))
+  };
+}
 
 /** Indoors or outdoors for the Surprise panel: chosen, or following the Wandering Monsters "Where". */
 function surpriseWhere(state) {
@@ -59,7 +77,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE}-command`,
     classes: ["tcs1e", "tcs1e-command"],
-    window: { title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook", resizable: true },
+    window: {
+      title: "TCS1E.Command.Title", icon: "fa-solid fa-chess-rook", resizable: true,
+      controls: [{ action: "resetSections", icon: "fa-solid fa-arrow-rotate-left", label: "TCS1E.Command.ResetSections" }]
+    },
     position: { width: 1120, height: 860 },
     actions: {
       advance: CommandApp.#onAdvance,
@@ -85,8 +106,6 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       findSecret: CommandApp.#onCheck,
       track: CommandApp.#onCheck,
       randomPc: CommandApp.#onRandom,
-      dress: (event, target) => dress([target.dataset.key]),
-      fullRoom: () => dress(DATA.config.compendium.fullRoom),
       editParty: CommandApp.#onEditParty,
       openSheet,
       campaignStart: () => chooseCampaignStart(),
@@ -95,6 +114,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         return CommandApp.treasure.render({ force: true });
       },
       backToSafety: () => backToSafety(),
+      resolveTasks: () => resolveTasks(),
+      forageChances: () => {
+        CommandApp.forageChances ??= new ForageChancesApp();
+        return CommandApp.forageChances.render({ force: true });
+      },
       clearLog: () => updateState(state => { state.log = []; }),
       toggleLog: () => setSetting("logOpen", !getSetting("logOpen")),
       openScreen: () => game.modules.get(MODULE).api.openScreen(),
@@ -108,6 +132,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       },
       noticeChoice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, target.dataset.choice),
       dismissNotice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, null),
+      resetSections: async function () { await resetOrder(); return this.render(); },
       surpriseAuto: (event, target) => updateState(state => { state.ui[target.dataset.key] = "auto"; })
     }
   };
@@ -143,7 +168,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       campaign: campaignView(),
       treasure: treasureView(),
       state,
-      terrains: choices(DATA.config.compendium.terrains),
+      terrains: terrainChoices({ extras: true }),
+      weather: weatherView(state),
+      forage: forageView(state, members),
+      encounterTable: encounterTerrain(state),
       canUndo: !!state.undo,
       // The strip shows those marked away too, greyed out; the panels leave them out
       strip: strip.members,
@@ -211,11 +239,6 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         picked: state.randomPc ? members.find(m => m.id === state.randomPc.actorId) : null,
         pickedAt: state.randomPc ? clockLabel(state.randomPc.worldTime).time : null
       },
-      dressing: {
-        current: state.dressing,
-        osric: osricAvailable(),
-        keys: Object.keys(DATA.config.compendium.dressing).map(key => ({ key, label: t(`Dressing.${key}`) }))
-      },
       notes: {
         chips: chips("notes", noteIds),
         members: members.filter(m => noteIds.includes(m.id) && m.notes.length)
@@ -239,6 +262,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       after: () => CommandApp.partyEditor?.rendered && CommandApp.partyEditor.render()
     });
     memberMenu(strip);
+    // The sections in the GM's own order, dragged by their title bars
+    const grid = this.element.querySelector(".tcs1e-grid");
+    applyOrder(grid);
+    sortableSections(grid);
   }
 
   #onField(event) {
@@ -320,7 +347,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       monstersAlert: chances.on.alert,
       partyRoll,
       notes: chances.notes,
-      where: { outdoors: surpriseWhere(state).outdoors, terrain: state.wandering.terrain, noisy: chances.on.noisy }
+      where: { outdoors: surpriseWhere(state).outdoors, terrain: encounterTerrain(state), noisy: chances.on.noisy }
     });
     // A typed roll is used once
     if (partyRoll) await updateState(state => { state.ui.partyRoll = 0; });

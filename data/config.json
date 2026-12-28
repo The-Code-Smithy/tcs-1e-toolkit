@@ -83,40 +83,16 @@
     "wandering": "Monster Level {monster} (Dungeon Level {dungeon})",
     "wanderingDeepest": 16,
     "direction": "Encounter Direction - Indoors/Dungeon",
-    "dressing": {
-      "air": "Dungeon Dressing - Air Currents",
-      "odour": "Dungeon Dressing - Odours",
-      "noise": "Dungeon Dressing - Noises",
-      "general": "Dungeon Dressing - General",
-      "furnishing": "Dungeon Dressing - Furnishings",
-      "container": "Dungeon Dressing - Container Contents",
-      "personal": "Dungeon Dressing - Personal and Miscellaneous",
-      "religious": "Dungeon Dressing - Religious"
-    },
-    "fullRoom": [
-      "air",
-      "odour",
-      "noise",
-      "general",
-      "furnishing"
-    ],
     "wilderness": "Wilderness Encounters - {terrain}",
-    "terrains": [
-      "Aquatic",
-      "Arctic",
-      "Desert",
-      "Forest",
-      "Graveyard",
-      "Hills",
-      "Jungle",
-      "Lost World",
-      "Marine",
-      "Mountains",
-      "Plains",
-      "Rural",
-      "Tundra",
-      "Wetlands"
-    ],
+    "terrains": ["Desert", "Forest", "Hills", "Mountains", "Plains", "Seacoast", "Swamp"],
+    "terrainExtras": ["Arctic", "Aquatic", "Graveyard", "Lost World", "Rural"],
+    "terrainTables": {
+      "Swamp": "Wetlands",
+      "Seacoast": "Marine",
+      "Forest": { "subtropical": "Jungle", "tropical": "Jungle" },
+      "Plains": { "arctic": "Tundra", "subarctic": "Tundra" },
+      "_source": "The GM's mapping from the terrain list to the OSRIC Compendium's wilderness encounter tables; a terrain not listed uses the table of its own name, and the extras are only for wandering monsters"
+    },
     "urban": {
       "day": "Urban Encounters - Daytime",
       "night": "Urban Encounters - Nighttime"
@@ -174,6 +150,18 @@
       "elf",
       "halfling"
     ]
+  },
+  "foraging": {
+    "proficiency": "forag",
+    "foodName": "Foraged food",
+    "foodImg": "icons/consumables/fruit/berry-bunch-red-green.webp",
+    "meatName": "Meat",
+    "meatImg": "icons/consumables/meat/hock-leg-pink-brown.webp",
+    "_note": "A character has foraging proficiency when a skill or proficiency on their sheet has proficiency in its name. Foraged food lands on their sheet as foodName, and the meat of a hunt as meatName (shared between the hunters). The chances are the GM's own, set under Foraging chances."
+  },
+  "weather": {
+    "climates": ["arctic", "subarctic", "temperate", "subtropical", "tropical"],
+    "seasons": ["winter", "spring", "summer", "autumn"]
   },
   "carriers": {
     "_note": "Pack animals and carts. OSRIC (Horse, Cart): a normal draft horse carries 400 lb at normal speed, or up to twice that at half speed. The GM sets each carrier's own numbers.",

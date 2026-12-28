@@ -14,6 +14,7 @@ import { setUpOldWaterskins } from "./rules/provisions/water.mjs";
 import { registerHandEaten } from "./rules/sickness/hand-eaten.mjs";
 import { registerSicknessCheck } from "./rules/sickness/catching.mjs";
 import { registerNoticedTaint } from "./rules/sickness/noticing.mjs";
+import { registerNoticedWater } from "./rules/sickness/noticing-water.mjs";
 import { bindNoticeCard } from "./notices.mjs";
 import { expireSickness, keepSickness, onSicknessSwitchedOn } from "./rules/sickness/recovery.mjs";
 import { isActiveGM } from "./gm.mjs";
@@ -130,6 +131,7 @@ Hooks.on("renderChatMessageHTML", bindNoticeCard);
 registerSicknessCheck();
 registerHandEaten();
 registerNoticedTaint();
+registerNoticedWater();
 
 // Encounter cards: the Reroll button works for the GM; rerolled cards are dimmed
 Hooks.on("renderChatMessageHTML", (message, html) => {
