@@ -333,7 +333,7 @@
 .tcs1e-notice-choices { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* Foraging chances window */
-.tcs1e-forage-chances .window-content { display: flex; flex-direction: column; gap: 6px; }
+.tcs1e-chances-layout { display: flex; flex-direction: column; gap: 6px; height: 100%; }
 .tcs1e-chances-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border, #999); }
 .tcs1e-chances-tabs a { padding: 4px 10px; border-radius: 4px 4px 0 0; }
 .tcs1e-chances-tabs a.active { background: rgba(0, 0, 0, 0.15); font-weight: bold; }
