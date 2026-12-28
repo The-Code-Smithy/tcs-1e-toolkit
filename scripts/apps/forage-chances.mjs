@@ -1,7 +1,7 @@
 /* The GM's window for the foraging chances: water, food, shelter and firewood. */
 import { MODULE, PATH, setSetting, t } from "../config.mjs";
 import { DATA } from "../data.mjs";
-import { allChances, ANY_CLIMATE, GAME_SIZES, LIMITED, SEARCHES } from "../rules/foraging/chances.mjs";
+import { allChances, ANY_CLIMATE, GAME_SIZES, LIMITED, PARTY_LIMITED, SEARCHES } from "../rules/foraging/chances.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -70,7 +70,7 @@ export class ForageChancesApp extends HandlebarsApplicationMixin(ApplicationV2) 
         })) : null,
         timing: [
           { label: t("Forage.Chances.Turns"), ...input(`time.${kind}`, saved.time?.[kind]) },
-          ...(LIMITED.includes(kind) ? [{ label: t("Forage.Chances.Limit"), ...input(`limit.${kind}`, saved.limit?.[kind]) }] : [])
+          ...(LIMITED.includes(kind) ? [{ label: t(PARTY_LIMITED.includes(kind) ? "Forage.Chances.LimitParty" : "Forage.Chances.Limit"), ...input(`limit.${kind}`, saved.limit?.[kind]) }] : [])
         ],
         modifiers: search.modifier
           ? climates.map(climate => ({ label: t(`Terrain.Climate.${climate}`), ...input(`${kind}.modifier.${climate}`, table.modifier?.[climate]) }))

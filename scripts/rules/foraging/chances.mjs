@@ -14,6 +14,9 @@ export const SEARCHES = {
 /** The searches a character can only make so many times a day (the GM sets how many). */
 export const LIMITED = ["water", "food", "hunt"];
 
+/** Of those, the searches whose limit is for the whole party, not each character: one resolve is one search. */
+export const PARTY_LIMITED = ["water"];
+
 /** The sizes of game a successful hunt can bring down. */
 export const GAME_SIZES = ["small", "medium", "large"];
 
@@ -48,7 +51,7 @@ export const clampPercent = clamp;
 /** How many turns a search takes, as the GM set it (blank: no time). */
 export const searchTurns = kind => Math.max(0, Math.round(numberOrNull(allChances().time?.[kind]) ?? 0));
 
-/** How many times a day a character may make a search, or null for no limit. */
+/** How many times a day a character (or for PARTY_LIMITED, the party) may make a search, or null for no limit. */
 export function dailyLimit(kind) {
   if (!LIMITED.includes(kind)) return null;
   const limit = numberOrNull(allChances().limit?.[kind]);

@@ -398,7 +398,8 @@
         "Timing": "Time and daily limit",
         "Turns": "Takes (turns)",
         "Limit": "Times a day, per character",
-        "TimingHint": "Resolve moves the clock once, by the longest task made. A character over the daily limit is skipped, and the card says so. Blank: no time, no limit."
+        "LimitParty": "Times a day, for the party",
+        "TimingHint": "Resolve moves the clock once, by the longest task made. Anyone over the daily limit is skipped, and the card says so. Blank: no time, no limit."
       },
       "Where": "{climate} {terrain}, {season}",
       "NotSet": "No chance set for {search} in {where}. Set it under Foraging chances (the gear on the Foraging panel).",
@@ -431,6 +432,7 @@
       "NoTasks": "Give someone a task first.",
       "NotSetShort": "No chance set here yet (Foraging chances, the gear on the Foraging panel).",
       "OverLimit": "<strong>{name}</strong> has already done {task} {n} time(s) today: skipped.",
+      "OverLimitParty": "The party has already done {task} {n} time(s) today: skipped.",
       "Yes": "Found it.",
       "No": "Nothing.",
       "WaterNone": "No water found.",

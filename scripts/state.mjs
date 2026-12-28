@@ -20,7 +20,7 @@ function defaults() {
     lights: [],
     picks: { reaction: null, checks: [], random: [], notes: [] },
     // Each character's foraging task, and the searches each has made today (rules/foraging/resolve.mjs)
-    forage: { tasks: {}, day: null, done: {} },
+    forage: { tasks: {}, day: null, done: {}, partyDone: {} },
     concealed: false,
     searchTakesTurn: true,
     ui: { reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",
