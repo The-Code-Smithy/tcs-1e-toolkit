@@ -18,7 +18,16 @@ export const isWaterskin = item => item.type !== "spell"
 /** "full" or "empty". Skins not set up yet count as full. */
 const stateOf = item => item.getFlag(MODULE, "skin") ?? "full";
 
-export const skinsOf = (actor, state) => (actor?.items ?? []).filter(item => isWaterskin(item) && stateOf(item) === state);
+const skinsOf = (actor, state) => (actor?.items ?? []).filter(item => isWaterskin(item) && stateOf(item) === state);
+
+/** Full skins filled with tainted water carry a flag; nobody can tell them apart on the sheet. */
+export const isTaintedWater = item => !!item.getFlag(MODULE, "tainted");
+
+/** Full skins of good water, or of tainted water. */
+export const fullSkins = (actor, tainted) => skinsOf(actor, "full").filter(item => isTaintedWater(item) === tainted);
+
+/** A stack in this state (for full skins: with good or tainted water, as asked). */
+const stacksOf = (actor, state, tainted) => (state === "full" ? fullSkins(actor, tainted) : skinsOf(actor, state));
 
 /** How many full and empty skins an actor carries. */
 export const skinCount = actor => ({ full: countOf(skinsOf(actor, "full")), empty: countOf(skinsOf(actor, "empty")) });
@@ -29,24 +38,28 @@ const skinWeightOf = item => item.getFlag(MODULE, "skinWeight") ?? (Number(item.
 /**
  * Item data that makes a stack full or empty skins, weighed to match and filed under Provisions.
  * @param {number} [skinWeight]  One empty skin's weight
+ * @param {boolean} [tainted]     Full skins of tainted water
  */
-export function skinData(state, skinWeight) {
+export function skinData(state, skinWeight, tainted = false) {
   const { pintsPerSkin, poundsPerPint } = water();
   return {
     ...PROVISIONS_TYPE,
     "system.weight": twoPlaces(skinWeight + (state === "full" ? pintsPerSkin * poundsPerPint : 0)),
     [`flags.${MODULE}.skin`]: state,
-    [`flags.${MODULE}.skinWeight`]: skinWeight
+    [`flags.${MODULE}.skinWeight`]: skinWeight,
+    [`flags.${MODULE}.tainted`]: state === "full" && tainted
   };
 }
 
 /**
  * Move up to n skins from one stack state to the other (full → empty to drink, empty → full to refill).
- * The skins join a stack already in the new state, or a new stack is made for them.
+ * The skins join a stack already in the new state, or a new stack is made for them. Good and tainted
+ * water never share a stack.
+ * @param {{tainted?: boolean}} [options]  tainted: the full skins drunk from, or filled, hold tainted water
  * @returns {Promise<number>} How many skins moved
  */
-export async function moveSkins(actor, from, to, n) {
-  const sources = skinsOf(actor, from).filter(item => quantity(item) > 0);
+export async function moveSkins(actor, from, to, n, { tainted = false } = {}) {
+  const sources = stacksOf(actor, from, tainted).filter(item => quantity(item) > 0);
   const updates = [];
   let moved = 0;
   for (const item of sources) {
@@ -56,7 +69,7 @@ export async function moveSkins(actor, from, to, n) {
     moved += take;
   }
   if (!moved) return 0;
-  const target = skinsOf(actor, to)[0];
+  const target = stacksOf(actor, to, tainted)[0];
   if (target) {
     updates.push({ _id: target.id, "system.quantity": quantity(target) + moved });
     await updateItems(actor, updates);
@@ -67,7 +80,7 @@ export async function moveSkins(actor, from, to, n) {
     delete copy.flags?.[MODULE];
     const stack = foundry.utils.mergeObject(copy, foundry.utils.expandObject({
       name: to === "full" ? water().fullName : water().emptyName,
-      ...skinData(to, skinWeightOf(sources[0])),
+      ...skinData(to, skinWeightOf(sources[0]), tainted),
       "system.quantity": moved
     }));
     await actor.createEmbeddedDocuments("Item", [stack]);
@@ -75,12 +88,15 @@ export async function moveSkins(actor, from, to, n) {
   return moved;
 }
 
-/** Fill every party member's empty waterskins (at a stream, well or town). */
-export async function refill(members) {
+/**
+ * Fill every party member's empty waterskins (at a stream, well or town).
+ * @param {{tainted?: boolean}} [options]  The water found is tainted (the GM knows; the sheet doesn't show it)
+ */
+export async function refill(members, { tainted = false } = {}) {
   const filled = [];
   for (const { member, actor } of membersWithActors(members)) {
     const { empty } = skinCount(actor);
-    if (empty && await moveSkins(actor, "empty", "full", empty)) filled.push(member.shortName);
+    if (empty && await moveSkins(actor, "empty", "full", empty, { tainted })) filled.push(member.shortName);
   }
   if (filled.length) await log(t("Rations.LogRefill", { names: filled.join(", ") }));
 }

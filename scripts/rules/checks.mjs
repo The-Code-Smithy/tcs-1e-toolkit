@@ -3,7 +3,6 @@ import { postCard, roll } from "../chat.mjs";
 import { t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { addLog, log, updateState } from "../state.mjs";
-import { draw, plain } from "../tables.mjs";
 
 const pass = ok => `<span class="tcs1e-${ok ? "pass" : "fail"}">${t(ok ? "Checks.Success" : "Checks.Failure")}</span>`;
 
@@ -77,21 +76,3 @@ export async function randomMember(members) {
   return picked;
 }
 
-/**
- * Dungeon dressing from the OSRIC tables.
- * @param {string[]} keys  Categories from config.compendium.dressing
- */
-export async function dress(keys) {
-  const names = DATA.config.compendium.dressing;
-  const found = [];
-  for (const key of keys) {
-    const drawn = await draw({ name: names[key] });
-    if (drawn) found.push({ key, label: t(`Dressing.${key}`), text: plain(drawn.lines.join("; ")) });
-  }
-  await updateState(state => {
-    state.dressing = found;
-    if (found.length) addLog(state, `${t("Dressing.Title")}: ${found.map(f => f.text).join("; ")}`);
-  });
-  if (!found.length) ui.notifications.warn(t("Dressing.NoTables"));
-  return found;
-}

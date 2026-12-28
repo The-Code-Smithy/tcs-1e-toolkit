@@ -33,7 +33,8 @@
       "Dismissed": "dismissed"
     },
     "Command": {
-      "Title": "1e Command"
+      "Title": "1e Command",
+      "ResetSections": "Reset section order"
     },
     "Screen": {
       "Title": "DM Screen",
@@ -161,8 +162,11 @@
       "PackWeight": "Give this item the weight and cost of the whole pack: for food, the food (a day of standard rations is 2 lb); for water, the empty skins (3 skins are 3 lb). The toolkit adds the water's weight. Each meal or skin gets its share.",
       "PackSave": "Save",
       "PackKeeps": "Keeps like",
-      "KeepsStandard": "Standard rations ({days} days)",
-      "KeepsIron": "Iron rations ({days} days)",
+      "Keeps": {
+        "standard": "Standard rations ({days} days)",
+        "iron": "Iron rations ({days} days)",
+        "foraged": "Foraged food ({days} days)"
+      },
       "Opened": "{actor}: opened into {n} meals of {name}.",
       "Days": "days of food for the party",
       "Carried": "{n} meals carried",
@@ -222,7 +226,9 @@
       "MealsSpoiled": "Spoiled",
       "Purified": "Purify Food & Drink: {n} of {name}'s {item} made fresh again.",
       "PurifyNothing": "{item}: nothing tainted or spoiled to purify.",
-      "WaterUpdated": "Waterskins are now kept as full and empty stacks; {n} existing stacks were set up."
+      "WaterUpdated": "Waterskins are now kept as full and empty stacks; {n} existing stacks were set up.",
+      "TaintedWater": "Tainted water",
+      "TaintedWaterTip": "Full waterskins filled with tainted water. Only you can see this. Good water is drunk first; before a drink of this, the character gets a secret Wisdom check to notice."
     },
     "Sickness": {
       "Title": "Food sickness: {name}",
@@ -274,7 +280,14 @@
       "PassedButton": "Passed",
       "FailedButton": "Failed",
       "PlayerPassed": "The player passed the Constitution check.",
-      "PlayerFailed": "The player failed the Constitution check."
+      "PlayerFailed": "The player failed the Constitution check.",
+      "AskCheckWater": "{name} drank tainted water. Ask them to roll a d20 Constitution check for sickness: {range}",
+      "AteWater": "Drank tainted water.",
+      "NoticedWater": "{name} noticed the water in their waterskin doesn't taste right (secret Wisdom check passed). Tell the player, and let them decide.",
+      "DrinksAnyway": "Drinks it anyway",
+      "PoursOut": "Pours it out",
+      "NoticedWaterGone": "They have no tainted water left.",
+      "PouredOut": "{name} poured out {n} skin(s) of tainted water."
     },
     "Wandering": {
       "Title": "Wandering Monsters",
@@ -329,6 +342,114 @@
       "Reroll": "Reroll",
       "Rerolled": "Rerolled.",
       "YardsAfterSurprise": "{n} yd ({was} less {cut} for surprise)"
+    },
+    "Terrain": {
+      "Extras": "Other OSRIC tables (wandering monsters only)",
+      "Table": "Rolls on the OSRIC {table} table here.",
+      "UseCalendaria": "Use Calendaria for Weather",
+      "ClimateLabel": "Climate",
+      "SeasonLabel": "Season",
+      "FromCalendaria": "{value} (from Calendaria)",
+      "NoZone": "Calendaria has no climate zone here: pick one.",
+      "NoSeason": "Calendaria has no season for today: pick one.",
+      "Climate": {
+        "arctic": "Arctic",
+        "subarctic": "Subarctic",
+        "temperate": "Temperate",
+        "subtropical": "Subtropical",
+        "tropical": "Tropical"
+      },
+      "Season": {
+        "winter": "Winter",
+        "spring": "Spring",
+        "summer": "Summer",
+        "autumn": "Autumn"
+      }
+    },
+    "Forage": {
+      "Title": "Hunting, Foraging and Searching",
+      "NotHere": "{terrain} isn't on the terrain list: pick the terrain the party is in to search or forage.",
+      "Chances": {
+        "Title": "Hunting, foraging and searching settings",
+        "Save": "Save",
+        "Export": "Export to file",
+        "Import": "Import from file",
+        "ImportAsk": "Replace all the hunting, foraging and searching settings in this world with the ones in {name}? Anything typed in this window and not saved is lost too.",
+        "ImportBad": "{name} isn't a hunting, foraging and searching settings file.",
+        "Imported": "Hunting, foraging and searching settings replaced with {name}.",
+        "water": "Water",
+        "food": "Foraging",
+        "shelter": "Shelter",
+        "firewood": "Firewood",
+        "waterHint": "For each climate, terrain and season: the % chance to find water, then the % chance it's tainted. Leave a box blank if you haven't set it.",
+        "foodHint": "For each climate, terrain and season: the % chance a character foraging finds a day's food, then the % chance it's inedible. Leave a box blank if you haven't set it.",
+        "shelterHint": "For each terrain and season: the % chance to find shelter. Leave a box blank if you haven't set it.",
+        "firewoodHint": "For each terrain and season: the % chance to find firewood, then a modifier added for the climate. Leave a box blank if you haven't set it.",
+        "Modifier": "Climate modifier (added to the chance)",
+        "FoodMore": "Foraging proficiency, keeping and weight",
+        "ProficientMeals": "Meals found with foraging proficiency",
+        "ProficientBad": "Inedible chance with foraging proficiency (added, e.g. a minus number)",
+        "KeepsDays": "Foraged food keeps (days)",
+        "DailyChance": "Then % chance a day to turn",
+        "FoodWeight": "One meal of foraged food weighs (lbs)",
+        "FoodMoreHint": "Without the proficiency a find is a day's meals. Proficiency is read from a skill or proficiency on the sheet with foraging in its name. Blank: no change with proficiency, foraged food keeps like standard rations, and it weighs nothing.",
+        "hunt": "Hunting",
+        "huntHint": "For each climate, terrain and season: the % chance a hunter makes a kill. Leave a box blank if you haven't set it.",
+        "Sizes": "Size of game",
+        "SizeChance": "% chance",
+        "SizeMeals": "Meals (dice)",
+        "SizesHint": "Each kill rolls its size from these chances (weighed against each other, so they needn't add up to 100), then that size's dice for the meals. A size without both is left out.",
+        "Meat": "Meat",
+        "MeatHint": "All the meat from a hunt is shared out between the hunters, and keeps like standard rations. Blank: it weighs nothing.",
+        "MeatWeight": "One meal of meat weighs (lbs)",
+        "Timing": "Time and daily limit",
+        "Turns": "Takes (turns)",
+        "Limit": "Times a day, per character",
+        "LimitParty": "Times a day, for the party",
+        "TimingHint": "Resolve moves the clock once, by the longest task made. Anyone over the daily limit is skipped, and the card says so. Blank: no time, no limit."
+      },
+      "Where": "{climate} {terrain}, {season}",
+      "NotSet": "No chance set for {search} in {where}. Set it under Hunting, foraging and searching settings (the gear on the Hunting, Foraging and Searching panel).",
+      "WithModifier": "Climate modifier {modifier}.",
+      "Rolled": "Rolled {roll} (needs {chance} or less).",
+      "TaintRolled": "Taint: rolled {roll} ({chance} or less is tainted).",
+      "WaterGood": "Found water. Everyone's empty waterskins are filled.",
+      "WaterTainted": "Found water, but it's tainted (only you know). Everyone's empty waterskins are filled with it.",
+      "Proficient": "foraging proficiency",
+      "InedibleRolled": "Inedible: rolled {roll} ({chance} or less is inedible).",
+      "FoodNone": "Finds nothing to eat.",
+      "FoodGood": "Finds {n} meals of food, put on their sheet as foraged food.",
+      "FoodInedible": "Finds {n} meals, but they're inedible (only you know). Put on their sheet as foraged food, tainted.",
+      "Task": {
+        "none": "No task",
+        "water": "Water",
+        "food": "Foraging",
+        "hunt": "Hunting",
+        "shelter": "Shelter",
+        "firewood": "Firewood"
+      },
+      "Size": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "Resolve": "Resolve",
+      "ResolveTip": "Everyone with a task makes it now, each with their own roll. One card for all of it, and the clock moves by the longest task.",
+      "ResolveTitle": "Camp tasks",
+      "NoTasks": "Give someone a task first.",
+      "NotSetShort": "No chance set here yet (Hunting, foraging and searching settings, the gear on the Hunting, Foraging and Searching panel).",
+      "OverLimit": "<strong>{name}</strong> has already done {task} {n} time(s) today: skipped.",
+      "OverLimitParty": "The party has already done {task} {n} time(s) today: skipped.",
+      "Yes": "Found it.",
+      "No": "Nothing.",
+      "WaterNone": "No water found.",
+      "NoKill": "No kill.",
+      "Kill": "A kill: {size} game, {dice} meals → {n}.",
+      "BadDice": "A kill: {size} game, but its meals dice ({dice}) can't be rolled. Fix them under Hunting, foraging and searching settings.",
+      "SizesNotSet": "No sizes of game set yet (Hunting, foraging and searching settings, Hunting tab), so nobody hunted.",
+      "MeatTotal": "{n} meals of meat in all, shared out:",
+      "MeatShare": "{name} {n}",
+      "TimePasses": "Time passes: {n} turn(s), the longest task."
     },
     "Reaction": {
       "Title": "Encounter Reaction",
@@ -515,19 +636,6 @@
       "Pick": "Pick random PC",
       "PickedAt": "picked at {time}",
       "From": "From {n} picked."
-    },
-    "Dressing": {
-      "Title": "Dungeon Dressing",
-      "FullRoom": "Full room",
-      "NoTables": "No dungeon dressing tables found. Is the OSRIC Compendium enabled?",
-      "air": "Air",
-      "odour": "Smell",
-      "noise": "Sound",
-      "general": "General",
-      "furnishing": "Furnishing",
-      "container": "Container",
-      "personal": "Personal",
-      "religious": "Religious"
     },
     "Notes": {
       "Title": "Special Notes",

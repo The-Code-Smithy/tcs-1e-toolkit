@@ -7,6 +7,7 @@ import { MODULE } from "../../config.mjs";
 import { DATA } from "../../data.mjs";
 import { quantity } from "../../items.mjs";
 import { carrierOf } from "../carriers/carrier.mjs";
+import { foodRules } from "../foraging/chances.mjs";
 
 /** The provisions settings in data/config.json. */
 export const provisions = () => DATA.config.provisions;
@@ -20,8 +21,14 @@ export const rationsOf = actor => (actor?.items ?? []).filter(isRation);
 /** Characters keep their food in meals, and so do carts and pack animals carrying it for them. */
 export const keepsFood = actor => actor?.type === "character" || !!carrierOf(actor);
 
-/** The keeping rules in config: standard rations go off in days, iron rations last for months. */
-export const KEEPS = ["standard", "iron"];
+/**
+ * The keeping rules: standard rations go off in days, iron rations last for months (both in config);
+ * foraged food keeps as the GM set under Hunting, foraging and searching settings.
+ */
+export const KEEPS = ["standard", "iron", "foraged"];
+
+/** A keeping rule's days and daily chance to turn. */
+export const keepingRule = keeps => (keeps === "foraged" ? foodRules().keeping : provisions().spoilage[keeps]);
 
 /**
  * Which keeping rule a ration follows. The GM sets it on the pack, and the meals carry it; food

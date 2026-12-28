@@ -11,7 +11,7 @@ import { raiseNotice, registerNotice } from "../../notices.mjs";
 import { log } from "../../state.mjs";
 import { abilityCheck } from "../ability-check.mjs";
 import { batchesOf, rationUpdate } from "../provisions/rations.mjs";
-import { moveSkins } from "../provisions/water.mjs";
+import { drinkWater } from "../provisions/drinking.mjs";
 import { askSicknessCheck } from "./catching.mjs";
 
 const NOTICED = "noticedTaint";
@@ -55,10 +55,11 @@ async function settleNoticed({ actorId, itemUuid, packed }, choice) {
     batch.n -= 1;
     if (consume) {
       await item.update(rationUpdate(item, quantity(item) - 1, batches));
-      // The water waited with the meal
-      if (!await moveSkins(actor, "full", "empty", 1)) {
-        await log(t("Rations.LogThirsty", { names: `${actor.name} (${t("Rations.SkinsShort", { n: 1 })})` }), { kind: "warn" });
-      }
+    }
+    // The water waited with the meal
+    const water = await drinkWater(actor, 1, consume);
+    if (!water.drunk && !water.waiting) {
+      await log(t("Rations.LogThirsty", { names: `${actor.name} (${t("Rations.SkinsShort", { n: 1 })})` }), { kind: "warn" });
     }
     return askSicknessCheck(actor, "tainted");
   }

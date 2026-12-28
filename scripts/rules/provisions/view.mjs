@@ -3,7 +3,8 @@ import { carrierActorsWith } from "../carriers/carrier.mjs";
 import { mealsOf } from "./packs.mjs";
 import { batchesOf, mealsIn, provisions } from "./rations.mjs";
 import { foodSources } from "./sources.mjs";
-import { skinCount } from "./water.mjs";
+import { countOf } from "../../items.mjs";
+import { fullSkins, skinCount } from "./water.mjs";
 
 const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
 const names = rows => rows.map(r => r.shortName);
@@ -24,6 +25,7 @@ function memberProvisions(member) {
     ...foodOf(actor),
     reachable: foodSources(member).reduce((total, source) => total + foodOf(source).meals, 0),
     full: skins.full,
+    taintedWater: countOf(fullSkins(actor, true)),
     skins: skins.full + skins.empty
   };
 }
@@ -53,6 +55,7 @@ export function rationView(members) {
     dry: names(rows.filter(r => r.skins && !r.full)),
     noSkins: names(rows.filter(r => !r.skins)),
     tainted: counted("tainted"),
+    taintedWater: rows.filter(r => r.taintedWater).map(r => `${r.shortName} ${r.taintedWater}`).join(", "),
     spoiled: counted("spoiled"),
     anySpoiled: holders.some(r => r.spoiled)
   };

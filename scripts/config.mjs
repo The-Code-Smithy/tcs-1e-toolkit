@@ -36,6 +36,11 @@ export function registerSettings({ refresh }) {
     scope: "world", config: false, type: new foundry.data.fields.NumberField({ nullable: true, initial: null }), onChange: refresh
   });
 
+  // Hidden: the GM's foraging chances (rules/foraging/chances.mjs); none ship with the module
+  game.settings.register(MODULE, "forageChances", {
+    scope: "world", config: false, type: Object, default: {}, onChange: refresh
+  });
+
   // Hidden: the treasure ledger (coins found, and what has been brought back to safety)
   game.settings.register(MODULE, "treasure", {
     scope: "world", config: false, type: Object, default: {}, onChange: refresh

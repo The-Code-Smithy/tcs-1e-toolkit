@@ -20,13 +20,13 @@ const BUTTONS = "tcs1e-sheet-meals";
 const ownersOf = actor => game.users.filter(user => user.isGM || actor.testUserPermission(user, "OWNER")).map(user => user.id);
 
 /** The card telling the player what their character ate and drank. */
-function mealCard(actor, meals, { eaten, waiting, from, drunk }) {
+function mealCard(actor, meals, { eaten, waiting, from, drunk, waterWaiting }) {
   const lines = [];
   const sources = [...from].map(([name, n]) => t("Rations.CardFrom", { n, name })).join(", ");
   if (eaten) lines.push(t("Rations.CardAte", { n: eaten, from: sources }));
   else if (!waiting) lines.push(t("Rations.CardNoFood"));
   if (eaten && eaten + waiting < meals) lines.push(t("Rations.CardShort", { n: eaten, meals }));
-  if (drunk < meals - waiting) lines.push(t("Rations.CardThirsty", { n: meals - waiting - drunk }));
+  if (drunk + waterWaiting < meals - waiting) lines.push(t("Rations.CardThirsty", { n: meals - waiting - waterWaiting - drunk }));
   // Only a meal they noticed had turned: the GM tells the player
   if (!lines.length) return null;
   return postCard({
