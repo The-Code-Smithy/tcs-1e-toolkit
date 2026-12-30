@@ -181,6 +181,17 @@
         </div>
         <p class="tcs1e-hint">{{wandering.rule}}</p>
         <label class="tcs1e-toggle"><input type="checkbox" data-field="wandering.auto" {{checked wandering.auto}}> {{localize "TCS1E.Wandering.Auto"}}{{#if wandering.nextCheck}} · {{localize "TCS1E.Wandering.Next" n=wandering.nextCheck}}{{/if}}</label>
+        <h4><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Encounters.Roll"}}</h4>
+        <p class="tcs1e-surprise-now">{{surprise.now}}</p>
+        {{#if surprise.notes.length}}<p class="tcs1e-hint tcs1e-surprise-why">{{#each surprise.notes}}{{this}}{{#unless @last}} · {{/unless}}{{/each}}</p>{{/if}}
+        <div class="tcs1e-buttons">
+          <button type="button" data-action="wanderingCheck"><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Wandering.CheckNow"}}</button>
+          <button type="button" data-action="wanderingEncounter" data-tooltip="TCS1E.Wandering.ForceTip"><i class="fa-solid fa-dragon"></i></button>
+        </div>
+        {{#if encounters.waiting}}<p class="tcs1e-encounter-waiting"><i class="fa-solid fa-hourglass-half"></i> {{localize "TCS1E.Encounters.WaitingFor" what=encounters.waiting.headline}}</p>{{/if}}
+        <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.PartyRollTip">{{localize "TCS1E.Surprise.PartyRoll"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.partyRoll" value="{{#if state.ui.partyRoll}}{{state.ui.partyRoll}}{{/if}}"></label>
+        <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{#if encounters.waiting}}{{localize "TCS1E.Encounters.Resolve"}}{{else}}{{localize "TCS1E.Surprise.Roll"}}{{/if}}</button>
+        <p class="tcs1e-hint">{{localize "TCS1E.Surprise.Hint"}}</p>
         <h4><i class="fa-solid fa-eye"></i> {{localize "TCS1E.Watch.Title"}}</h4>
         <label class="tcs1e-row">{{localize "TCS1E.Watch.Hours"}} <input type="number" min="0" step="1" placeholder="—" data-field="watch.hours" value="{{#if watch.hours}}{{watch.hours}}{{/if}}"></label>
         <label class="tcs1e-row">{{localize "TCS1E.Watch.Per"}} <input type="number" min="1" step="1" data-field="watch.per" value="{{watch.per}}"></label>
@@ -205,16 +216,6 @@
           <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.Cond.stealthyTip">{{localize "TCS1E.Surprise.Cond.stealthy"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.stealthy" value="{{#if state.ui.stealthy}}{{state.ui.stealthy}}{{/if}}"></label>
         </div>
         {{#if surprise.watchers}}<p class="tcs1e-surprise-watch"><i class="fa-solid fa-eye"></i> {{localize "TCS1E.Watch.SurpriseFor" names=surprise.watchers}}</p>{{/if}}
-        <p class="tcs1e-surprise-now">{{surprise.now}}</p>
-        <h4><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Encounters.Roll"}}</h4>
-        <div class="tcs1e-buttons">
-          <button type="button" data-action="wanderingCheck"><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Wandering.CheckNow"}}</button>
-          <button type="button" data-action="wanderingEncounter" data-tooltip="TCS1E.Wandering.ForceTip"><i class="fa-solid fa-dragon"></i></button>
-        </div>
-        {{#if encounters.waiting}}<p class="tcs1e-encounter-waiting"><i class="fa-solid fa-hourglass-half"></i> {{localize "TCS1E.Encounters.WaitingFor" what=encounters.waiting.headline}}</p>{{/if}}
-        <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.PartyRollTip">{{localize "TCS1E.Surprise.PartyRoll"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.partyRoll" value="{{#if state.ui.partyRoll}}{{state.ui.partyRoll}}{{/if}}"></label>
-        <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{#if encounters.waiting}}{{localize "TCS1E.Encounters.Resolve"}}{{else}}{{localize "TCS1E.Surprise.Roll"}}{{/if}}</button>
-        <p class="tcs1e-hint">{{localize "TCS1E.Surprise.Hint"}}</p>
       </section>
 
       {{!-- Encounter reaction --}}

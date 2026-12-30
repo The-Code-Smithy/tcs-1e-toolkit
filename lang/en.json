@@ -512,7 +512,7 @@
       "PartyRoll": "Party's d6",
       "PartyRollTip": "If the players roll their own d6, type it here. Leave it blank to roll for them. It's cleared after use.",
       "TheirRoll": "(their roll)",
-      "Now": "Now: party surprised {party} · monsters {monsters}",
+      "Now": "Right now, on a d6, the party is surprised {party} and monsters {monsters}.",
       "Cond": {
         "light": "Party's light is visible",
         "lightTip": "A torch or lantern in the dark gives the party away: party surprised on one more, monsters on one less. OSRIC leaves the amount to the GM.",
@@ -536,7 +536,7 @@
         "rangerNote": "ranger leading",
         "alertNote": "monsters alerted",
         "stealthyNote": "stealthy monster (1-{n})",
-        "bestMemberNote": "{name} makes the party {n} better"
+        "bestMemberNote": "{name} is hard to surprise, so the whole party is {n} better"
       },
       "Never": "never",
       "OnRange": "on 1-{n}",
