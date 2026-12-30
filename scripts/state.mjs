@@ -27,7 +27,7 @@ function defaults() {
     encounter: null,
     concealed: false,
     searchTakesTurn: true,
-    ui: { abreast: 1, reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",
+    ui: { abreast: 1, reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0,
       light: "auto", scout: "auto", scoutDoor: false, noisy: false, rangerLead: false, stealthy: 0 },
     notes: "",
     randomPc: null,

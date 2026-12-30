@@ -53,18 +53,8 @@ function forageView(state, members) {
   };
 }
 
-/** Indoors or outdoors for surprise on its own: chosen, or following the Encounters panel's "Where". */
-function surpriseWhere(state) {
-  const choice = state.ui.where ?? "auto";
-  const followed = state.wandering.mode === "wilderness" ? "outdoors" : "indoors";
-  const where = choice === "auto" ? followed : choice;
-  const placeLabel = place => (place === "outdoors" ? t("Surprise.Where.outdoorsIn", { terrain: state.wandering.terrain }) : t("Surprise.Where.indoors"));
-  return {
-    outdoors: where === "outdoors",
-    whereOptions: choices(["auto", "indoors", "outdoors"],
-      value => (value === "auto" ? t("Surprise.Where.auto", { now: placeLabel(followed) }) : t(`Surprise.Where.${value}`)))
-  };
-}
+/** Surprise on its own is outdoors when the Encounters panel's Where is the wilderness. */
+const outdoorsNow = state => state.wandering.mode === "wilderness";
 
 /**
  * Party members picked for a group of buttons (checks, random pick, notes). An empty pick means
@@ -206,7 +196,6 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
         lightManual: typeof state.ui.light === "boolean",
         scoutManual: typeof state.ui.scout === "boolean",
         rangers: members.filter(m => m.classes.some(cls => cls.key === "ranger")).map(m => m.shortName).join(", "),
-        ...surpriseWhere(state)
       },
       wandering: {
         ...wandering,
@@ -356,7 +345,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const partyRoll = Number(this.#ui("partyRoll")) || 0;
     const state = getState();
     // Settles the encounter waiting on it, or surprise on its own (encounters.mjs)
-    return settleSurprise({ partyRoll, place: { outdoors: surpriseWhere(state).outdoors, terrain: encounterTerrain(state) } });
+    return settleSurprise({ partyRoll, place: { outdoors: outdoorsNow(state), terrain: encounterTerrain(state) } });
   }
 
   static async #onCheck(event, target) {
