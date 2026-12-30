@@ -81,6 +81,9 @@
       "ReadyTip": "Castings still memorized"
     },
     "Party": {
+      "Abreast": "Abreast",
+      "AbreastTip": "Marching order: drag the portraits into order, front to back. This is how many walk side by side.",
+      "Rank": "Rank {n}",
       "Empty": "No party yet. Click Party to choose one (it is the ARS Party Tracker).",
       "Choose": "Party and companions",
       "Edit": "Party",

@@ -11,6 +11,7 @@ import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { applyOrder, resetOrder, sortableSections } from "./section-order.mjs";
+import { ABREAST, sortableMembers, withRanks } from "./marching-order.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { ForageChancesApp } from "./forage-chances.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
@@ -133,6 +134,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       noticeChoice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, target.dataset.choice),
       dismissNotice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, null),
       resetSections: async function () { await resetOrder(); return this.render(); },
+      abreast: (event, target) => updateState(state => { state.ui.abreast = Number(target.dataset.n); }),
       surpriseAuto: (event, target) => updateState(state => { state.ui[target.dataset.key] = "auto"; })
     }
   };
@@ -173,8 +175,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       forage: forageView(state, members),
       encounterTable: encounterTerrain(state),
       canUndo: !!state.undo,
-      // The strip shows those marked away too, greyed out; the panels leave them out
-      strip: strip.members,
+      // The strip shows those marked away too, greyed out; the panels leave them out. It is in
+      // marching order, grouped into ranks by how many walk abreast.
+      strip: withRanks(strip.members, state.ui.abreast),
+      abreast: ABREAST.map(n => ({ n, active: n === state.ui.abreast })),
       carts: strip.carts,
       rest: {
         since: state.sinceRest,
@@ -262,6 +266,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       after: () => CommandApp.partyEditor?.rendered && CommandApp.partyEditor.render()
     });
     memberMenu(strip);
+    sortableMembers(strip);
     // The sections in the GM's own order, dragged by their title bars
     const grid = this.element.querySelector(".tcs1e-grid");
     applyOrder(grid);

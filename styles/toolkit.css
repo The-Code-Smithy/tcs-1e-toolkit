@@ -201,6 +201,12 @@
 .tcs1e .tcs1e-party-edit:hover { border-color: var(--tcs-gold); color: var(--tcs-gold); }
 .tcs1e-henchman .tcs1e-portrait { border-color: var(--tcs-dim); }
 .tcs1e-member-away { opacity: 0.45; filter: grayscale(1); }
+/* Marching order: portraits are dragged into order, grouped into ranks (apps/marching-order.mjs) */
+.tcs1e-member.tcs1e-dragging { opacity: 0.4; outline: 2px dashed var(--tcs-gold); }
+.tcs1e-abreast { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.75em; color: var(--tcs-dim); }
+.tcs1e .tcs1e-abreast button { width: 26px; height: 20px; padding: 0; line-height: 1; font-size: 1em; }
+.tcs1e .tcs1e-abreast button.active { border-color: var(--tcs-gold); color: var(--tcs-gold); }
+.tcs1e-rank { flex: 0 0 auto; align-self: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--tcs-gold); color: var(--tcs-gold); font-size: 0.75em; display: flex; align-items: center; justify-content: center; }
 .tcs1e-pets { position: absolute; left: 3px; bottom: 3px; display: flex; gap: 2px; }
 .tcs1e-pets img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--tcs-good); background: #000; }
 .tcs1e-pets img.tone-warn { border-color: var(--tcs-warn); }

@@ -34,7 +34,14 @@
 
   {{!-- Party strip --}}
   <section class="tcs1e-party">
+    {{#if strip.length}}
+    <div class="tcs1e-abreast" data-tooltip="TCS1E.Party.AbreastTip">
+      <span>{{localize "TCS1E.Party.Abreast"}}</span>
+      {{#each abreast}}<button type="button" class="{{#if active}}active{{/if}}" data-action="abreast" data-n="{{n}}">{{n}}</button>{{/each}}
+    </div>
+    {{/if}}
     {{#each strip}}
+    {{#if rankStart}}<span class="tcs1e-rank" data-tooltip="{{localize 'TCS1E.Party.Rank' n=rank}}">{{rank}}</span>{{/if}}
     <figure class="tcs1e-member{{#if henchman}} tcs1e-henchman{{/if}}{{#if away}} tcs1e-member-away{{/if}}" data-action="openSheet" data-id="{{id}}" data-tooltip="{{name}}<br>{{raceName}} {{classLabel}}{{#if master}}<br>{{localize 'TCS1E.Party.HenchmanOf' name=master.name}}{{/if}}{{#if away}}<br>{{localize 'TCS1E.Party.Away'}}{{/if}}">
       <div class="tcs1e-portrait" style="background-image:url('{{img}}')">
         {{#if riding}}<span class="tcs1e-riding" data-tooltip="{{riding}}"><i class="fa-solid fa-horse"></i></span>{{/if}}
