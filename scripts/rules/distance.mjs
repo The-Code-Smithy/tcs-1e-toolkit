@@ -1,13 +1,32 @@
-/* Encounter distance from the OSRIC compendium tables, shared by wandering encounters and the Surprise panel. */
+/* Encounter distance and direction from the OSRIC compendium tables, drawn when surprise is settled. */
 import { t } from "../config.mjs";
 import { DATA } from "../data.mjs";
 import { roll } from "../chat.mjs";
-import { drawDistance, findTable, plain } from "../tables.mjs";
+import { drawDeep, drawDistance, findTable, plain } from "../tables.mjs";
 
 const shortDistance = text => {
   const m = plain(text).match(/(\d+)\s*(feet|foot|ft|yards?|yd)/i);
   return m ? `${m[1]} ${/^y/i.test(m[2]) ? "yd" : "ft"}` : plain(text);
 };
+
+const shortDirection = text => {
+  const p = plain(text);
+  const m = p.match(/from (\d+ o'clock)/i) ?? p.match(/to the ([a-z-]+)/i);
+  return m ? m[1].replace(/O'Clock/i, "o'clock") : p;
+};
+
+/**
+ * Which way the foe comes from: a table the encounter or distance table pointed at, else the usual one.
+ * @returns {Promise<{short: string, full: string, trace: object[]}|null>}
+ */
+export async function encounterDirection({ outdoors, linked = [] }) {
+  const c = DATA.config.compendium;
+  const directionTable = linked[0] ?? await findTable(outdoors ? c.directionOverland : c.direction);
+  if (!directionTable) return null;
+  const direction = await drawDeep(directionTable);
+  const full = direction.lines.join(" ");
+  return { short: shortDirection(full), full, trace: direction.refs.trace };
+}
 
 /** The overland distance table for a terrain (forest, tundra and wetlands have their own). */
 export function overlandDistanceTable(terrain) {

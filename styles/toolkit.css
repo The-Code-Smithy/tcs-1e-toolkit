@@ -201,6 +201,9 @@
 .tcs1e .tcs1e-party-edit:hover { border-color: var(--tcs-gold); color: var(--tcs-gold); }
 .tcs1e-henchman .tcs1e-portrait { border-color: var(--tcs-dim); }
 .tcs1e-member-away { opacity: 0.45; filter: grayscale(1); }
+/* The Encounters panel: its parts under small headings, and an encounter waiting on surprise */
+.tcs1e-panel h4 { margin: 6px 0 0; color: var(--tcs-accent); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px dotted var(--tcs-line); }
+.tcs1e-encounter-waiting { margin: 0; padding: 4px 6px; border: 1px solid var(--tcs-gold); border-radius: 4px; color: var(--tcs-gold); }
 /* The watch (rules/watch.mjs) */
 .tcs1e-on-watch { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.7); color: var(--tcs-gold); border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.75em; }
 .tcs1e-watch-list { margin: 0; padding-left: 1.4em; }

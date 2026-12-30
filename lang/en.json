@@ -149,6 +149,14 @@
       "Rested": "The party rests.",
       "Undone": "Last advance undone."
     },
+    "Encounters": {
+      "Title": "Encounters",
+      "WhereWhen": "Where and when",
+      "Roll": "Check and encounter",
+      "Waiting": "waiting on the party's surprise roll (Encounters panel). Distance and direction come with it.",
+      "WaitingFor": "Waiting on the party's surprise roll: {what}. Have them roll a d6, type it in Party's d6, and click Resolve surprise.",
+      "Resolve": "Resolve surprise"
+    },
     "Watch": {
       "Title": "Watch",
       "Hours": "Each watch (hours)",

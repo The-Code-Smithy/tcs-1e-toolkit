@@ -21,7 +21,8 @@ import { encumbranceRows, mounted, stripView, withLoad } from "../rules/carriers
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
-import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
+import { reaction, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
+import { settleSurprise, waitingEncounter } from "../rules/encounters.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
 import { convertToMeals, eat } from "../rules/provisions/meals.mjs";
 import { discardSpoiled } from "../rules/provisions/spoilage.mjs";
@@ -52,7 +53,7 @@ function forageView(state, members) {
   };
 }
 
-/** Indoors or outdoors for the Surprise panel: chosen, or following the Wandering Monsters "Where". */
+/** Indoors or outdoors for surprise on its own: chosen, or following the Encounters panel's "Where". */
 function surpriseWhere(state) {
   const choice = state.ui.where ?? "auto";
   const followed = state.wandering.mode === "wilderness" ? "outdoors" : "indoors";
@@ -187,6 +188,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       // marching order, grouped into ranks by how many walk abreast.
       strip: withRanks(strip.members, state.ui.abreast).map(member => ({ ...member, onWatch: onWatch.has(member.id) })),
       watch: { ...state.watch, now: watch, unset: state.watch.on && !watch },
+      encounters: { waiting: waitingEncounter(state) },
       abreast: ABREAST.map(n => ({ n, active: n === state.ui.abreast })),
       carts: strip.carts,
       rest: {
@@ -353,21 +355,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSurprise() {
     const partyRoll = Number(this.#ui("partyRoll")) || 0;
     const state = getState();
-    // While the watch is on, those on watch face it and everyone else is asleep
-    const { members, asleep } = surpriseFor(state.watch, party());
-    const chances = surpriseChances({ ui: state.ui, lights: state.lights, members });
-    await surprise({
-      members,
-      asleep,
-      partyChance: chances.party,
-      monsterChance: chances.monsters,
-      monstersAlert: chances.on.alert,
-      partyRoll,
-      notes: chances.notes,
-      where: { outdoors: surpriseWhere(state).outdoors, terrain: encounterTerrain(state), noisy: chances.on.noisy }
-    });
-    // A typed roll is used once
-    if (partyRoll) await updateState(state => { state.ui.partyRoll = 0; });
+    // Settles the encounter waiting on it, or surprise on its own (encounters.mjs)
+    return settleSurprise({ partyRoll, place: { outdoors: surpriseWhere(state).outdoors, terrain: encounterTerrain(state) } });
   }
 
   static async #onCheck(event, target) {

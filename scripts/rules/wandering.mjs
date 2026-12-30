@@ -3,12 +3,9 @@ import { diceList, postCard, roll } from "../chat.mjs";
 import { MODULE, t } from "../config.mjs";
 import { DATA, rowFor, table } from "../data.mjs";
 import { pad2 } from "../format.mjs";
-import { getState, log } from "../state.mjs";
+import { getState, log, updateState } from "../state.mjs";
 import { drawDeep, findTable, plain } from "../tables.mjs";
-import { encounterDistance } from "./distance.mjs";
 import { encounterTerrain } from "./terrain.mjs";
-import { party } from "../party.mjs";
-import { surpriseChances, surpriseOutcome, surpriseRange } from "./encounter.mjs";
 
 const inRange = (range, value) => {
   if (!range || range === "-") return false;
@@ -98,15 +95,11 @@ async function monsterChip({ uuid, name }) {
     .replace(/data-tooltip="[^"]*"/, `data-tooltip="${t("Wandering.DragTip")}"`);
 }
 
-const shortDirection = text => {
-  const p = plain(text);
-  const m = p.match(/from (\d+ o'clock)/i) ?? p.match(/to the ([a-z-]+)/i);
-  return m ? m[1].replace(/O'Clock/i, "o'clock") : p;
-};
 
 /**
- * Who meets what. The card leads with a one-line summary, the monsters as draggable links, and
- * surprise, distance and direction; the rest (sub-tables, full text, dice) is folded under Details.
+ * Who meets what. The card leads with a one-line summary and the monsters as draggable links; the
+ * rest (sub-tables, full text, dice) is folded under Details. Surprise, distance and direction come
+ * when the party rolls for surprise (encounters.mjs, the Encounters panel).
  */
 export async function rollEncounter({ quietRolls = [], setup } = {}) {
   const current = getState();
@@ -114,7 +107,6 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
   const state = setup
     ? { ...current, dungeonLevel: setup.dungeonLevel, wandering: { ...current.wandering, ...setup.wandering } }
     : current;
-  const c = DATA.config.compendium;
   const shownRolls = [...quietRolls];
   const where = [];
   const details = [];
@@ -134,35 +126,21 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
     headline = fallback ?? t("Wandering.NoTable", { name });
   }
 
-  // Surprise first: in a dungeon or town, a surprised party meets the foe closer
-  // Same conditions as the Surprise panel: light, noise, scouts, alert or stealthy monsters
-  const chances = surpriseChances({ ui: state.ui, lights: state.lights, members: party() });
-  const [partyDie, monsterDie] = await Promise.all([roll("1d6"), roll("1d6")]);
-  shownRolls.push(partyDie, monsterDie);
-  const { surprised, surpriseDie } = surpriseOutcome({
-    partyDie: partyDie.total, monsterDie: monsterDie.total, partyChance: chances.party, monsterChance: chances.monsters
+  // Surprise, distance and direction wait for the party's own surprise roll (Encounters panel): the
+  // monsters' die is rolled now, and the tables the encounter table points at are kept for then
+  const monsterDie = await roll("1d6");
+  shownRolls.push(monsterDie);
+  const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Encounters.Waiting")}</li>`];
+  await updateState(next => {
+    next.encounter = {
+      headline: plain(headline),
+      monsterDie: monsterDie.total,
+      outdoors: !!overland,
+      terrain: encounterTerrain(state),
+      distance: refs.distance.map(tbl => tbl.uuid),
+      direction: refs.direction.map(tbl => tbl.uuid)
+    };
   });
-  const seg = (die, on) => (die.total <= on ? t("Wandering.SurprisedFor", { n: die.total }) : t("Wandering.NotSurprised"));
-  const facts = [`<li><strong>${t("Surprise.Title")}</strong> ${t("Surprise.Party")} ${seg(partyDie, chances.party)} · ${t("Surprise.Monsters")} ${seg(monsterDie, chances.monsters)}</li>`];
-  if (chances.notes.length) details.push(`<p>${t("Surprise.Title")}: ${t("Surprise.Now", { party: surpriseRange(chances.party), monsters: surpriseRange(chances.monsters) })} (${chances.notes.join("; ")})</p>`);
-
-  // Distance: the table the encounter table points at, else the usual one for the place
-  const distance = await encounterDistance({ outdoors: !!overland, terrain: encounterTerrain(state), surprised, surpriseDie, noisy: chances.on.noisy, linked: refs.distance });
-  if (distance) {
-    trace.push(...distance.trace);
-    refs.direction.push(...distance.direction);
-    facts.push(`<li><strong>${t("Wandering.Distance")}</strong> ${distance.short}</li>`);
-    details.push(`<p>${t("Wandering.Distance")}: ${distance.full}</p>`);
-  }
-
-  const directionTable = refs.direction[0] ?? await findTable(overland ? c.directionOverland : c.direction);
-  if (directionTable) {
-    const direction = await drawDeep(directionTable);
-    trace.push(...direction.refs.trace);
-    const full = direction.lines.join(" ");
-    facts.push(`<li><strong>${t("Wandering.From")}</strong> ${shortDirection(full)}</li>`);
-    details.push(`<p>${full}</p>`);
-  }
 
   const chips = (await Promise.all(refs.actors.slice(0, 12).map(monsterChip))).join("");
   const dice = diceList(trace);
@@ -174,7 +152,7 @@ export async function rollEncounter({ quietRolls = [], setup } = {}) {
     <details class="tcs1e-details">
       <summary>${t("Wandering.Details")}</summary>
       ${details.join("")}
-      ${dice ? `<ul class="tcs1e-dice">${dice}<li>${t("Surprise.Party")}: d6 → ${partyDie.total} · ${t("Surprise.Monsters")}: d6 → ${monsterDie.total}</li></ul>` : ""}
+      <ul class="tcs1e-dice">${dice}<li>${t("Surprise.Monsters")}: d6 → ${monsterDie.total}</li></ul>
     </details>
     <button type="button" class="tcs1e-reroll" data-tcs1e-reroll><i class="fa-solid fa-rotate"></i> ${t("Wandering.Reroll")}</button>`;
   const { terrain, urbanTime, tableUuid } = state.wandering;

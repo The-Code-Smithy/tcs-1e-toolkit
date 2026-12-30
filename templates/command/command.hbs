@@ -110,19 +110,6 @@
         </div>
       </section>
 
-      {{!-- Watch --}}
-      <section data-section="watch" class="tcs1e-panel">
-        <h3><i class="fa-solid fa-eye"></i> {{localize "TCS1E.Watch.Title"}}</h3>
-        <label class="tcs1e-row">{{localize "TCS1E.Watch.Hours"}} <input type="number" min="0" step="1" placeholder="—" data-field="watch.hours" value="{{#if watch.hours}}{{watch.hours}}{{/if}}"></label>
-        <label class="tcs1e-row">{{localize "TCS1E.Watch.Per"}} <input type="number" min="1" step="1" data-field="watch.per" value="{{watch.per}}"></label>
-        <button type="button" class="{{#if watch.on}}tcs1e-primary{{/if}}" data-action="toggleWatch"><i class="fa-solid {{#if watch.on}}fa-sun{{else}}fa-moon{{/if}}"></i> {{#if watch.on}}{{localize "TCS1E.Watch.Stop"}}{{else}}{{localize "TCS1E.Watch.Start"}}{{/if}}</button>
-        {{#if watch.unset}}<p class="tcs1e-warn">{{localize "TCS1E.Watch.NoHours"}}</p>{{/if}}
-        {{#if watch.now}}
-        <ol class="tcs1e-watch-list">{{#each watch.now.rows}}<li class="{{#if current}}current{{/if}}"><time>{{time}}</time> {{names}}</li>{{/each}}</ol>
-        {{/if}}
-        <p class="tcs1e-hint">{{localize "TCS1E.Watch.Hint"}}</p>
-      </section>
-
       {{!-- Foraging --}}
       <section data-section="forage" class="tcs1e-panel">
         <h3><i class="fa-solid fa-seedling"></i> {{localize "TCS1E.Forage.Title"}}
@@ -148,9 +135,10 @@
         <button type="button" class="tcs1e-primary" data-action="resolveTasks" {{disabled (or (not forage.terrainOk) (not forage.anyTask))}} data-tooltip="TCS1E.Forage.ResolveTip"><i class="fa-solid fa-campground"></i> {{localize "TCS1E.Forage.Resolve"}}</button>
       </section>
 
-      {{!-- Wandering monsters --}}
-      <section data-section="wandering" class="tcs1e-panel">
-        <h3><i class="fa-solid fa-dragon"></i> {{localize "TCS1E.Wandering.Title"}}</h3>
+      {{!-- Encounters: where and when, the watch, surprise, and one encounter from check to distance --}}
+      <section data-section="encounters" class="tcs1e-panel tcs1e-tall">
+        <h3><i class="fa-solid fa-dragon"></i> {{localize "TCS1E.Encounters.Title"}}</h3>
+        <h4>{{localize "TCS1E.Encounters.WhereWhen"}}</h4>
         <label class="tcs1e-row">{{localize "TCS1E.Wandering.Where"}}
           <select data-field="wandering.mode">
             {{selectOptions wandering.modes selected=wandering.mode}}
@@ -193,30 +181,22 @@
         </div>
         <p class="tcs1e-hint">{{wandering.rule}}</p>
         <label class="tcs1e-toggle"><input type="checkbox" data-field="wandering.auto" {{checked wandering.auto}}> {{localize "TCS1E.Wandering.Auto"}}{{#if wandering.nextCheck}} · {{localize "TCS1E.Wandering.Next" n=wandering.nextCheck}}{{/if}}</label>
-        <div class="tcs1e-buttons">
-          <button type="button" data-action="wanderingCheck"><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Wandering.CheckNow"}}</button>
-          <button type="button" data-action="wanderingEncounter" data-tooltip="TCS1E.Wandering.ForceTip"><i class="fa-solid fa-dragon"></i></button>
-        </div>
-      </section>
-
-      {{!-- Encounter reaction --}}
-      <section data-section="reaction" class="tcs1e-panel">
-        <h3><i class="fa-solid fa-masks-theater"></i> {{localize "TCS1E.Reaction.Title"}}</h3>
-        <div class="tcs1e-chips">{{> chips chips=reaction.chips}}</div>
-        <p>{{#if reaction.speaker}}{{localize "TCS1E.Reaction.Speaker" name=reaction.speaker.shortName cha=reaction.speaker.abilities.cha}} <strong>{{reaction.speaker.cha.reaction}}%</strong>{{/if}}</p>
-        <label class="tcs1e-row">{{localize "TCS1E.Reaction.Situational"}} <input type="number" data-field="ui.reactionMod" value="{{state.ui.reactionMod}}"></label>
-        <button type="button" class="tcs1e-primary" data-action="reaction"><i class="fa-solid fa-comments"></i> {{localize "TCS1E.Reaction.Roll"}}</button>
-      </section>
-
-      {{!-- Surprise --}}
-      <section data-section="surprise" class="tcs1e-panel">
-        <h3><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h3>
+        <h4><i class="fa-solid fa-eye"></i> {{localize "TCS1E.Watch.Title"}}</h4>
+        <label class="tcs1e-row">{{localize "TCS1E.Watch.Hours"}} <input type="number" min="0" step="1" placeholder="—" data-field="watch.hours" value="{{#if watch.hours}}{{watch.hours}}{{/if}}"></label>
+        <label class="tcs1e-row">{{localize "TCS1E.Watch.Per"}} <input type="number" min="1" step="1" data-field="watch.per" value="{{watch.per}}"></label>
+        <button type="button" class="{{#if watch.on}}tcs1e-primary{{/if}}" data-action="toggleWatch"><i class="fa-solid {{#if watch.on}}fa-sun{{else}}fa-moon{{/if}}"></i> {{#if watch.on}}{{localize "TCS1E.Watch.Stop"}}{{else}}{{localize "TCS1E.Watch.Start"}}{{/if}}</button>
+        {{#if watch.unset}}<p class="tcs1e-warn">{{localize "TCS1E.Watch.NoHours"}}</p>{{/if}}
+        {{#if watch.now}}
+        <ol class="tcs1e-watch-list">{{#each watch.now.rows}}<li class="{{#if current}}current{{/if}}"><time>{{time}}</time> {{names}}</li>{{/each}}</ol>
+        {{/if}}
+        <p class="tcs1e-hint">{{localize "TCS1E.Watch.Hint"}}</p>
+        <h4><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Title"}}</h4>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.PartyOn"}} <input type="number" min="0" max="6" data-field="ui.partySurprised" value="{{state.ui.partySurprised}}"></label>
         <label class="tcs1e-row">{{localize "TCS1E.Surprise.MonstersOn"}} <input type="number" min="0" max="6" data-field="ui.monstersSurprised" value="{{state.ui.monstersSurprised}}"></label>
         <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.Where.tip">{{localize "TCS1E.Surprise.Where.label"}}
           <select data-field="ui.where">{{selectOptions surprise.whereOptions selected=state.ui.where}}</select></label>
-        {{#if surprise.outdoors}}<label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
-          <select data-field="wandering.terrain">{{selectOptions terrains selected=wandering.terrain}}</select></label>{{/if}}
+        {{#if surprise.outdoors}}{{#unless wandering.wilderness}}<label class="tcs1e-row">{{localize "TCS1E.Wandering.Terrain"}}
+          <select data-field="wandering.terrain">{{selectOptions terrains selected=wandering.terrain}}</select></label>{{/unless}}{{/if}}
         <div class="tcs1e-conditions">
           <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.lightTip"><input type="checkbox" data-field="ui.light" {{checked surprise.on.light}}> {{localize "TCS1E.Surprise.Cond.light"}}
             {{#if surprise.lightManual}}<a data-action="surpriseAuto" data-key="light" data-tooltip="TCS1E.Surprise.Cond.backToAuto"><i class="fa-solid fa-rotate-left"></i></a>{{else}}<small>{{localize "TCS1E.Surprise.Cond.auto"}}</small>{{/if}}</label>
@@ -230,9 +210,24 @@
         </div>
         {{#if surprise.watchers}}<p class="tcs1e-surprise-watch"><i class="fa-solid fa-eye"></i> {{localize "TCS1E.Watch.SurpriseFor" names=surprise.watchers}}</p>{{/if}}
         <p class="tcs1e-surprise-now">{{surprise.now}}</p>
+        <h4><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Encounters.Roll"}}</h4>
+        <div class="tcs1e-buttons">
+          <button type="button" data-action="wanderingCheck"><i class="fa-solid fa-dice-d6"></i> {{localize "TCS1E.Wandering.CheckNow"}}</button>
+          <button type="button" data-action="wanderingEncounter" data-tooltip="TCS1E.Wandering.ForceTip"><i class="fa-solid fa-dragon"></i></button>
+        </div>
+        {{#if encounters.waiting}}<p class="tcs1e-encounter-waiting"><i class="fa-solid fa-hourglass-half"></i> {{localize "TCS1E.Encounters.WaitingFor" what=encounters.waiting.headline}}</p>{{/if}}
         <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.PartyRollTip">{{localize "TCS1E.Surprise.PartyRoll"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.partyRoll" value="{{#if state.ui.partyRoll}}{{state.ui.partyRoll}}{{/if}}"></label>
-        <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Roll"}}</button>
+        <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{#if encounters.waiting}}{{localize "TCS1E.Encounters.Resolve"}}{{else}}{{localize "TCS1E.Surprise.Roll"}}{{/if}}</button>
         <p class="tcs1e-hint">{{localize "TCS1E.Surprise.Hint"}}</p>
+      </section>
+
+      {{!-- Encounter reaction --}}
+      <section data-section="reaction" class="tcs1e-panel">
+        <h3><i class="fa-solid fa-masks-theater"></i> {{localize "TCS1E.Reaction.Title"}}</h3>
+        <div class="tcs1e-chips">{{> chips chips=reaction.chips}}</div>
+        <p>{{#if reaction.speaker}}{{localize "TCS1E.Reaction.Speaker" name=reaction.speaker.shortName cha=reaction.speaker.abilities.cha}} <strong>{{reaction.speaker.cha.reaction}}%</strong>{{/if}}</p>
+        <label class="tcs1e-row">{{localize "TCS1E.Reaction.Situational"}} <input type="number" data-field="ui.reactionMod" value="{{state.ui.reactionMod}}"></label>
+        <button type="button" class="tcs1e-primary" data-action="reaction"><i class="fa-solid fa-comments"></i> {{localize "TCS1E.Reaction.Roll"}}</button>
       </section>
 
       {{!-- Movement --}}

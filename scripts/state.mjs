@@ -23,6 +23,8 @@ function defaults() {
     forage: { tasks: {}, day: null, done: {}, partyDone: {} },
     // The night's watch: kept from when it was turned on, in marching order (rules/watch.mjs)
     watch: { on: false, start: null, hours: 0, per: 1 },
+    // The encounter waiting on the party's surprise roll (rules/encounters.mjs)
+    encounter: null,
     concealed: false,
     searchTakesTurn: true,
     ui: { abreast: 1, reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",
