@@ -8,6 +8,9 @@ import { log } from "../state.mjs";
 import { encounterDirection, encounterDistance } from "./distance.mjs";
 
 /** "on 1-3", "on 1", or "never" when a side can't be surprised. */
+/** "3 in 6 (1-3)", "1 in 6 (a roll of 1)", or "never": the chance and the rolls that surprise. */
+export const surpriseOdds = n => (n > 1 ? t("Surprise.OddsRange", { n }) : n === 1 ? t("Surprise.OddsOne") : t("Surprise.Never"));
+
 export const surpriseRange = n => (n > 1 ? t("Surprise.OnRange", { n }) : n === 1 ? t("Surprise.OnOne") : t("Surprise.Never"));
 
 /**

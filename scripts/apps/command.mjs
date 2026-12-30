@@ -21,7 +21,7 @@ import { encumbranceRows, mounted, stripView, withLoad } from "../rules/carriers
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
-import { reaction, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
+import { reaction, surpriseChances, surpriseOdds } from "../rules/encounter.mjs";
 import { settleSurprise, waitingEncounter } from "../rules/encounters.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
 import { convertToMeals, eat } from "../rules/provisions/meals.mjs";
@@ -192,7 +192,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       surprise: {
         ...surpriseChances({ ui: state.ui, lights: state.lights, members: spotting.members }),
         watchers: spotting.asleep.length ? spotting.members.map(member => member.shortName).join(", ") : null,
-        get now() { return t("Surprise.Now", { party: surpriseRange(this.party), monsters: surpriseRange(this.monsters) }); },
+        get now() { return t("Surprise.Now", { party: surpriseOdds(this.party), monsters: surpriseOdds(this.monsters) }); },
         lightManual: typeof state.ui.light === "boolean",
         scoutManual: typeof state.ui.scout === "boolean",
         rangers: members.filter(m => m.classes.some(cls => cls.key === "ranger")).map(m => m.shortName).join(", "),
