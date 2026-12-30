@@ -12,6 +12,7 @@ import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { applyOrder, resetOrder, sortableSections } from "./section-order.mjs";
 import { ABREAST, sortableMembers, withRanks } from "./marching-order.mjs";
+import { surpriseFor, watchNow } from "../rules/watch.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { ForageChancesApp } from "./forage-chances.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
@@ -134,6 +135,10 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       noticeChoice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, target.dataset.choice),
       dismissNotice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, null),
       resetSections: async function () { await resetOrder(); return this.render(); },
+      toggleWatch: () => updateState(state => {
+        state.watch.on = !state.watch.on;
+        state.watch.start = state.watch.on ? game.time.worldTime : null;
+      }),
       abreast: (event, target) => updateState(state => { state.ui.abreast = Number(target.dataset.n); }),
       surpriseAuto: (event, target) => updateState(state => { state.ui[target.dataset.key] = "auto"; })
     }
@@ -160,6 +165,9 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const movers = [...walkers.filter(m => m.moveFeet > 0 || m.riding), ...carriers.filter(c => c.baseFeet > 0 || c.pulled)];
     const slowest = movers.reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
     const strip = stripView(wholeParty());
+    const watch = watchNow(state.watch, members);
+    const onWatch = new Set(watch?.current.map(member => member.id) ?? []);
+    const spotting = surpriseFor(state.watch, members);
     const restEvery = DATA.config.rest.every;
     const wandering = state.wandering;
     const nextCheck = wandering.every > 0 ? wandering.every - (state.turn % wandering.every) : null;
@@ -177,7 +185,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       canUndo: !!state.undo,
       // The strip shows those marked away too, greyed out; the panels leave them out. It is in
       // marching order, grouped into ranks by how many walk abreast.
-      strip: withRanks(strip.members, state.ui.abreast),
+      strip: withRanks(strip.members, state.ui.abreast).map(member => ({ ...member, onWatch: onWatch.has(member.id) })),
+      watch: { ...state.watch, now: watch, unset: state.watch.on && !watch },
       abreast: ABREAST.map(n => ({ n, active: n === state.ui.abreast })),
       carts: strip.carts,
       rest: {
@@ -189,7 +198,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       rations: { ...rationView(members), inMeals: !!state.rationsInMeals },
       notices: noticesView(),
       surprise: {
-        ...surpriseChances({ ui: state.ui, lights: state.lights, members }),
+        ...surpriseChances({ ui: state.ui, lights: state.lights, members: spotting.members }),
+        watchers: spotting.asleep.length ? spotting.members.map(member => member.shortName).join(", ") : null,
         get now() { return t("Surprise.Now", { party: surpriseRange(this.party), monsters: surpriseRange(this.monsters) }); },
         lightManual: typeof state.ui.light === "boolean",
         scoutManual: typeof state.ui.scout === "boolean",
@@ -343,10 +353,12 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSurprise() {
     const partyRoll = Number(this.#ui("partyRoll")) || 0;
     const state = getState();
-    const members = party();
+    // While the watch is on, those on watch face it and everyone else is asleep
+    const { members, asleep } = surpriseFor(state.watch, party());
     const chances = surpriseChances({ ui: state.ui, lights: state.lights, members });
     await surprise({
       members,
+      asleep,
       partyChance: chances.party,
       monsterChance: chances.monsters,
       monstersAlert: chances.on.alert,

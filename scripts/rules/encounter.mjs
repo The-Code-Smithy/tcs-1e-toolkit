@@ -147,7 +147,7 @@ const segmentsFor = (die, chance) => (die <= chance ? die : 0);
  * @param {number} [args.partyRoll]      The players rolled their own d6: use it instead of rolling
  * @param {string[]} [args.notes]        Conditions behind the chances, shown on the card
  */
-export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0, notes = [], where = null }) {
+export async function surprise({ members, asleep = [], partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0, notes = [], where = null }) {
   const manual = partyRoll >= 1 && partyRoll <= 6;
   const [partyDie, monsterDie] = await Promise.all([manual ? roll(String(partyRoll)) : roll("1d6"), roll("1d6")]);
   const monsterSeg = monstersAlert ? 0 : segmentsFor(monsterDie.total, monsterChance);
@@ -179,7 +179,7 @@ export async function surprise({ members, partyChance = 2, monsterChance = 2, mo
   }
   const dice = distanceTrace.length ? `<details class="tcs1e-details"><summary>${t("Wandering.Details")}</summary><ul class="tcs1e-dice">${diceList(distanceTrace)}</ul></details>` : "";
   const body = `<p>${t("Surprise.Party")}: ${partyDie.total}${manual ? ` ${t("Surprise.TheirRoll")}` : ""} (${surpriseRange(partyChance)}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (${surpriseRange(monsterChance)}), ${segText(monsterSeg)}`}</p>
-    <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>
+    <ul>${lines}</ul>${asleep.length ? `<p>${t("Watch.Asleep", { names: asleep.map(member => member.shortName).join(", ") })}</p>` : ""}<p class="tcs1e-result">${edge}</p>
     ${distanceLine}
     ${notes.length ? `<p class="tcs1e-hint">${notes.join(" · ")}</p>` : ""}
     ${dice}`;

@@ -21,6 +21,8 @@ function defaults() {
     picks: { reaction: null, checks: [], random: [], notes: [] },
     // Each character's foraging task, and the searches each has made today (rules/foraging/resolve.mjs)
     forage: { tasks: {}, day: null, done: {}, partyDone: {} },
+    // The night's watch: kept from when it was turned on, in marching order (rules/watch.mjs)
+    watch: { on: false, start: null, hours: 0, per: 1 },
     concealed: false,
     searchTakesTurn: true,
     ui: { abreast: 1, reactionMod: 0, partySurprised: 2, monstersSurprised: 2, monstersAlert: false, trackOutdoors: false, partyRoll: 0, where: "auto",

@@ -51,6 +51,7 @@
         </span>
         {{/if}}
         <span class="tcs1e-move"><i class="fa-solid fa-person-running"></i> {{moveInches}}"</span>
+        {{#if onWatch}}<span class="tcs1e-on-watch" data-tooltip="TCS1E.Watch.OnWatch"><i class="fa-solid fa-eye"></i></span>{{/if}}
         <a class="tcs1e-remove" data-action="removeMember" data-tooltip="TCS1E.Party.Remove"><i class="fa-solid fa-xmark"></i></a>
       </div>
       <figcaption>{{shortName}}</figcaption>
@@ -107,6 +108,19 @@
           <button type="button" data-action="refill" data-tooltip="TCS1E.Rations.RefillTip"><i class="fa-solid fa-droplet"></i> {{localize "TCS1E.Rations.Refill"}}</button>
           {{#if rations.anySpoiled}}<button type="button" data-action="discardSpoiled"><i class="fa-solid fa-trash"></i> {{localize "TCS1E.Rations.Discard"}}</button>{{/if}}
         </div>
+      </section>
+
+      {{!-- Watch --}}
+      <section data-section="watch" class="tcs1e-panel">
+        <h3><i class="fa-solid fa-eye"></i> {{localize "TCS1E.Watch.Title"}}</h3>
+        <label class="tcs1e-row">{{localize "TCS1E.Watch.Hours"}} <input type="number" min="0" step="1" placeholder="—" data-field="watch.hours" value="{{#if watch.hours}}{{watch.hours}}{{/if}}"></label>
+        <label class="tcs1e-row">{{localize "TCS1E.Watch.Per"}} <input type="number" min="1" step="1" data-field="watch.per" value="{{watch.per}}"></label>
+        <button type="button" class="{{#if watch.on}}tcs1e-primary{{/if}}" data-action="toggleWatch"><i class="fa-solid {{#if watch.on}}fa-sun{{else}}fa-moon{{/if}}"></i> {{#if watch.on}}{{localize "TCS1E.Watch.Stop"}}{{else}}{{localize "TCS1E.Watch.Start"}}{{/if}}</button>
+        {{#if watch.unset}}<p class="tcs1e-warn">{{localize "TCS1E.Watch.NoHours"}}</p>{{/if}}
+        {{#if watch.now}}
+        <ol class="tcs1e-watch-list">{{#each watch.now.rows}}<li class="{{#if current}}current{{/if}}"><time>{{time}}</time> {{names}}</li>{{/each}}</ol>
+        {{/if}}
+        <p class="tcs1e-hint">{{localize "TCS1E.Watch.Hint"}}</p>
       </section>
 
       {{!-- Foraging --}}
@@ -214,6 +228,7 @@
           <label class="tcs1e-toggle" data-tooltip="TCS1E.Surprise.Cond.alertTip"><input type="checkbox" data-field="ui.monstersAlert" {{checked state.ui.monstersAlert}}> {{localize "TCS1E.Surprise.MonstersAlert"}}</label>
           <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.Cond.stealthyTip">{{localize "TCS1E.Surprise.Cond.stealthy"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.stealthy" value="{{#if state.ui.stealthy}}{{state.ui.stealthy}}{{/if}}"></label>
         </div>
+        {{#if surprise.watchers}}<p class="tcs1e-surprise-watch"><i class="fa-solid fa-eye"></i> {{localize "TCS1E.Watch.SurpriseFor" names=surprise.watchers}}</p>{{/if}}
         <p class="tcs1e-surprise-now">{{surprise.now}}</p>
         <label class="tcs1e-row" data-tooltip="TCS1E.Surprise.PartyRollTip">{{localize "TCS1E.Surprise.PartyRoll"}} <input type="number" min="0" max="6" placeholder="—" data-field="ui.partyRoll" value="{{#if state.ui.partyRoll}}{{state.ui.partyRoll}}{{/if}}"></label>
         <button type="button" class="tcs1e-primary" data-action="surprise"><i class="fa-solid fa-bolt"></i> {{localize "TCS1E.Surprise.Roll"}}</button>

@@ -149,6 +149,18 @@
       "Rested": "The party rests.",
       "Undone": "Last advance undone."
     },
+    "Watch": {
+      "Title": "Watch",
+      "Hours": "Each watch (hours)",
+      "Per": "On watch at a time",
+      "Start": "Set the watch",
+      "Stop": "End the watch",
+      "NoHours": "Type how many hours a watch lasts.",
+      "OnWatch": "On watch",
+      "Asleep": "Asleep: {names}.",
+      "SurpriseFor": "On watch: {names}. The roll is for them; everyone else is asleep.",
+      "Hint": "Watches go in marching order from the front, starting now, and start over at the front until you end the watch. Anyone away stands none."
+    },
     "Rest": {
       "Title": "Rest & Rations",
       "Since": "{n} turns since rest",
