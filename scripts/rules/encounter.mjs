@@ -5,9 +5,12 @@ import { DATA, rowFor, table } from "../data.mjs";
 import { signed } from "../format.mjs";
 import { describe } from "../party.mjs";
 import { log } from "../state.mjs";
-import { encounterDistance } from "./distance.mjs";
+import { encounterDirection, encounterDistance } from "./distance.mjs";
 
 /** "on 1-3", "on 1", or "never" when a side can't be surprised. */
+/** "3 in 6 (1-3)", "1 in 6 (a roll of 1)", or "never": the chance and the rolls that surprise. */
+export const surpriseOdds = n => (n > 1 ? t("Surprise.OddsRange", { n }) : n === 1 ? t("Surprise.OddsOne") : t("Surprise.Never"));
+
 export const surpriseRange = n => (n > 1 ? t("Surprise.OnRange", { n }) : n === 1 ? t("Surprise.OnOne") : t("Surprise.Never"));
 
 /**
@@ -146,10 +149,15 @@ const segmentsFor = (die, chance) => (die <= chance ? die : 0);
  * @param {boolean} [args.monstersAlert] Monsters were warned and don't roll
  * @param {number} [args.partyRoll]      The players rolled their own d6: use it instead of rolling
  * @param {string[]} [args.notes]        Conditions behind the chances, shown on the card
+ * @param {object[]} [args.asleep]       Those asleep while others keep watch, named on the card
+ * @param {number} [args.monsterRoll]    The monsters' d6, already rolled with the encounter
+ * @param {object} [args.where]          Draw the distance: { outdoors, terrain, noisy, linked }; with
+ *                                       direction: { linked } the direction too (an encounter waiting on this)
  */
-export async function surprise({ members, partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0, notes = [], where = null }) {
+export async function surprise({ members, asleep = [], partyChance = 2, monsterChance = 2, monstersAlert = false, partyRoll = 0, monsterRoll = 0, notes = [], where = null }) {
   const manual = partyRoll >= 1 && partyRoll <= 6;
-  const [partyDie, monsterDie] = await Promise.all([manual ? roll(String(partyRoll)) : roll("1d6"), roll("1d6")]);
+  const rolledBefore = monsterRoll >= 1 && monsterRoll <= 6;
+  const [partyDie, monsterDie] = await Promise.all([manual ? roll(String(partyRoll)) : roll("1d6"), rolledBefore ? roll(String(monsterRoll)) : roll("1d6")]);
   const monsterSeg = monstersAlert ? 0 : segmentsFor(monsterDie.total, monsterChance);
   const people = members.map(member => {
     // DMG: the party's best member (a ranger) already set the party's chance; only Dexterity is personal
@@ -176,14 +184,19 @@ export async function surprise({ members, partyChance = 2, monsterChance = 2, mo
       const place = where.outdoors ? t("Surprise.Where.outdoorsIn", { terrain: where.terrain }) : t("Surprise.Where.indoors");
       distanceLine = `<p><strong>${t("Wandering.Distance")}</strong> ${distance.short} <span class="tcs1e-hint">(${place})</span></p>`;
     }
+    const direction = where.direction ? await encounterDirection({ outdoors: where.outdoors, linked: [...(where.direction.linked ?? []), ...(distance?.direction ?? [])] }) : null;
+    if (direction) {
+      distanceTrace.push(...direction.trace);
+      distanceLine += `<p><strong>${t("Wandering.From")}</strong> ${direction.short}</p>`;
+    }
   }
   const dice = distanceTrace.length ? `<details class="tcs1e-details"><summary>${t("Wandering.Details")}</summary><ul class="tcs1e-dice">${diceList(distanceTrace)}</ul></details>` : "";
   const body = `<p>${t("Surprise.Party")}: ${partyDie.total}${manual ? ` ${t("Surprise.TheirRoll")}` : ""} (${surpriseRange(partyChance)}) · ${t("Surprise.Monsters")}: ${monstersAlert ? t("Surprise.Alert") : `${monsterDie.total} (${surpriseRange(monsterChance)}), ${segText(monsterSeg)}`}</p>
-    <ul>${lines}</ul><p class="tcs1e-result">${edge}</p>
+    <ul>${lines}</ul>${asleep.length ? `<p>${t("Watch.Asleep", { names: asleep.map(member => member.shortName).join(", ") })}</p>` : ""}<p class="tcs1e-result">${edge}</p>
     ${distanceLine}
     ${notes.length ? `<p class="tcs1e-hint">${notes.join(" · ")}</p>` : ""}
     ${dice}`;
-  await postCard({ title: t("Surprise.Title"), body, rolls: [...(manual ? [] : [partyDie]), ...(monstersAlert ? [] : [monsterDie])], icon: "fa-solid fa-bolt" });
+  await postCard({ title: t("Surprise.Title"), body, rolls: [...(manual ? [] : [partyDie]), ...(monstersAlert || rolledBefore ? [] : [monsterDie])], icon: "fa-solid fa-bolt" });
   await log(`${t("Surprise.Title")}: ${edge}`);
   return { partyDie, monsterDie, people, monsterSeg, edge };
 }

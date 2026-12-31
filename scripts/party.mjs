@@ -63,9 +63,9 @@ export const baseParty = trackerMembers;
 export const partyIds = trackerIds;
 
 /**
- * Party actors: the ARS Party Tracker's members. Henchmen (character companions) travel with
- * their master and are listed right after them. Animals and familiars are not members;
- * they ride along on their master's card.
+ * Party actors: the ARS Party Tracker's members, in its order, which is the marching order (the GM
+ * drags the strip's portraits into it). A henchman not in the tracker is listed right after their
+ * master. Animals and familiars are not members; they ride along on their master's card.
  */
 export function partyActors() {
   const base = baseParty().filter(actor => actor.type === "character");
@@ -76,13 +76,8 @@ export function partyActors() {
     if (seen.has(actor.id)) return;
     seen.add(actor.id);
     out.push(actor);
-    for (const companion of companionsOf(actor)) if (companion.type === "character") add(companion);
+    for (const companion of companionsOf(actor)) if (companion.type === "character" && !inBase.has(companion.id)) add(companion);
   };
-  // Masters first, so each henchman lands right after the one they serve
-  for (const actor of base) {
-    const master = masterOf(actor);
-    if (!master || !inBase.has(master.id)) add(actor);
-  }
   for (const actor of base) add(actor);
   return out;
 }

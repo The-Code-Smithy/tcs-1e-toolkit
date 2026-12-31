@@ -11,6 +11,8 @@ import { choices, inputValue, openSheet } from "./forms.mjs";
 import { memberMenu } from "./member-menu.mjs";
 import { PartyEditorApp } from "./party-editor.mjs";
 import { applyOrder, resetOrder, sortableSections } from "./section-order.mjs";
+import { ABREAST, sortableMembers, withRanks } from "./marching-order.mjs";
+import { surpriseFor, watchNow } from "../rules/watch.mjs";
 import { TreasureLedgerApp } from "./treasure-ledger.mjs";
 import { ForageChancesApp } from "./forage-chances.mjs";
 import { treasureView } from "../rules/treasure/view.mjs";
@@ -19,7 +21,8 @@ import { encumbranceRows, mounted, stripView, withLoad } from "../rules/carriers
 import { backToSafety } from "../rules/treasure/safety.mjs";
 import { findSecret, hearNoise, openDoor, randomMember, track } from "../rules/checks.mjs";
 import { loadBar } from "../rules/encumbrance.mjs";
-import { reaction, surprise, surpriseChances, surpriseRange } from "../rules/encounter.mjs";
+import { reaction, surpriseChances, surpriseOdds } from "../rules/encounter.mjs";
+import { settleSurprise, waitingEncounter } from "../rules/encounters.mjs";
 import { lightSource, lightView, refuel, removeSource, toggleSource } from "../rules/lights.mjs";
 import { convertToMeals, eat } from "../rules/provisions/meals.mjs";
 import { discardSpoiled } from "../rules/provisions/spoilage.mjs";
@@ -50,18 +53,8 @@ function forageView(state, members) {
   };
 }
 
-/** Indoors or outdoors for the Surprise panel: chosen, or following the Wandering Monsters "Where". */
-function surpriseWhere(state) {
-  const choice = state.ui.where ?? "auto";
-  const followed = state.wandering.mode === "wilderness" ? "outdoors" : "indoors";
-  const where = choice === "auto" ? followed : choice;
-  const placeLabel = place => (place === "outdoors" ? t("Surprise.Where.outdoorsIn", { terrain: state.wandering.terrain }) : t("Surprise.Where.indoors"));
-  return {
-    outdoors: where === "outdoors",
-    whereOptions: choices(["auto", "indoors", "outdoors"],
-      value => (value === "auto" ? t("Surprise.Where.auto", { now: placeLabel(followed) }) : t(`Surprise.Where.${value}`)))
-  };
-}
+/** Surprise on its own is outdoors when the Encounters panel's Where is the wilderness. */
+const outdoorsNow = state => state.wandering.mode === "wilderness";
 
 /**
  * Party members picked for a group of buttons (checks, random pick, notes). An empty pick means
@@ -133,6 +126,11 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       noticeChoice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, target.dataset.choice),
       dismissNotice: (event, target) => settleNotice(target.closest("[data-notice]").dataset.notice, null),
       resetSections: async function () { await resetOrder(); return this.render(); },
+      toggleWatch: () => updateState(state => {
+        state.watch.on = !state.watch.on;
+        state.watch.start = state.watch.on ? game.time.worldTime : null;
+      }),
+      abreast: (event, target) => updateState(state => { state.ui.abreast = Number(target.dataset.n); }),
       surpriseAuto: (event, target) => updateState(state => { state.ui[target.dataset.key] = "auto"; })
     }
   };
@@ -158,6 +156,9 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const movers = [...walkers.filter(m => m.moveFeet > 0 || m.riding), ...carriers.filter(c => c.baseFeet > 0 || c.pulled)];
     const slowest = movers.reduce((min, m) => (!min || m.moveFeet < min.moveFeet ? m : min), null);
     const strip = stripView(wholeParty());
+    const watch = watchNow(state.watch, members);
+    const onWatch = new Set(watch?.current.map(member => member.id) ?? []);
+    const spotting = surpriseFor(state.watch, members);
     const restEvery = DATA.config.rest.every;
     const wandering = state.wandering;
     const nextCheck = wandering.every > 0 ? wandering.every - (state.turn % wandering.every) : null;
@@ -173,8 +174,12 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       forage: forageView(state, members),
       encounterTable: encounterTerrain(state),
       canUndo: !!state.undo,
-      // The strip shows those marked away too, greyed out; the panels leave them out
-      strip: strip.members,
+      // The strip shows those marked away too, greyed out; the panels leave them out. It is in
+      // marching order, grouped into ranks by how many walk abreast.
+      strip: withRanks(strip.members, state.ui.abreast).map(member => ({ ...member, onWatch: onWatch.has(member.id) })),
+      watch: { ...state.watch, now: watch, unset: state.watch.on && !watch },
+      encounters: { waiting: waitingEncounter(state) },
+      abreast: ABREAST.map(n => ({ n, active: n === state.ui.abreast })),
       carts: strip.carts,
       rest: {
         since: state.sinceRest,
@@ -185,12 +190,12 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       rations: { ...rationView(members), inMeals: !!state.rationsInMeals },
       notices: noticesView(),
       surprise: {
-        ...surpriseChances({ ui: state.ui, lights: state.lights, members }),
-        get now() { return t("Surprise.Now", { party: surpriseRange(this.party), monsters: surpriseRange(this.monsters) }); },
+        ...surpriseChances({ ui: state.ui, lights: state.lights, members: spotting.members }),
+        watchers: spotting.asleep.length ? spotting.members.map(member => member.shortName).join(", ") : null,
+        get now() { return t("Surprise.Now", { party: surpriseOdds(this.party), monsters: surpriseOdds(this.monsters) }); },
         lightManual: typeof state.ui.light === "boolean",
         scoutManual: typeof state.ui.scout === "boolean",
         rangers: members.filter(m => m.classes.some(cls => cls.key === "ranger")).map(m => m.shortName).join(", "),
-        ...surpriseWhere(state)
       },
       wandering: {
         ...wandering,
@@ -262,6 +267,7 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
       after: () => CommandApp.partyEditor?.rendered && CommandApp.partyEditor.render()
     });
     memberMenu(strip);
+    sortableMembers(strip);
     // The sections in the GM's own order, dragged by their title bars
     const grid = this.element.querySelector(".tcs1e-grid");
     applyOrder(grid);
@@ -338,19 +344,8 @@ export class CommandApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSurprise() {
     const partyRoll = Number(this.#ui("partyRoll")) || 0;
     const state = getState();
-    const members = party();
-    const chances = surpriseChances({ ui: state.ui, lights: state.lights, members });
-    await surprise({
-      members,
-      partyChance: chances.party,
-      monsterChance: chances.monsters,
-      monstersAlert: chances.on.alert,
-      partyRoll,
-      notes: chances.notes,
-      where: { outdoors: surpriseWhere(state).outdoors, terrain: encounterTerrain(state), noisy: chances.on.noisy }
-    });
-    // A typed roll is used once
-    if (partyRoll) await updateState(state => { state.ui.partyRoll = 0; });
+    // Settles the encounter waiting on it, or surprise on its own (encounters.mjs)
+    return settleSurprise({ partyRoll, place: { outdoors: outdoorsNow(state), terrain: encounterTerrain(state) } });
   }
 
   static async #onCheck(event, target) {

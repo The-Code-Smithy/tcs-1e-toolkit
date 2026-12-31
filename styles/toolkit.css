@@ -201,6 +201,21 @@
 .tcs1e .tcs1e-party-edit:hover { border-color: var(--tcs-gold); color: var(--tcs-gold); }
 .tcs1e-henchman .tcs1e-portrait { border-color: var(--tcs-dim); }
 .tcs1e-member-away { opacity: 0.45; filter: grayscale(1); }
+/* The Encounters panel: its parts under small headings, and an encounter waiting on surprise */
+.tcs1e-panel h4 { margin: 6px 0 0; color: var(--tcs-accent); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px dotted var(--tcs-line); }
+.tcs1e-encounter-waiting { margin: 0; padding: 4px 6px; border: 1px solid var(--tcs-gold); border-radius: 4px; color: var(--tcs-gold); }
+/* The watch (rules/watch.mjs) */
+.tcs1e-on-watch { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.7); color: var(--tcs-gold); border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.75em; }
+.tcs1e-watch-list { margin: 0; padding-left: 1.4em; }
+.tcs1e-watch-list time { color: var(--tcs-dim); margin-right: 4px; }
+.tcs1e-watch-list li.current { color: var(--tcs-gold); font-weight: 600; }
+.tcs1e-surprise-watch { color: var(--tcs-gold); margin: 0; }
+/* Marching order: portraits are dragged into order, grouped into ranks (apps/marching-order.mjs) */
+.tcs1e-member.tcs1e-dragging { opacity: 0.4; outline: 2px dashed var(--tcs-gold); }
+.tcs1e-abreast { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.75em; color: var(--tcs-dim); }
+.tcs1e .tcs1e-abreast button { width: 26px; height: 20px; padding: 0; line-height: 1; font-size: 1em; }
+.tcs1e .tcs1e-abreast button.active { border-color: var(--tcs-gold); color: var(--tcs-gold); }
+.tcs1e-rank { flex: 0 0 auto; align-self: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--tcs-gold); color: var(--tcs-gold); font-size: 0.75em; display: flex; align-items: center; justify-content: center; }
 .tcs1e-pets { position: absolute; left: 3px; bottom: 3px; display: flex; gap: 2px; }
 .tcs1e-pets img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--tcs-good); background: #000; }
 .tcs1e-pets img.tone-warn { border-color: var(--tcs-warn); }

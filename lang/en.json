@@ -81,6 +81,9 @@
       "ReadyTip": "Castings still memorized"
     },
     "Party": {
+      "Abreast": "Abreast",
+      "AbreastTip": "Marching order: drag the portraits into order, front to back. This is how many walk side by side.",
+      "Rank": "Rank {n}",
       "Empty": "No party yet. Click Party to choose one (it is the ARS Party Tracker).",
       "Choose": "Party and companions",
       "Edit": "Party",
@@ -145,6 +148,26 @@
       "TurnsLog": "{turns} turns pass (turn {turn}).",
       "Rested": "The party rests.",
       "Undone": "Last advance undone."
+    },
+    "Encounters": {
+      "Title": "Encounters",
+      "WhereWhen": "Where and when",
+      "Roll": "Check and encounter",
+      "Waiting": "waiting on the party's surprise roll (Encounters panel). Distance and direction come with it.",
+      "WaitingFor": "Waiting on the party's surprise roll: {what}. Have them roll a d6, type it in Party's d6, and click Resolve surprise.",
+      "Resolve": "Resolve surprise"
+    },
+    "Watch": {
+      "Title": "Watch",
+      "Hours": "Each watch (hours)",
+      "Per": "On watch at a time",
+      "Start": "Set the watch",
+      "Stop": "End the watch",
+      "NoHours": "Type how many hours a watch lasts.",
+      "OnWatch": "On watch",
+      "Asleep": "Asleep: {names}.",
+      "SurpriseFor": "On watch: {names}. The roll is for them; everyone else is asleep.",
+      "Hint": "Watches go in marching order from the front, starting now, and start over at the front until you end the watch. Anyone away stands none."
     },
     "Rest": {
       "Title": "Rest & Rations",
@@ -489,7 +512,7 @@
       "PartyRoll": "Party's d6",
       "PartyRollTip": "If the players roll their own d6, type it here. Leave it blank to roll for them. It's cleared after use.",
       "TheirRoll": "(their roll)",
-      "Now": "Now: party surprised {party} · monsters {monsters}",
+      "Now": "Right now, the party is surprised {party} and monsters are surprised {monsters}.",
       "Cond": {
         "light": "Party's light is visible",
         "lightTip": "A torch or lantern in the dark gives the party away: party surprised on one more, monsters on one less. OSRIC leaves the amount to the GM.",
@@ -513,18 +536,16 @@
         "rangerNote": "ranger leading",
         "alertNote": "monsters alerted",
         "stealthyNote": "stealthy monster (1-{n})",
-        "bestMemberNote": "{name} makes the party {n} better"
+        "bestMemberNote": "{name} is hard to surprise, so the whole party is {n} better"
       },
       "Never": "never",
       "OnRange": "on 1-{n}",
       "OnOne": "on 1",
+      "OddsRange": "{n} in 6 (1-{n})",
+      "OddsOne": "1 in 6 (a roll of 1)",
       "Where": {
-        "label": "Where",
-        "auto": "Same as Wandering ({now})",
         "indoors": "Indoors",
-        "outdoors": "Outdoors",
-        "outdoorsIn": "outdoors, {terrain}",
-        "tip": "Decides the encounter distance on the card. Indoors: close range if either side is surprised. Outdoors: 6d4\" by terrain, less the surprise die. The chance of surprise is the same either way."
+        "outdoorsIn": "outdoors, {terrain}"
       }
     },
     "Movement": {

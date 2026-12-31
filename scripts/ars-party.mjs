@@ -26,6 +26,22 @@ export const whoIsThere = () => trackerMembers().map(actor => ({
 }));
 
 /**
+ * Put the tracker's members in this order (the party's marching order). Members not named keep
+ * their place after those named. Nothing is saved if the order is the same.
+ * @param {string[]} ids  Actor ids, front to back
+ */
+export async function orderTracker(ids) {
+  const current = trackerEntries();
+  const rank = entry => {
+    const at = ids.indexOf(entry.id);
+    return at === -1 ? ids.length + current.indexOf(entry) : at;
+  };
+  const ordered = [...current].sort((a, b) => rank(a) - rank(b));
+  if (ordered.every((entry, i) => entry === current[i])) return;
+  await game.settings.set("ars", "partyMembers", ordered);
+}
+
+/**
  * Make the tracker hold exactly these characters, logging each change in the tracker's own log.
  * @param {string[]} ids  Actor ids, in order
  */
